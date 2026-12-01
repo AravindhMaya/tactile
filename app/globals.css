@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+/* Tick colour tokens. Light is the default; Dark is set with data-theme="dark" on <html>. */
+:root {
+  --tick-bg: #f4f4f4;
+  --tick-ink: #111111;
+  --tick-muted: #8a8b8f;
+  --tick-card: #ffffff;
+  --tick-line: #e3e3e5;
+  --tick-soft: #f0f0f1;
+  --tick-hover: rgba(17, 17, 17, 0.04);
+  --tick-focus: #111111;
+  --tick-font-digits: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --tick-bg: #17181a;
+  --tick-ink: #ffffff;
+  --tick-muted: #808287;
+  --tick-card: #202124;
+  --tick-line: #34363a;
+  --tick-soft: #2a2b2f;
+  --tick-hover: rgba(255, 255, 255, 0.05);
+  --tick-focus: #ffffff;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-tick-bg: var(--tick-bg);
+  --color-tick-ink: var(--tick-ink);
+  --color-tick-muted: var(--tick-muted);
+  --color-tick-card: var(--tick-card);
+  --color-tick-line: var(--tick-line);
+  --color-tick-soft: var(--tick-soft);
+}
+
+html,
+body {
+  background: var(--tick-bg);
+  color: var(--tick-ink);
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--tick-focus);
+  outline-offset: 2px;
+}
+
+/* Range inputs, styled to the tokens. */
+.tick-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+.tick-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--tick-ink) var(--fill, 50%), var(--tick-line) var(--fill, 50%));
+}
+.tick-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--tick-line);
+}
+.tick-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--tick-ink);
+}
+.tick-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--tick-card);
+  border: 2px solid var(--tick-ink);
+}
+.tick-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tick-card);
+  border: 2px solid var(--tick-ink);
+}
+.tick-range:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}

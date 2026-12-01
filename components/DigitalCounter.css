@@ -1,0 +1,109 @@
+/* Tick — digital display. Each digit is its own window with a 0–9 (or 0–5) strip inside. */
+
+.tick-display {
+  --tick-digit-size: min(64px, 13.5vw);
+  --tick-window-w: 0.62em;
+  --tick-window-h: 1.16em;
+
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 22px;
+  font-size: var(--tick-digit-size);
+  font-weight: 500;
+  font-family: var(--tick-font-digits);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  line-height: 1;
+  color: var(--tick-ink);
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tick-display:focus-visible {
+  box-shadow: 0 0 0 2px var(--tick-focus);
+}
+
+.tick-digits {
+  display: flex;
+  align-items: center;
+}
+
+.tick-window {
+  position: relative;
+  width: var(--tick-window-w);
+  height: var(--tick-window-h);
+  overflow: hidden;
+  touch-action: none;
+  /* Soften the top and bottom edges so rolling digits fade in and out. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+}
+
+.tick-window[data-editable="true"] {
+  cursor: ns-resize;
+}
+
+.tick-window[data-editable="true"]:hover {
+  background: var(--tick-hover);
+  border-radius: 10px;
+}
+
+/* Focused column marker for keyboard use. */
+.tick-window::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--tick-ink);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.tick-window[data-focused="true"][data-editable="true"]::after {
+  opacity: 0.85;
+}
+
+.tick-window[data-focused="true"][data-editable="false"]::after {
+  opacity: 0.2;
+}
+
+.tick-strip {
+  position: absolute;
+  inset: 0;
+}
+
+.tick-cell {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.tick-colon {
+  width: 0.3em;
+  text-align: center;
+  color: var(--tick-muted);
+  transform: translateY(-0.05em);
+}
+
+.tick-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick-window::after {
+    transition: none;
+  }
+}
