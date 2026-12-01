@@ -1,6 +1,8 @@
 # Tick
 
-A simple digital time counter. Gesture: **Drag**.
+A simple digital time counter. Agent state: **Waiting**. Gesture: **Drag**.
+
+Idea from: odometer-style rolling numbers (e.g. NumberFlow) and flip clocks, made hands-on by letting you drag the digits.
 
 Clock, stopwatch and timer in one `HH:MM:SS` counter. Each digit rolls like an odometer when it changes, carries ripple across columns with a stagger, and in Timer mode you can drag a digit up or down to set the time.
 
@@ -36,6 +38,7 @@ export default function Page() {
 | `volume` | `number` | `100` | Volume for ticks and the timer beep, 0–100. |
 | `defaultMode` | `"clock" \| "stopwatch" \| "timer"` | `"clock"` | Mode shown first. |
 | `compact` | `boolean` | `false` | Smaller digits, for cards and tight spaces. |
+| `showModes` | `boolean` | `true` | Show the Clock / Stopwatch / Timer tabs. |
 | `keyboard` | `"page" \| "self" \| "off"` | `"page"` | Where Space (Start/Pause) and R (Reset) work. |
 | `showHint` | `boolean` | `false` | Show the drag hint under the card. |
 | `className` | `string` | `""` | Extra classes on the wrapper. |

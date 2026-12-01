@@ -1,6 +1,7 @@
 // Typed access to lib/registry.json, plus helpers to read and write
 // a block's tunable props from and to the URL.
 import data from "./registry.json";
+import changelogData from "./changelog.json";
 
 export type PropValue = string | number | boolean;
 
@@ -22,10 +23,37 @@ export interface BlockFile {
   type: string;
 }
 
+export interface Preset {
+  name: string;
+  note: string;
+  values: Record<string, PropValue>;
+}
+
+export interface ContextScene {
+  scene: "chat" | "dialog" | "phone";
+  title: string;
+  description: string;
+  props: Record<string, PropValue>;
+  /** Scene copy: the user's message (chat), heading and button (dialog), caption (all). */
+  lead?: string;
+  heading?: string;
+  caption?: string;
+  action?: string;
+}
+
 export interface Block {
   name: string;
   slug: string;
   gesture: Gesture;
+  agentState: AgentState;
+  /** ISO date the block was added. */
+  added: string;
+  /** Tile size on the wall. Each block picks its own height, so the wall is uneven. */
+  tile: { height: number };
+  presets: Preset[];
+  contexts: ContextScene[];
+  keyboard: string;
+  reducedMotion: string;
   description: string;
   longDescription: string;
   howItWorks: string[];
@@ -47,6 +75,20 @@ export interface Registry {
 
 export const GESTURES = ["Press", "Drag", "Hover", "Type", "Slide", "Loading"] as const;
 export type Gesture = (typeof GESTURES)[number];
+
+/** The agent moment a block covers. The wall filters by this. */
+export const AGENT_STATES = ["Thinking", "Streaming", "Tool use", "Approval", "Waiting", "Handoff"] as const;
+export type AgentState = (typeof AGENT_STATES)[number];
+
+export interface ChangelogEntry {
+  date: string;
+  slug: string;
+  title: string;
+  note: string;
+}
+
+/** Newest first. */
+export const changelog = [...(changelogData as ChangelogEntry[])].sort((a, b) => b.date.localeCompare(a.date));
 
 export const registry = data as unknown as Registry;
 export const blocks = registry.blocks;
@@ -117,6 +159,7 @@ export function valuesToJsx(block: Block, values: Values): string {
     .join(" ");
 }
 
+/** Slugs the visitor saved. */
 export const BENCH_KEY = "tactile:bench";
 export const SAVED_KEY = "tactile:saved";
 
@@ -136,4 +179,17 @@ export function writeJson(key: string, value: unknown): boolean {
   } catch {
     return false;
   }
+}
+
+/** Turn a registry value into a JSX attribute: `compact`, `fill="dark"`, `bounce={60}`. */
+export function propToJsx(name: string, value: PropValue): string {
+  if (typeof value === "boolean") return value ? name : `${name}={false}`;
+  if (typeof value === "number") return `${name}={${value}}`;
+  return `${name}="${value}"`;
+}
+
+/** Days since a block was added, for the "New" marker (new for 7 days). */
+export function isNew(block: Block, now = new Date()): boolean {
+  const added = new Date(`${block.added}T00:00:00`);
+  return (now.getTime() - added.getTime()) / 86_400_000 < 7;
 }

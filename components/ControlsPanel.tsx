@@ -1,7 +1,7 @@
 "use client";
 
 import { Segmented } from "@/components/Controls";
-import { tunableProps, type Block, type PropValue, type Values } from "@/lib/blocks";
+import { tunableProps, type Block, type Values } from "@/lib/blocks";
 
 /**
  * Builds a block's controls from its registry entry: every "switch" prop under
@@ -15,17 +15,48 @@ export default function ControlsPanel({
 }: {
   block: Block;
   values: Values;
-  onChange: (name: string, value: PropValue) => void;
+  onChange: (patch: Values) => void;
 }) {
   const props = tunableProps(block);
+  const activePreset = block.presets.find((preset) =>
+    Object.entries(preset.values).every(([k, v]) => values[k] === v),
+  );
   const switches = props.filter((p) => p.control.kind === "switch");
   const levels = props.filter((p) => p.control.kind === "level");
 
   return (
     <div className="flex flex-col gap-6">
+      {block.presets.length > 0 && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-semibold text-tactile-ink">Feel</legend>
+          <div className="grid grid-cols-3 gap-1.5">
+            {block.presets.map((preset) => {
+              const active = preset === activePreset;
+              return (
+                <button
+                  key={preset.name}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onChange(preset.values)}
+                  className={`h-9 rounded-full border text-sm font-medium transition-colors ${
+                    active
+                      ? "border-tactile-ink bg-tactile-ink text-tactile-page"
+                      : "border-tactile-line text-tactile-ink hover:bg-tactile-soft"
+                  }`}
+                >
+                  {preset.name}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-sm text-tactile-muted" aria-live="polite">
+            {activePreset ? activePreset.note : "Custom: tuned by hand."}
+          </p>
+        </fieldset>
+      )}
       {switches.length > 0 && (
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-xs font-semibold tracking-wide text-tactile-muted">Switches</legend>
+          <legend className="mb-3 text-sm font-semibold text-tactile-ink">Switches</legend>
           {switches.map((prop) => {
             if (prop.control.kind !== "switch") return null;
             const options = prop.control.options.map((o) => ({ value: String(o.value), label: o.label }));
@@ -39,7 +70,7 @@ export default function ControlsPanel({
                   onChange={(raw) => {
                     if (prop.control.kind !== "switch") return;
                     const match = prop.control.options.find((o) => String(o.value) === raw);
-                    if (match) onChange(prop.name, match.value);
+                    if (match) onChange({ [prop.name]: match.value });
                   }}
                 />
               </div>
@@ -50,7 +81,7 @@ export default function ControlsPanel({
 
       {levels.length > 0 && (
         <fieldset className="flex flex-col gap-4">
-          <legend className="mb-3 text-xs font-semibold tracking-wide text-tactile-muted">Levels</legend>
+          <legend className="mb-3 text-sm font-semibold text-tactile-ink">Levels</legend>
           {levels.map((prop) => {
             const c = prop.control;
             if (c.kind !== "level") return null;
@@ -77,7 +108,7 @@ export default function ControlsPanel({
                   value={value}
                   aria-describedby={`${id}-hint`}
                   style={{ ["--fill" as string]: `${fill}%` }}
-                  onChange={(e) => onChange(prop.name, Number(e.target.value))}
+                  onChange={(e) => onChange({ [prop.name]: Number(e.target.value) })}
                 />
                 <p id={`${id}-hint`} className="text-xs text-tactile-muted">
                   {prop.description}

@@ -49,6 +49,15 @@ const RANGE_CSS = {
     border: "2px solid var(--tactile-ink)",
   },
   ".tactile-compact .tick-display": { "--tick-digit-size": "44px" },
+  '.tactile-compact [aria-label="Mode"] button > span': {
+    position: "absolute",
+    width: "1px",
+    height: "1px",
+    overflow: "hidden",
+    "clip-path": "inset(50%)",
+    "white-space": "nowrap",
+  },
+  '.tactile-compact [aria-label="Mode"] button': { "padding-inline": "18px" },
   "@media (max-width: 520px)": {
     '.tick-root [aria-label="Mode"] button > span': {
       position: "absolute",
@@ -91,7 +100,7 @@ function buildItem(block, withContent) {
       if (withContent) file.content = rewriteImports(readFileSync(join(root, f.source), "utf8"), block);
       return file;
     }),
-    meta: { gesture: block.gesture, free: block.free, license: block.license },
+    meta: { agentState: block.agentState, gesture: block.gesture, added: block.added, free: block.free, license: block.license },
   };
   if (withContent && block.tokens) {
     // Tokens go in as plain rules so they also work under data-theme on any element;

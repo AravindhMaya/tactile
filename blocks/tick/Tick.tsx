@@ -23,6 +23,8 @@ export interface TickProps {
   defaultMode?: Mode;
   /** Smaller digits, for cards and tight spaces. */
   compact?: boolean;
+  /** Show the Clock / Stopwatch / Timer tabs. */
+  showModes?: boolean;
   /** Where Space / R work: anywhere on the page, only when Tick has focus, or not at all. */
   keyboard?: "page" | "self" | "off";
   /** Show the "Drag a digit…" hint under the card. */
@@ -93,6 +95,7 @@ export default function Tick({
   volume = 100,
   defaultMode = "clock",
   compact = false,
+  showModes = true,
   keyboard = "page",
   showHint = false,
   className = "",
@@ -286,7 +289,7 @@ export default function Tick({
           compact ? "gap-3 px-4 py-5" : "gap-5 px-4 py-6 sm:px-8 sm:py-8"
         } ${stroke ? "border-tick-line" : "border-transparent"}`}
       >
-        <ModeTabs mode={mode} onChange={setMode} />
+        {showModes && <ModeTabs mode={mode} onChange={setMode} />}
 
         <DigitalCounter
           value={value}

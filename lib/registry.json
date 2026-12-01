@@ -6,12 +6,82 @@
       "name": "Tick",
       "slug": "tick",
       "gesture": "Drag",
+      "agentState": "Waiting",
+      "added": "2026-11-30",
+      "tile": {
+        "height": 480
+      },
       "description": "A simple digital time counter.",
       "longDescription": "Clock, stopwatch and timer in one HH:MM:SS counter. Each digit rolls like an odometer when it changes, carries ripple from column to column with a stagger, and in Timer mode you can drag a digit up or down to set the time.",
       "howItWorks": [
         "Each digit sits in its own overflow-hidden window holding a 0–9 strip (0–5 for the tens of minutes and seconds). Instead of storing the digit, every column keeps an ever-growing position: rolling up adds to it, rolling down subtracts, and the digit shown is the position modulo the column's base. That is why 9 → 0 still rolls upward.",
         "When the time changes, Tick compares the new columns with the ones on screen. Only columns that changed roll, units first, each one waiting the Stagger time after the one to its right. A Motion spring moves the position; Bounce sets how far it overshoots before it settles (0 is critically damped). The column's speed drives a vertical-only SVG blur, so fast rolls smear slightly.",
         "In Timer mode, dragging a digit moves its strip 1:1 with the pointer and commits a step every digit-height. Hold it away from where you grabbed it and, after 380 ms, it repeats on its own, faster and faster. ArrowUp / ArrowDown do the same for the focused column, Space starts and pauses, R resets. With prefers-reduced-motion on, digits change instantly with no flash or beep."
+      ],
+      "presets": [
+        {
+          "name": "Dead",
+          "note": "Lands with no overshoot.",
+          "values": {
+            "bounce": 0,
+            "stagger": 30
+          }
+        },
+        {
+          "name": "Snappy",
+          "note": "Overshoots about 6px, settles in 0.4s.",
+          "values": {
+            "bounce": 45,
+            "stagger": 45
+          }
+        },
+        {
+          "name": "Lively",
+          "note": "Overshoots about 20px and wobbles before it settles.",
+          "values": {
+            "bounce": 85,
+            "stagger": 80
+          }
+        }
+      ],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "Agent run in a chat",
+          "description": "Stopwatch, compact, no mode tabs.",
+          "props": {
+            "defaultMode": "stopwatch",
+            "compact": true,
+            "showModes": false
+          },
+          "lead": "Refactor billing and run the tests.",
+          "caption": "Running tests, step 3 of 5"
+        },
+        {
+          "scene": "dialog",
+          "title": "Rate-limit countdown",
+          "description": "Timer in a dark dialog, no mode tabs.",
+          "props": {
+            "defaultMode": "timer",
+            "fill": "dark",
+            "compact": true,
+            "showModes": false
+          },
+          "heading": "You've reached the hourly limit",
+          "caption": "New messages unlock in",
+          "action": "Remind me"
+        },
+        {
+          "scene": "phone",
+          "title": "Focus timer on a phone",
+          "description": "Timer with presets, sized for a thumb.",
+          "props": {
+            "defaultMode": "timer",
+            "compact": true,
+            "showModes": false
+          },
+          "caption": "Focus session"
+        }
       ],
       "free": true,
       "license": "MIT",
@@ -161,6 +231,12 @@
           "description": "Smaller digits, for cards and tight spaces."
         },
         {
+          "name": "showModes",
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Clock / Stopwatch / Timer tabs."
+        },
+        {
           "name": "keyboard",
           "type": "\"page\" | \"self\" | \"off\"",
           "default": "page",
@@ -209,7 +285,9 @@
           "color-tick-line": "var(--tactile-line)",
           "color-tick-soft": "var(--tactile-soft)"
         }
-      }
+      },
+      "keyboard": "Full support: arrows, Space, R",
+      "reducedMotion": "Respected: no roll, flash or beep"
     }
   ]
 }

@@ -7,14 +7,14 @@ import { useEffect, useState, type ReactNode } from "react";
 
 const NAV = [
   { href: "/", label: "Blocks" },
-  { href: "/bench", label: "Bench" },
+  { href: "/changelog", label: "Changelog" },
   { href: "/docs", label: "Docs" },
 ];
 
 export function HeaderShell({ children }: { children?: ReactNode }) {
   return (
     <header className="sticky top-0 z-20 border-b border-tactile-line bg-tactile-page/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">{children}</div>
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-2 px-4 sm:gap-4 sm:px-6">{children}</div>
     </header>
   );
 }
@@ -64,9 +64,18 @@ export default function SiteHeader() {
           </Link>
         ))}
       </nav>
+      <Link
+        href="/saved"
+        aria-current={pathname.startsWith("/saved") ? "page" : undefined}
+        className={`ml-auto hidden rounded-full px-3 py-1.5 text-sm font-medium sm:block ${
+          pathname.startsWith("/saved") ? "bg-tactile-soft text-tactile-ink" : "text-tactile-muted hover:text-tactile-ink"
+        }`}
+      >
+        Saved
+      </Link>
       <form
         role="search"
-        className="ml-auto flex min-w-0 flex-1 justify-end"
+        className="ml-auto flex min-w-0 flex-1 justify-end sm:ml-0 sm:flex-none"
         onSubmit={(e) => {
           e.preventDefault();
           pushQuery(query, pathname === "/");

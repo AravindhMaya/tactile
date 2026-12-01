@@ -42,7 +42,9 @@
         }
       ],
       "meta": {
+        "agentState": "Waiting",
         "gesture": "Drag",
+        "added": "2026-11-30",
         "free": true,
         "license": "MIT"
       }

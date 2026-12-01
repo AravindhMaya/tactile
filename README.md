@@ -4,8 +4,12 @@
 
 Tactile is a catalog of small, hands-on React components ("blocks"). There are three places to meet one:
 
-- **The wall** (`/`): every block, live and playable, with search by name and a filter by gesture (Press, Drag, Hover, Type, Slide, Loading).
-- **The block page** (`/blocks/<slug>`): a large live stage with a control panel. Every control updates the block instantly *and* the URL (`/blocks/tick?bounce=45&stagger=45…`), so a tuned block can be shared or reloaded. Switch to **Code** for install, usage, every source file and how it works, each with a Copy button.
+- **The wall** (`/`): every block, live and playable, in an uneven-height grid. Search by name, filter by the agent state a block covers (Thinking, Streaming, Tool use, Approval, Waiting, Handoff). Each tile has copy-install and open buttons.
+- **The block page** (`/blocks/<slug>`), with three tabs:
+  - **Preview**: a large live stage and a control panel with Feel presets. Every control updates the block instantly *and* the URL (`/blocks/tick?bounce=45&stagger=45…`), so a tuned block can be shared or reloaded.
+  - **In context**: the block inside real AI-product moments (a chat, a dialog, a phone), each with a Copy recipe button.
+  - **Code**: install, usage, every source file and how it works, each with a Copy button.
+- **Changelog** (`/changelog`): a new block every day. **Saved** (`/saved`): blocks you saved with their settings, kept in your browser.
 - **The registry** (`/r/registry.json`, `/r/<slug>.json`): shadcn-compatible JSON, so a block can be installed with one command.
 
 Block #1 is **Tick**, a simple digital time counter (Clock / Stopwatch / Timer with rolling, draggable digits).
@@ -51,8 +55,9 @@ To match your design system, point the tokens at your own variables, e.g. `--tac
 ## Add a second block
 
 1. **Copy Tick's folder pattern.** Create `blocks/<slug>/` with the component (`<Name>.tsx`, default export, `"use client"`) and a `README.md` (props, usage, install). Read colours from the `--tactile-*` tokens.
-2. **Add one registry entry** to `lib/registry.json`: `name`, `slug`, `gesture`, `description`, `longDescription`, `howItWorks`, `free`, `license`, `author`, `dependencies`, `component`, the `files` to ship (`source` in this repo, `target` in the user's app), and `props` with defaults. Give a prop a `control` (`{ "kind": "switch", "options": […] }` or `{ "kind": "level", "min", "max", "unit" }`) and it appears on the block page and in the URL automatically.
+2. **Add one registry entry** to `lib/registry.json`: `name`, `slug`, `agentState`, `gesture`, `added` (date), `tile.height` (each block picks its own tile height, so the wall stays uneven), `description`, `longDescription`, `howItWorks`, `presets`, `contexts` (In context scenes: `chat`, `dialog` or `phone`, with the props to use), `keyboard`, `reducedMotion`, `free`, `license`, `author`, `dependencies`, `component`, the `files` to ship (`source` in this repo, `target` in the user's app), and `props` with defaults. Give a prop a `control` (`{ "kind": "switch", "options": […] }` or `{ "kind": "level", "min", "max", "unit" }`) and it appears on the block page and in the URL automatically.
 3. **Register the live component** with one line in `blocks/index.ts`: `<slug>: <Name>,`.
+4. **Add a changelog entry** to `lib/changelog.json`.
 
 That's it: the wall card, the block page, the props table, the code view, Copy prompt and `public/r/<slug>.json` all come from those.
 
@@ -62,7 +67,8 @@ That's it: the wall card, the block page, the props table, the code view, Copy p
 app/
   page.tsx               the wall
   blocks/[slug]/page.tsx block page (one static page per registry entry)
-  bench/page.tsx         placeholder canvas; "Add to bench" saves to localStorage
+  changelog/page.tsx     a new block every day (from lib/changelog.json)
+  saved/page.tsx         blocks saved in this browser, with their settings
   docs/page.tsx          install guide
   layout.tsx, globals.css  --tactile-* tokens, light + dark
 blocks/
@@ -71,16 +77,21 @@ blocks/
   tick/README.md
 components/
   DigitalCounter.tsx/.css, Controls.tsx   Tick's display and controls
-  BlockCard.tsx, BlockView.tsx, CodeView.tsx, ControlsPanel.tsx, CopyButton.tsx, SiteHeader.tsx, Wall.tsx, BenchList.tsx
+  BlockCard.tsx, BlockView.tsx, CodeView.tsx, ContextScenes.tsx, ControlsPanel.tsx, CopyButton.tsx, SavedList.tsx, SiteHeader.tsx, Wall.tsx
 lib/
   registry.json          the source of truth for every block
+  changelog.json         one entry per new block
   blocks.ts              typed registry + URL <-> props helpers
   prompt.ts              builds the Copy prompt text
   time.ts                Tick's time helpers
 scripts/build-registry.mjs   writes public/r/registry.json and public/r/<slug>.json
 ```
 
-Not in v1: accounts, payments, a database, an MCP server, sound or finds libraries. The Bench is a placeholder that only remembers blocks in your browser.
+## Design system
+
+Everything uses Tactile's own tokens (`--tactile-*`, light and dark via `data-theme`), the system UI font, pill-shaped controls and grey stage tiles with a white card inside. shadcn is only the install route; none of its default styling is used.
+
+Not in v1: accounts, payments, a database, an MCP server. Saved blocks live only in your browser.
 
 ## Licence
 
