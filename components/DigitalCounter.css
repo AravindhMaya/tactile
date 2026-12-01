@@ -12,11 +12,11 @@
   border-radius: 22px;
   font-size: var(--tick-digit-size);
   font-weight: 500;
-  font-family: var(--tick-font-digits);
+  font-family: var(--tactile-font-digits);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   line-height: 1;
-  color: var(--tick-ink);
+  color: var(--tactile-ink);
   outline: none;
   user-select: none;
   -webkit-user-select: none;
@@ -24,7 +24,7 @@
 }
 
 .tick-display:focus-visible {
-  box-shadow: 0 0 0 2px var(--tick-focus);
+  box-shadow: 0 0 0 2px var(--tactile-focus);
 }
 
 .tick-digits {
@@ -48,7 +48,7 @@
 }
 
 .tick-window[data-editable="true"]:hover {
-  background: var(--tick-hover);
+  background: var(--tactile-hover);
   border-radius: 10px;
 }
 
@@ -61,7 +61,7 @@
   bottom: 3px;
   height: 3px;
   border-radius: 2px;
-  background: var(--tick-ink);
+  background: var(--tactile-ink);
   opacity: 0;
   transition: opacity 120ms ease;
 }
@@ -91,7 +91,7 @@
 .tick-colon {
   width: 0.3em;
   text-align: center;
-  color: var(--tick-muted);
+  color: var(--tactile-muted);
   transform: translateY(-0.05em);
 }
 

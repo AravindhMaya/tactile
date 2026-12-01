@@ -1,10 +1,14 @@
-# Tick
+# Tactile
 
-**A simple digital time counter.**
+**Interactive components for AI products.**
 
-Tick is one clean, interactive counter in `HH:MM:SS`. Every digit sits in its own little window and rolls like an odometer when it changes — and in Timer mode you can grab a digit and drag it.
+Tactile is a catalog of small, hands-on React components ("blocks"). There are three places to meet one:
 
-It has three modes in one counter: **Clock**, **Stopwatch** and **Timer**. No accounts, no backend; everything runs in your browser.
+- **The wall** (`/`): every block, live and playable, with search by name and a filter by gesture (Press, Drag, Hover, Type, Slide, Loading).
+- **The block page** (`/blocks/<slug>`): a large live stage with a control panel. Every control updates the block instantly *and* the URL (`/blocks/tick?bounce=45&stagger=45…`), so a tuned block can be shared or reloaded. Switch to **Code** for install, usage, every source file and how it works, each with a Copy button.
+- **The registry** (`/r/registry.json`, `/r/<slug>.json`): shadcn-compatible JSON, so a block can be installed with one command.
+
+Block #1 is **Tick**, a simple digital time counter (Clock / Stopwatch / Timer with rolling, draggable digits).
 
 ## Run it
 
@@ -13,74 +17,71 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:3000>.
+Open <http://localhost:3000>. `npm run dev` and `npm run build` regenerate `public/r/` from `lib/registry.json` first (`npm run registry` does it on its own). It deploys to Vercel as-is.
 
-`npm run build && npm start` runs the production build. Deploys to Vercel with no configuration (framework preset: Next.js).
+## Install Tick in your own app
 
-## How to use it
+Requirements: React 19 (Next.js App Router works as-is), Tailwind CSS v4, the `@/*` import alias.
 
-### Clock
-Shows your local time, updating every second. The digits that change roll; the rest stay still.
+**With shadcn**
 
-### Stopwatch
-- **Start** counts up from `00:00:00`.
-- **Pause** freezes it; **Start** again carries on.
-- **Reset** goes back to `00:00:00` and stops.
+```bash
+npx shadcn@latest add https://tactile.dev/r/tick.json
+```
 
-There is no upper limit — after 99 hours the hours simply grow another digit.
+This installs `motion` and `lucide-react`, writes five files to `components/tick/`, and adds the `--tactile-*` tokens and Tailwind colour names to your global CSS.
 
-### Timer
-- Starts at `05:00`. Set a time by **dragging a digit** up (more) or down (less), or tap a preset: **1, 5, 10 or 25 min**.
-- Dragging is 1:1 with your finger or pointer. Hold the digit away from where you grabbed it and, after 380 ms, it keeps stepping on its own, faster and faster.
-- **Start** counts down. At `00:00:00` it stops, the display flashes three times, and it plays a short beep (800 Hz, 0.4 s).
-- **Reset** returns to the last time you set.
-- Range: `00:00:00` to `99:59:59`. Changes that would go outside it are ignored.
+**By hand**
 
-### Keyboard
-| Key | Does |
-| --- | --- |
-| Click / Tab to the display | Focus it (the focused column is underlined) |
-| ArrowLeft / ArrowRight | Move between columns |
-| ArrowUp / ArrowDown | Change the focused column by 1 (Timer, when stopped) |
-| Space | Start / Pause |
-| R | Reset |
+1. `npm install motion lucide-react`
+2. Open `/blocks/tick`, switch to **Code**, and copy each file into `components/tick/` (`Tick.tsx`, `DigitalCounter.tsx`, `DigitalCounter.css`, `Controls.tsx`, `time.ts`).
+3. Add the tokens to your global CSS. **Copy prompt** on the block page gives you all of it in one go: licence, file paths, install command, every file and the CSS. You can paste it into an AI coding assistant.
+4. Use it:
 
-### Controls
-- **Bounce** (0–100, default 45) — how lively a digit lands. 0 lands dead; 100 overshoots well past.
-- **Stagger** (0–120 ms, default 45) — the wait between one column and the next when several roll at once (units first).
-- **Sound** (Off by default) — a soft tick on every change.
-- **Volume** (0–100%, default 100%) — for the ticks and the timer beep.
-- **Light / Dark** and **Stroke off / on** sit top-right.
+```tsx
+import Tick from "@/components/tick/Tick";
 
-All changes apply to the live counter immediately.
+export default function Page() {
+  return <Tick fill="light" bounce={45} stagger={45} />;
+}
+```
 
-### Reduced motion
-If your system asks for reduced motion, digits change instantly — no roll, no flash, no beep.
+To match your design system, point the tokens at your own variables, e.g. `--tactile-ink: var(--foreground)`. Dark mode follows `data-theme="dark"` on any ancestor.
 
-## How it's built
+## Add a second block
 
-- Next.js (App Router), React 19, TypeScript (strict), Tailwind CSS
-- [**Motion**](https://motion.dev) (`motion`, imported from `motion/react`) for the digit springs and the flash
-- [**Lucide**](https://lucide.dev) (`lucide-react`) for the icons
+1. **Copy Tick's folder pattern.** Create `blocks/<slug>/` with the component (`<Name>.tsx`, default export, `"use client"`) and a `README.md` (props, usage, install). Read colours from the `--tactile-*` tokens.
+2. **Add one registry entry** to `lib/registry.json`: `name`, `slug`, `gesture`, `description`, `longDescription`, `howItWorks`, `free`, `license`, `author`, `dependencies`, `component`, the `files` to ship (`source` in this repo, `target` in the user's app), and `props` with defaults. Give a prop a `control` (`{ "kind": "switch", "options": […] }` or `{ "kind": "level", "min", "max", "unit" }`) and it appears on the block page and in the URL automatically.
+3. **Register the live component** with one line in `blocks/index.ts`: `<slug>: <Name>,`.
 
-Those two are the only runtime libraries besides Next.js and React. Sounds are generated with the Web Audio API — there are no audio files.
+That's it: the wall card, the block page, the props table, the code view, Copy prompt and `public/r/<slug>.json` all come from those.
+
+## Project layout
 
 ```
 app/
-  page.tsx           the whole app: modes, timing, sound, keyboard
-  layout.tsx
-  globals.css        colour tokens (--tick-bg, --tick-ink, --tick-muted), light + dark
+  page.tsx               the wall
+  blocks/[slug]/page.tsx block page (one static page per registry entry)
+  bench/page.tsx         placeholder canvas; "Add to bench" saves to localStorage
+  docs/page.tsx          install guide
+  layout.tsx, globals.css  --tactile-* tokens, light + dark
+blocks/
+  index.ts               slug -> live component
+  tick/Tick.tsx          the Tick block (the old standalone page, now a component)
+  tick/README.md
 components/
-  DigitalCounter.tsx rolling digit windows, drag, arrow keys, blur, flash
-  DigitalCounter.css
-  Controls.tsx       mode switch, Start/Pause/Reset, presets, sliders
+  DigitalCounter.tsx/.css, Controls.tsx   Tick's display and controls
+  BlockCard.tsx, BlockView.tsx, CodeView.tsx, ControlsPanel.tsx, CopyButton.tsx, SiteHeader.tsx, Wall.tsx, BenchList.tsx
 lib/
-  time.ts            formatTime, parseTime, clamp and friends — no UI
+  registry.json          the source of truth for every block
+  blocks.ts              typed registry + URL <-> props helpers
+  prompt.ts              builds the Copy prompt text
+  time.ts                Tick's time helpers
+scripts/build-registry.mjs   writes public/r/registry.json and public/r/<slug>.json
 ```
 
-### How the roll works
-Each column keeps an ever-growing position instead of a digit. Rolling up adds to it, rolling down subtracts, and the digit shown is the position modulo the column's base (10, or 6 for tens of minutes and seconds). That is why `9 → 0` still rolls upward, and why a carry like `00:00:59 → 00:01:00` rolls three columns in the same direction. A Motion spring animates the position; the column's speed drives a vertical-only SVG blur, so fast spins smear slightly.
+Not in v1: accounts, payments, a database, an MCP server, sound or finds libraries. The Bench is a placeholder that only remembers blocks in your browser.
 
 ## Licence
 
-MIT © 2026 Aravindh Nagarajan. See [LICENSE](./LICENSE).
+MIT © 2026 Aravindh Nagarajan. See [LICENSE](./LICENSE). Every block is free under MIT.

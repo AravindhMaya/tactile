@@ -1,58 +1,76 @@
 @import "tailwindcss";
 
-/* Tick colour tokens. Light is the default; Dark is set with data-theme="dark" on <html>. */
-:root {
-  --tick-bg: #f4f4f4;
-  --tick-ink: #111111;
-  --tick-muted: #8a8b8f;
-  --tick-card: #ffffff;
-  --tick-line: #e3e3e5;
-  --tick-soft: #f0f0f1;
-  --tick-hover: rgba(17, 17, 17, 0.04);
-  --tick-focus: #111111;
-  --tick-font-digits: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+/*
+  Tactile colour tokens. Light is the default.
+  data-theme="dark" can sit on <html> or on any element (a block's stage),
+  so each block preview can be light or dark on its own.
+*/
+:root,
+[data-theme="light"] {
+  --tactile-page: #ffffff;
+  --tactile-bg: #f4f4f4;
+  --tactile-ink: #111111;
+  --tactile-muted: #8a8b8f;
+  --tactile-card: #ffffff;
+  --tactile-line: #e3e3e5;
+  --tactile-soft: #f0f0f1;
+  --tactile-hover: rgba(17, 17, 17, 0.04);
+  --tactile-focus: #111111;
+  --tactile-font-digits: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
-  --tick-bg: #17181a;
-  --tick-ink: #ffffff;
-  --tick-muted: #808287;
-  --tick-card: #202124;
-  --tick-line: #34363a;
-  --tick-soft: #2a2b2f;
-  --tick-hover: rgba(255, 255, 255, 0.05);
-  --tick-focus: #ffffff;
+[data-theme="dark"] {
+  --tactile-page: #0f1011;
+  --tactile-bg: #17181a;
+  --tactile-ink: #ffffff;
+  --tactile-muted: #808287;
+  --tactile-card: #202124;
+  --tactile-line: #34363a;
+  --tactile-soft: #2a2b2f;
+  --tactile-hover: rgba(255, 255, 255, 0.05);
+  --tactile-focus: #ffffff;
   color-scheme: dark;
 }
 
+/*
+  Tailwind colour names. Tick's components use the tick-* names, so they map
+  straight onto the tactile tokens; the site uses the tactile-* names.
+*/
 @theme inline {
-  --color-tick-bg: var(--tick-bg);
-  --color-tick-ink: var(--tick-ink);
-  --color-tick-muted: var(--tick-muted);
-  --color-tick-card: var(--tick-card);
-  --color-tick-line: var(--tick-line);
-  --color-tick-soft: var(--tick-soft);
+  --color-tactile-page: var(--tactile-page);
+  --color-tactile-bg: var(--tactile-bg);
+  --color-tactile-ink: var(--tactile-ink);
+  --color-tactile-muted: var(--tactile-muted);
+  --color-tactile-card: var(--tactile-card);
+  --color-tactile-line: var(--tactile-line);
+  --color-tactile-soft: var(--tactile-soft);
+
+  --color-tick-bg: var(--tactile-bg);
+  --color-tick-ink: var(--tactile-ink);
+  --color-tick-muted: var(--tactile-muted);
+  --color-tick-card: var(--tactile-card);
+  --color-tick-line: var(--tactile-line);
+  --color-tick-soft: var(--tactile-soft);
 }
 
 html,
 body {
-  background: var(--tick-bg);
-  color: var(--tick-ink);
+  background: var(--tactile-page);
+  color: var(--tactile-ink);
 }
 
 body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 200ms ease, color 200ms ease;
 }
 
 :focus-visible {
-  outline: 2px solid var(--tick-focus);
+  outline: 2px solid var(--tactile-focus);
   outline-offset: 2px;
 }
 
-/* Range inputs, styled to the tokens. */
+/* Range inputs, styled to the tokens (used by Tick and the controls panel). */
 .tick-range {
   -webkit-appearance: none;
   appearance: none;
@@ -64,17 +82,17 @@ body {
 .tick-range::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 999px;
-  background: linear-gradient(to right, var(--tick-ink) var(--fill, 50%), var(--tick-line) var(--fill, 50%));
+  background: linear-gradient(to right, var(--tactile-ink) var(--fill, 50%), var(--tactile-line) var(--fill, 50%));
 }
 .tick-range::-moz-range-track {
   height: 4px;
   border-radius: 999px;
-  background: var(--tick-line);
+  background: var(--tactile-line);
 }
 .tick-range::-moz-range-progress {
   height: 4px;
   border-radius: 999px;
-  background: var(--tick-ink);
+  background: var(--tactile-ink);
 }
 .tick-range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -82,23 +100,45 @@ body {
   height: 18px;
   margin-top: -7px;
   border-radius: 50%;
-  background: var(--tick-card);
-  border: 2px solid var(--tick-ink);
+  background: var(--tactile-card);
+  border: 2px solid var(--tactile-ink);
 }
 .tick-range::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--tick-card);
-  border: 2px solid var(--tick-ink);
+  background: var(--tactile-card);
+  border: 2px solid var(--tactile-ink);
 }
 .tick-range:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  body {
-    transition: none;
+/* Smaller Tick for cards on the wall. */
+.tactile-compact .tick-display {
+  --tick-digit-size: 44px;
+}
+
+/* Code blocks on the block page and docs. */
+.tactile-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+/* On phones, Tick's mode tabs show icons only so the card fits. */
+@media (max-width: 520px) {
+  .tick-root [aria-label="Mode"] button > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .tick-root [aria-label="Mode"] button {
+    padding-inline: 18px;
   }
 }

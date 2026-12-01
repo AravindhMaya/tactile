@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "tactile",
+  "homepage": "https://tactile.dev",
+  "items": [
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tick",
+      "type": "registry:block",
+      "title": "Tick",
+      "description": "A simple digital time counter.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/tick/Tick.tsx",
+          "type": "registry:component",
+          "target": "components/tick/Tick.tsx"
+        },
+        {
+          "path": "registry/tick/DigitalCounter.tsx",
+          "type": "registry:component",
+          "target": "components/tick/DigitalCounter.tsx"
+        },
+        {
+          "path": "registry/tick/DigitalCounter.css",
+          "type": "registry:file",
+          "target": "components/tick/DigitalCounter.css"
+        },
+        {
+          "path": "registry/tick/Controls.tsx",
+          "type": "registry:component",
+          "target": "components/tick/Controls.tsx"
+        },
+        {
+          "path": "registry/tick/time.ts",
+          "type": "registry:lib",
+          "target": "components/tick/time.ts"
+        }
+      ],
+      "meta": {
+        "gesture": "Drag",
+        "free": true,
+        "license": "MIT"
+      }
+    }
+  ]
+}

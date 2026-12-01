@@ -1,23 +1,35 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Suspense } from "react";
+import SiteHeader, { HeaderShell } from "@/components/SiteHeader";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Tick — A simple digital time counter",
-  description: "A clock, stopwatch and timer in one counter, with rolling digits you can drag.",
-  authors: [{ name: "Aravindh Nagarajan" }],
+  title: { default: "Tactile — Interactive components for AI products", template: "%s · Tactile" },
+  description: "Interactive components for AI products. Discover them on the wall, tune them live, copy them into your app.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f4f4f4",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
-      <body>{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        <Suspense fallback={<HeaderShell />}>
+          <SiteHeader />
+        </Suspense>
+        <main className="flex-1">{children}</main>
+        <footer className="border-t border-tactile-line">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-tactile-muted sm:px-6">
+            <span>Tactile — Interactive components for AI products.</span>
+            <span>Free under MIT.</span>
+          </div>
+        </footer>
+      </body>
     </html>
   );
 }

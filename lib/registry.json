@@ -1,0 +1,215 @@
+{
+  "name": "tactile",
+  "homepage": "https://tactile.dev",
+  "blocks": [
+    {
+      "name": "Tick",
+      "slug": "tick",
+      "gesture": "Drag",
+      "description": "A simple digital time counter.",
+      "longDescription": "Clock, stopwatch and timer in one HH:MM:SS counter. Each digit rolls like an odometer when it changes, carries ripple from column to column with a stagger, and in Timer mode you can drag a digit up or down to set the time.",
+      "howItWorks": [
+        "Each digit sits in its own overflow-hidden window holding a 0–9 strip (0–5 for the tens of minutes and seconds). Instead of storing the digit, every column keeps an ever-growing position: rolling up adds to it, rolling down subtracts, and the digit shown is the position modulo the column's base. That is why 9 → 0 still rolls upward.",
+        "When the time changes, Tick compares the new columns with the ones on screen. Only columns that changed roll, units first, each one waiting the Stagger time after the one to its right. A Motion spring moves the position; Bounce sets how far it overshoots before it settles (0 is critically damped). The column's speed drives a vertical-only SVG blur, so fast rolls smear slightly.",
+        "In Timer mode, dragging a digit moves its strip 1:1 with the pointer and commits a step every digit-height. Hold it away from where you grabbed it and, after 380 ms, it repeats on its own, faster and faster. ArrowUp / ArrowDown do the same for the focused column, Space starts and pauses, R resets. With prefers-reduced-motion on, digits change instantly with no flash or beep."
+      ],
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "component": "Tick",
+      "files": [
+        {
+          "source": "blocks/tick/Tick.tsx",
+          "target": "components/tick/Tick.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "components/DigitalCounter.tsx",
+          "target": "components/tick/DigitalCounter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "components/DigitalCounter.css",
+          "target": "components/tick/DigitalCounter.css",
+          "type": "registry:file"
+        },
+        {
+          "source": "components/Controls.tsx",
+          "target": "components/tick/Controls.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "lib/time.ts",
+          "target": "components/tick/time.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme of the card.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stroke",
+          "type": "boolean",
+          "default": false,
+          "description": "Thin border around the card.",
+          "control": {
+            "kind": "switch",
+            "label": "Stroke",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sound",
+          "type": "boolean",
+          "default": false,
+          "description": "Soft tick on every change.",
+          "control": {
+            "kind": "switch",
+            "label": "Sound",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bounce",
+          "type": "number",
+          "default": 45,
+          "description": "How lively a digit lands. 0 lands dead, 100 overshoots well past.",
+          "control": {
+            "kind": "level",
+            "label": "Bounce",
+            "min": 0,
+            "max": 100,
+            "unit": ""
+          }
+        },
+        {
+          "name": "stagger",
+          "type": "number",
+          "default": 45,
+          "description": "Wait between one rolling column and the next, in ms. Units roll first.",
+          "control": {
+            "kind": "level",
+            "label": "Stagger",
+            "min": 0,
+            "max": 120,
+            "unit": "ms"
+          }
+        },
+        {
+          "name": "volume",
+          "type": "number",
+          "default": 100,
+          "description": "Volume for ticks and the timer beep, 0–100.",
+          "control": {
+            "kind": "level",
+            "label": "Volume",
+            "min": 0,
+            "max": 100,
+            "unit": "%"
+          }
+        },
+        {
+          "name": "defaultMode",
+          "type": "\"clock\" | \"stopwatch\" | \"timer\"",
+          "default": "clock",
+          "description": "Mode shown first."
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": false,
+          "description": "Smaller digits, for cards and tight spaces."
+        },
+        {
+          "name": "keyboard",
+          "type": "\"page\" | \"self\" | \"off\"",
+          "default": "page",
+          "description": "Where Space (Start/Pause) and R (Reset) work: anywhere, only while Tick has focus, or nowhere."
+        },
+        {
+          "name": "showHint",
+          "type": "boolean",
+          "default": false,
+          "description": "Show the drag hint under the card."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": "",
+          "description": "Extra classes on the wrapper."
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
+    }
+  ]
+}

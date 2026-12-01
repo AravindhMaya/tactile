@@ -1,12 +1,15 @@
 {
-  "name": "tick",
+  "name": "tactile",
   "version": "1.0.0",
   "private": true,
-  "description": "Tick — a simple digital time counter.",
+  "description": "Tactile \u2014 interactive components for AI products.",
   "author": "Aravindh Nagarajan",
   "license": "MIT",
   "scripts": {
+    "registry": "node scripts/build-registry.mjs",
+    "predev": "node scripts/build-registry.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/build-registry.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit"

@@ -1,0 +1,139 @@
+// Typed access to lib/registry.json, plus helpers to read and write
+// a block's tunable props from and to the URL.
+import data from "./registry.json";
+
+export type PropValue = string | number | boolean;
+
+export type Control =
+  | { kind: "switch"; label: string; options: { value: PropValue; label: string }[] }
+  | { kind: "level"; label: string; min: number; max: number; unit: string };
+
+export interface BlockProp {
+  name: string;
+  type: string;
+  default: PropValue;
+  description: string;
+  control?: Control;
+}
+
+export interface BlockFile {
+  source: string;
+  target: string;
+  type: string;
+}
+
+export interface Block {
+  name: string;
+  slug: string;
+  gesture: Gesture;
+  description: string;
+  longDescription: string;
+  howItWorks: string[];
+  free: boolean;
+  license: string;
+  author: string;
+  dependencies: string[];
+  component: string;
+  files: BlockFile[];
+  props: BlockProp[];
+  tokens?: { light: Record<string, string>; dark: Record<string, string>; theme: Record<string, string> };
+}
+
+export interface Registry {
+  name: string;
+  homepage: string;
+  blocks: Block[];
+}
+
+export const GESTURES = ["Press", "Drag", "Hover", "Type", "Slide", "Loading"] as const;
+export type Gesture = (typeof GESTURES)[number];
+
+export const registry = data as unknown as Registry;
+export const blocks = registry.blocks;
+
+export function getBlock(slug: string): Block | undefined {
+  return blocks.find((b) => b.slug === slug);
+}
+
+export type Values = Record<string, PropValue>;
+
+/** Props that have a control, i.e. can be tuned on the block page. */
+export function tunableProps(block: Block): (BlockProp & { control: Control })[] {
+  return block.props.filter((p): p is BlockProp & { control: Control } => Boolean(p.control));
+}
+
+export function defaultValues(block: Block): Values {
+  return Object.fromEntries(tunableProps(block).map((p) => [p.name, p.default]));
+}
+
+function encode(value: PropValue): string {
+  if (typeof value === "boolean") return value ? "on" : "off";
+  return String(value);
+}
+
+function decode(prop: BlockProp & { control: Control }, raw: string): PropValue | undefined {
+  const c = prop.control;
+  if (c.kind === "level") {
+    const n = Number(raw);
+    if (raw.trim() === "" || !Number.isFinite(n)) return undefined;
+    return Math.round(Math.min(c.max, Math.max(c.min, n)));
+  }
+  const match = c.options.find((o) => encode(o.value) === raw.toLowerCase() || String(o.value) === raw);
+  return match?.value;
+}
+
+/** Read tunable values from URL params; anything missing or invalid falls back to the default. */
+export function valuesFromParams(block: Block, params: URLSearchParams): Values {
+  const values = defaultValues(block);
+  for (const prop of tunableProps(block)) {
+    const raw = params.get(prop.name);
+    if (raw === null) continue;
+    const v = decode(prop, raw);
+    if (v !== undefined) values[prop.name] = v;
+  }
+  return values;
+}
+
+export function hasAnyParam(block: Block, params: URLSearchParams): boolean {
+  return tunableProps(block).some((p) => params.has(p.name));
+}
+
+/** "fill=light&stroke=off&bounce=45…" in registry order. */
+export function valuesToQuery(block: Block, values: Values): string {
+  const params = new URLSearchParams();
+  for (const prop of tunableProps(block)) params.set(prop.name, encode(values[prop.name] ?? prop.default));
+  return params.toString();
+}
+
+/** JSX props string for a usage example, e.g. `fill="dark" stroke bounce={60}`. */
+export function valuesToJsx(block: Block, values: Values): string {
+  return tunableProps(block)
+    .map((prop) => {
+      const v = values[prop.name] ?? prop.default;
+      if (typeof v === "boolean") return v ? prop.name : `${prop.name}={false}`;
+      if (typeof v === "number") return `${prop.name}={${v}}`;
+      return `${prop.name}="${v}"`;
+    })
+    .join(" ");
+}
+
+export const BENCH_KEY = "tactile:bench";
+export const SAVED_KEY = "tactile:saved";
+
+export function readJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeJson(key: string, value: unknown): boolean {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
