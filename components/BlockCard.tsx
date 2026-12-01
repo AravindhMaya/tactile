@@ -4,6 +4,7 @@ import Link from "next/link";
 import { blockComponents } from "@/blocks";
 import CopyButton from "@/components/CopyButton";
 import { defaultValues, isNew, registry, type Block } from "@/lib/blocks";
+import { useSiteTheme } from "@/lib/theme";
 
 /**
  * One tile on the wall. The whole tile opens the block page; the preview inside
@@ -12,6 +13,7 @@ import { defaultValues, isNew, registry, type Block } from "@/lib/blocks";
  */
 export default function BlockCard({ block }: { block: Block }) {
   const Live = blockComponents[block.slug];
+  const theme = useSiteTheme();
   const href = `/blocks/${block.slug}`;
   const install = `npx shadcn@latest add ${registry.homepage}/r/${block.slug}.json`;
 
@@ -19,7 +21,7 @@ export default function BlockCard({ block }: { block: Block }) {
     <article
       data-tile={block.slug}
       style={{ height: block.tile.height }}
-      className="group relative flex flex-col rounded-[28px] bg-tactile-bg p-4 transition-colors hover:bg-[#ededee]"
+      className="group relative flex flex-col rounded-[28px] bg-tactile-bg p-4 transition-colors hover:bg-tactile-soft"
     >
       {/* Covers the whole tile, so a click anywhere opens the block. */}
       <Link
@@ -28,9 +30,9 @@ export default function BlockCard({ block }: { block: Block }) {
         aria-label={`${block.name}: ${block.description}`}
       />
 
-      <div data-theme="light" className="pointer-events-none grid flex-1 place-items-center py-4" aria-hidden="true" inert>
+      <div className="pointer-events-none grid flex-1 place-items-center py-4" aria-hidden="true" inert>
         <div className="w-full max-w-sm">
-          {Live ? <Live {...defaultValues(block)} compact keyboard="off" /> : null}
+          {Live ? <Live {...defaultValues(block)} fill={theme} compact keyboard="off" /> : null}
         </div>
       </div>
 

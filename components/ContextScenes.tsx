@@ -3,6 +3,7 @@
 import { blockComponents } from "@/blocks";
 import CopyButton from "@/components/CopyButton";
 import { propToJsx, type Block, type ContextScene } from "@/lib/blocks";
+import { useSiteTheme } from "@/lib/theme";
 
 export function recipeFor(block: Block, scene: ContextScene) {
   const attrs = Object.entries(scene.props).map(([k, v]) => propToJsx(k, v));
@@ -11,12 +12,14 @@ export function recipeFor(block: Block, scene: ContextScene) {
 
 function Scene({ block, scene }: { block: Block; scene: ContextScene }) {
   const Live = blockComponents[block.slug];
+  const theme = useSiteTheme();
   if (!Live) return null;
-  const live = <Live {...scene.props} keyboard="self" className="w-full" />;
+  // Scenes follow the site mode unless the recipe sets its own fill (the dialog is always dark).
+  const live = <Live fill={theme} {...scene.props} keyboard="self" className="w-full" />;
 
   if (scene.scene === "chat") {
     return (
-      <div data-theme="light" className="flex h-full flex-col justify-end gap-3 bg-tactile-bg p-4 text-sm">
+      <div className="flex h-full flex-col justify-end gap-3 bg-tactile-bg p-4 text-sm">
         {scene.lead && (
           <p className="max-w-[85%] self-end rounded-[16px_16px_4px_16px] bg-tactile-ink px-3 py-2 text-tactile-page">{scene.lead}</p>
         )}
@@ -49,7 +52,7 @@ function Scene({ block, scene }: { block: Block; scene: ContextScene }) {
   }
 
   return (
-    <div data-theme="light" className="grid h-full place-items-center bg-tactile-bg p-4">
+    <div className="grid h-full place-items-center bg-tactile-bg p-4">
       <div className="flex w-full max-w-[300px] flex-col items-center gap-2 rounded-[36px] border-[6px] border-tactile-ink bg-tactile-page px-2 py-6">
         {scene.caption && <p className="text-xs text-tactile-muted">{scene.caption}</p>}
         {live}

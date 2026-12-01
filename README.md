@@ -89,7 +89,7 @@ scripts/build-registry.mjs   writes public/r/registry.json and public/r/<slug>.j
 
 ## Design system
 
-Everything uses Tactile's own tokens (`--tactile-*`, light and dark via `data-theme`), the system UI font, pill-shaped controls and grey stage tiles with a white card inside. shadcn is only the install route; none of its default styling is used.
+Everything uses Tactile's own tokens (`--tactile-*`, light and dark via `data-theme`), the system UI font, pill-shaped controls and grey stage tiles with a white card inside. The site is **dark by default**, with a light/dark switch in the header that is remembered in the browser. Block previews follow the site mode unless you set a block's Fill yourself. shadcn is only the install route; none of its default styling is used.
 
 Not in v1: accounts, payments, a database, an MCP server. Saved blocks live only in your browser.
 

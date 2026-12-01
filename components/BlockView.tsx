@@ -3,7 +3,7 @@
 import { ArrowLeft, Bookmark, BookmarkCheck, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { blockComponents } from "@/blocks";
 import CodeView from "@/components/CodeView";
 import ContextScenes from "@/components/ContextScenes";
@@ -24,6 +24,7 @@ import {
   type Values,
 } from "@/lib/blocks";
 import { buildPrompt, type RegistryItem } from "@/lib/prompt";
+import { useSiteTheme } from "@/lib/theme";
 
 type View = "preview" | "context" | "code";
 const PROPS_SHOWN = 4;
@@ -34,7 +35,16 @@ export default function BlockView({ slug }: { slug: string }) {
   const pathname = usePathname();
   const params = useSearchParams();
 
-  const [values, setValues] = useState<Values>(() => valuesFromParams(block, params));
+  const siteTheme = useSiteTheme();
+  // Fill follows the site mode until it is set on purpose (URL, saved settings or the switch).
+  const fillLocked = useRef(params.has("fill"));
+  const [values, setValues] = useState<Values>(() => {
+    const v = valuesFromParams(block, params);
+    if (!params.has("fill") && "fill" in v && typeof document !== "undefined") {
+      v.fill = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    }
+    return v;
+  });
   const [view, setView] = useState<View>("preview");
   const [item, setItem] = useState<RegistryItem | null>(null);
   const [saved, setSaved] = useState(false);
@@ -56,6 +66,7 @@ export default function BlockView({ slug }: { slug: string }) {
     if (hasAnyParam(block, new URLSearchParams(window.location.search))) return;
     const savedQuery = readJson<Record<string, string>>(SAVED_KEY, {})[slug];
     if (savedQuery) {
+      fillLocked.current = true;
       const restored = valuesFromParams(block, new URLSearchParams(savedQuery));
       setValues(restored);
       writeUrl(restored);
@@ -74,14 +85,25 @@ export default function BlockView({ slug }: { slug: string }) {
     };
   }, [slug]);
 
+  useEffect(() => {
+    if (fillLocked.current) return;
+    setValues((v) => ("fill" in v && v.fill !== siteTheme ? { ...v, fill: siteTheme } : v));
+  }, [siteTheme]);
+
   const update = (patch: Values) => {
+    if ("fill" in patch) fillLocked.current = true;
     const next = { ...values, ...patch };
     setValues(next);
     writeUrl(next);
     if (saved) setSaved(false);
   };
 
-  const resetAll = () => update(defaultValues(block));
+  const resetAll = () => {
+    const defaults = defaultValues(block);
+    if ("fill" in defaults) defaults.fill = siteTheme;
+    update(defaults);
+    fillLocked.current = false;
+  };
 
   const save = () => {
     const bench = readJson<string[]>(BENCH_KEY, []);

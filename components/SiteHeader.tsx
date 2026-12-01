@@ -2,6 +2,7 @@
 
 import { Search } from "lucide-react";
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -96,6 +97,7 @@ export default function SiteHeader() {
           />
         </label>
       </form>
+      <ThemeToggle />
     </HeaderShell>
   );
 }
