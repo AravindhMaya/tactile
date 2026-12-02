@@ -60,6 +60,8 @@ export interface AiRunningStatusProps {
   doneLabel?: string;
   /** Result shown under the last item: "1 file changed · 24 tests passed". */
   doneDetail?: string;
+  /** Show the small second line under each step. Screen readers still hear it. */
+  showDetail?: boolean;
   /** Show the Stack / Ticker / Timeline / Deck switcher under the widget. Off in compact mode. */
   showStyles?: boolean;
   /** Show the Replay button. Defaults to on, except in compact mode. */
@@ -804,6 +806,7 @@ export default function AiRunningStatus({
   title = "Thinking it through",
   doneLabel = "All done, here you go",
   doneDetail,
+  showDetail = true,
   bounce: bouncePct = 30,
   showStyles,
   showReplay,
@@ -836,15 +839,15 @@ export default function AiRunningStatus({
       out.push({
         key: `s${i}`,
         label: list[i]?.label ?? "",
-        detail: list[i]?.detail,
+        detail: showDetail ? list[i]?.detail : undefined,
         more: list[i]?.more,
         phase: done ? "done" : "running",
         ms: done ? run.doneMs[i] ?? 0 : run.runMs,
       });
     }
-    if (run.finished) out.push({ key: "done", label: doneLabel, detail: doneDetail, phase: "final", ms: run.totalMs });
+    if (run.finished) out.push({ key: "done", label: doneLabel, detail: showDetail ? doneDetail : undefined, phase: "final", ms: run.totalMs });
     return out;
-  }, [list, n, run, doneLabel, doneDetail]);
+  }, [list, n, run, doneLabel, doneDetail, showDetail]);
 
   /* open / close: hover, keyboard focus, tap */
   const [open, setOpen] = useState(false);

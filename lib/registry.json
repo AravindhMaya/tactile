@@ -438,6 +438,26 @@
           }
         },
         {
+          "name": "showDetail",
+          "type": "boolean",
+          "default": true,
+          "description": "The small second line under each step. Off keeps just the headline; the expanded text stays.",
+          "control": {
+            "kind": "switch",
+            "label": "Detail line",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ]
+          }
+        },
+        {
           "name": "speed",
           "type": "number",
           "default": 100,
