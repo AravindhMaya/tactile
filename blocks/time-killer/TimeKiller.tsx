@@ -1,10 +1,11 @@
 "use client";
 
-import { AudioLines, ChevronDown, CornerDownLeft, Mic, Plus, Square } from "lucide-react";
+import { AudioLines, ChevronDown, CornerDownLeft, Mic, Plus, Square, Volume2, VolumeX, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { SCENE_H, createGame, press, release, shouldExpand, step, type Game, type Kind } from "./game";
 import { GlideScene, RunnerScene } from "./Scenes";
+import { PixelDigits } from "./Sprites";
 import { Status } from "./Status";
 
 export interface TimeKillerProps {
@@ -19,6 +20,8 @@ export interface TimeKillerProps {
   /** Game speed, 60–140 %. */
   pace?: number;
   defaultGame?: Kind;
+  /** Start with sound on: a beep every 100 points and a drop on game over. Off by default. */
+  sound?: boolean;
   fill?: "light" | "dark";
   stroke?: boolean;
   /** Where Space works: the whole page, only inside the box, or nowhere (preview). */
@@ -35,11 +38,27 @@ export interface TimeKillerProps {
 
 const CLOSED = 56;
 const GAMES: { id: Kind; label: string; hint: string }[] = [
-  { id: "runner", label: "Runner", hint: "space to jump" },
-  { id: "glide", label: "Ink Glide", hint: "hold space to fly" },
+  { id: "runner", label: "Runner", hint: "hold longer to jump higher" },
+  { id: "glide", label: "Glider", hint: "hold space to fly" },
 ];
 const BEST_KEY = "tactile:time-killer:best";
 const pad = (n: number) => String(n).padStart(5, "0");
+const HEADER = 32;
+
+/** Two-note square-wave blip. */
+function tone(audio: AudioContext, from: number, to: number, at: number, length: number) {
+  const t = audio.currentTime;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = "square";
+  osc.frequency.setValueAtTime(from, t);
+  osc.frequency.setValueAtTime(to, t + at);
+  gain.gain.setValueAtTime(0.045, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + length + 0.01);
+}
 
 function loadBest(): Record<Kind, number> {
   try {
@@ -52,7 +71,7 @@ function loadBest(): Record<Kind, number> {
 
 export default function TimeKiller({
   thinking, value, onChange, onSubmit, onStop, delay = 3, pace = 100, defaultGame = "runner",
-  fill = "light", stroke = true, note = "AI can make mistakes.", model = "Model", effort = "Medium", keyboard = "self", showHint = false, compact = false, className = "",
+  fill = "light", stroke = true, note = "AI can make mistakes.", model = "Model", effort = "Medium", keyboard = "self", showHint = false, compact = false, className = "", sound = false,
 }: TimeKillerProps) {
   const still = useReducedMotion() ?? false;
   const preview = keyboard === "off";
@@ -63,6 +82,23 @@ export default function TimeKiller({
   const text = value ?? ownValue;
   const setText = (v: string) => { setOwnValue(v); onChange?.(v); };
 
+  // Sound is opt-in. Browsers only start audio after a key press or click.
+  const [soundOn, setSoundOn] = useState(sound);
+  useEffect(() => setSoundOn(sound), [sound]);
+  const soundRef = useRef(soundOn);
+  soundRef.current = soundOn && !preview;
+  const audio = useRef<AudioContext | null>(null);
+  const wake = useCallback(() => {
+    if (!soundRef.current) return;
+    try { audio.current ??= new AudioContext(); void audio.current.resume(); } catch { /* sound is optional */ }
+  }, []);
+  useEffect(() => () => { void audio.current?.close(); audio.current = null; }, []);
+  const flashUntil = useRef(0);
+
+  // The close button hides the game until the next reply.
+  const [dismissed, setDismissed] = useState(false);
+  useEffect(() => { if (busy) setDismissed(false); }, [busy]);
+
   // Open after the delay; typing or a finished reply closes it at once.
   const [waited, setWaited] = useState(false);
   useEffect(() => {
@@ -71,7 +107,7 @@ export default function TimeKiller({
     const id = window.setTimeout(() => setWaited(true), preview ? 0 : delay * 1000);
     return () => window.clearTimeout(id);
   }, [busy, text, delay, preview]);
-  const open = shouldExpand(busy, text, waited ? delay * 1000 : -1, delay * 1000);
+  const open = !dismissed && shouldExpand(busy, text, waited ? delay * 1000 : -1, delay * 1000);
 
   const [kind, setKind] = useState<Kind>(defaultGame);
   const box = useRef<HTMLDivElement>(null);
@@ -97,6 +133,7 @@ export default function TimeKiller({
   useEffect(() => {
     if (!open) return;
     game.current = createGame(kind, box.current?.clientWidth ?? 400);
+    flashUntil.current = 0;
     let raf = 0;
     let last: number | null = null;
     const loop = (now: number) => {
@@ -110,7 +147,15 @@ export default function TimeKiller({
         if (g.phase !== "play" || (near && g.y === 0)) g = press(g);
       }
       const next = step(g, (dt * pace) / 100);
-      if (next.phase === "over" && g.phase === "play") record(next);
+      const audible = soundRef.current && audio.current?.state === "running" ? audio.current : null;
+      if (Math.floor(next.score / 100) > Math.floor(g.score / 100)) {
+        flashUntil.current = clock.current + 1;
+        if (audible) tone(audible, 880, 1320, 0.07, 0.16);
+      }
+      if (next.phase === "over" && g.phase === "play") {
+        record(next);
+        if (audible) tone(audible, 220, 147, 0.1, 0.28);
+      }
       game.current = next;
       redraw((n) => (n + 1) % 1e6);
       raf = requestAnimationFrame(loop);
@@ -119,7 +164,7 @@ export default function TimeKiller({
     return () => { cancelAnimationFrame(raf); record(game.current); };
   }, [open, kind, pace, preview, record]);
 
-  const down = useCallback(() => { game.current = press(game.current); }, []);
+  const down = useCallback(() => { wake(); game.current = press(game.current); }, [wake]);
   const up = useCallback(() => { game.current = release(game.current); }, []);
 
   // Space plays. Any other character goes to the text field, which closes the game.
@@ -160,6 +205,9 @@ export default function TimeKiller({
   const g = game.current;
   const meta = GAMES.find((x) => x.id === kind)!;
   const Scene = kind === "runner" ? RunnerScene : GlideScene;
+  const flashing = clock.current < flashUntil.current;
+  const blinkOff = flashing && !still && Math.floor(clock.current * 8) % 2 === 1;
+  const icon = "grid size-7 place-items-center rounded-full hover:bg-tactile-soft";
   const border = stroke ? "border-tactile-line" : "border-transparent";
 
   return (
@@ -167,7 +215,7 @@ export default function TimeKiller({
       className={`mx-auto flex w-full max-w-[640px] flex-col gap-2 text-tactile-ink ${className}`}>
       <div className="mb-2"><Status busy={busy} still={still} /></div>
 
-      <motion.div ref={box} initial={false} animate={{ height: open ? SCENE_H + 8 : CLOSED }}
+      <motion.div ref={box} initial={false} animate={{ height: open ? SCENE_H + HEADER + 10 : CLOSED }}
         transition={still ? { duration: 0 } : { type: "spring", bounce: 0.12, visualDuration: 0.55 }}
         className={`relative overflow-hidden rounded-[28px] border bg-tactile-card ${border}`}>
         <textarea ref={input} value={text} rows={1} aria-label={open ? `Reply. ${meta.hint}, or type to close the game` : "Reply"}
@@ -178,14 +226,34 @@ export default function TimeKiller({
 
         {open ? (
           <motion.div initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}
-            className="absolute inset-x-0 top-1 cursor-pointer touch-none select-none"
-            onPointerDown={(e) => { e.preventDefault(); input.current?.focus({ preventScroll: true }); e.currentTarget.setPointerCapture(e.pointerId); down(); }}
-            onPointerUp={up} onPointerCancel={up}>
-            <div className="pointer-events-none absolute inset-x-5 top-2 flex justify-between gap-3 text-xs text-tactile-muted">
-              <span className="truncate">{g.phase === "over" ? "space to try again" : meta.hint}</span>
-              <span className="shrink-0 tabular-nums">HI {pad(Math.max(best[kind], g.score))} <span className="text-tactile-ink">{pad(g.score)}</span></span>
+            className="absolute inset-x-0 top-1 select-none">
+            <div className="flex items-center justify-between gap-3 pr-2 pl-5 text-xs text-tactile-muted" style={{ height: HEADER }}>
+              <span className="truncate">{g.phase === "over" ? "space to restart" : meta.hint}</span>
+              <span className="flex shrink-0 items-center gap-1">
+                <span role="img" aria-label={`Score ${g.score}, best ${Math.max(best[kind], g.score)}`} className="mr-2 flex items-center gap-3">
+                  <PixelDigits text={`HI ${pad(Math.max(best[kind], g.score))}`} />
+                  <span aria-hidden="true" className="h-3.5 w-px bg-tactile-line" />
+                  <PixelDigits text={pad(g.score)} className={`${flashing ? "text-[#d46b51]" : "text-tactile-ink"} ${blinkOff ? "opacity-0" : ""}`} />
+                </span>
+                {!preview && (
+                  <>
+                    <button type="button" className={icon} aria-pressed={soundOn} aria-label="Sound" title={soundOn ? "Mute" : "Unmute"}
+                      onClick={() => { soundRef.current = !soundOn; setSoundOn(!soundOn); wake(); input.current?.focus({ preventScroll: true }); }}>
+                      {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
+                    </button>
+                    <button type="button" className={icon} aria-label="Close game" title="Close"
+                      onClick={() => { setDismissed(true); input.current?.focus({ preventScroll: true }); }}>
+                      <X size={15} />
+                    </button>
+                  </>
+                )}
+              </span>
             </div>
-            <Scene game={g} clock={clock.current} still={still} />
+            <div className="cursor-pointer touch-none"
+              onPointerDown={(e) => { e.preventDefault(); input.current?.focus({ preventScroll: true }); e.currentTarget.setPointerCapture(e.pointerId); down(); }}
+              onPointerUp={up} onPointerCancel={up}>
+              <Scene game={g} clock={clock.current} still={still} />
+            </div>
           </motion.div>
         ) : (
           <button type="button" tabIndex={preview ? -1 : 0} onClick={busy && !text ? stop : send} disabled={!busy && !text.trim()}
