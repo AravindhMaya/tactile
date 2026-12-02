@@ -594,31 +594,9 @@ export default function AiRunningStatus({
       data-variant={style}
       data-open={open}
       style={{ ...tokens(fill), ...(fill ? { colorScheme: fill } : null) }}
-      className={`w-full min-w-0 text-(--s-ink) ${switcher ? "mt-10 self-start" : ""} ${className}`}
+      className={`w-full min-w-0 text-(--s-ink) ${switcher ? "flex flex-col self-stretch" : ""} ${className}`}
     >
-      <div className="mx-auto w-full max-w-[400px]">
-        {switcher && (
-          <div
-            role="group"
-            aria-label="Style"
-            className="mb-8 flex gap-1 rounded-full bg-(--s-soft) p-1"
-          >
-            {STYLES.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                aria-pressed={style === v.id}
-                onClick={() => setStyle(v.id)}
-                className={
-                  "h-10 flex-1 cursor-pointer rounded-full px-2 text-sm font-medium outline-offset-2 outline-(--s-ink) transition-colors focus-visible:outline-2 " +
-                  (style === v.id ? "bg-(--s-card) text-(--s-ink)" : "text-current/55 hover:text-(--s-ink)")
-                }
-              >
-                {v.label}
-              </button>
-            ))}
-          </div>
-        )}
+      <div className={`mx-auto w-full max-w-[400px] ${switcher ? "pt-12" : ""}`}>
       <div className="mb-2.5 flex h-8 items-center justify-between gap-2 px-1">
         <p className="m-0 flex items-center gap-2 text-[15px] font-medium tabular-nums text-current/55" aria-hidden>
           <Sparkles size={16} strokeWidth={2} />
@@ -671,6 +649,30 @@ export default function AiRunningStatus({
         />
       </div>
       </div>
+      {switcher && (
+        <div className="mt-auto pt-14">
+        <div
+          role="group"
+          aria-label="Style"
+          className="mx-auto flex w-fit gap-0.5 rounded-full bg-(--s-soft) p-0.5"
+        >
+          {STYLES.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              aria-pressed={style === v.id}
+              onClick={() => setStyle(v.id)}
+              className={
+                "h-8 cursor-pointer rounded-full px-3.5 text-[13px] font-medium outline-offset-2 outline-(--s-ink) transition-colors focus-visible:outline-2 " +
+                (style === v.id ? "bg-(--s-card) text-(--s-ink)" : "text-current/55 hover:text-(--s-ink)")
+              }
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+        </div>
+      )}
     </div>
   );
 }
