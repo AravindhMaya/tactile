@@ -296,7 +296,7 @@
       "agentState": "Thinking",
       "added": "2026-12-02",
       "tile": {
-        "height": 360
+        "height": 420
       },
       "description": "A tiny game inside the reply box while the agent thinks.",
       "longDescription": "While the agent works and the box is empty, the reply box grows into a one-key game: Runner or Ink Glide. Type anything and it folds back, keeping what you typed.",

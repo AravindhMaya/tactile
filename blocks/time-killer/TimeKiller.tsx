@@ -169,7 +169,7 @@ export default function TimeKiller({
 
       <motion.div ref={box} initial={false} animate={{ height: open ? SCENE_H + 8 : CLOSED }}
         transition={still ? { duration: 0 } : { type: "spring", bounce: 0.12, visualDuration: 0.55 }}
-        className={`relative overflow-hidden rounded-[18px] border bg-tactile-card ${border}`}>
+        className={`relative overflow-hidden rounded-[28px] border bg-tactile-card ${border}`}>
         <textarea ref={input} value={text} rows={1} aria-label={open ? `Reply. ${meta.hint}, or type to close the game` : "Reply"}
           placeholder="Reply" tabIndex={preview ? -1 : 0}
           onChange={(e) => setText(e.target.value)}
@@ -190,7 +190,7 @@ export default function TimeKiller({
         ) : (
           <button type="button" tabIndex={preview ? -1 : 0} onClick={busy && !text ? stop : send} disabled={!busy && !text.trim()}
             aria-label={busy && !text ? "Stop" : "Send"}
-            className="absolute top-[7px] right-2 grid size-10 place-items-center rounded-full text-tactile-muted enabled:hover:bg-tactile-soft enabled:hover:text-tactile-ink disabled:opacity-60">
+            className="absolute top-[7px] right-2 grid size-10 place-items-center rounded-full bg-tactile-ink text-tactile-card disabled:opacity-25">
             {busy && !text ? <Square size={13} fill="currentColor" /> : <CornerDownLeft size={20} />}
           </button>
         )}
