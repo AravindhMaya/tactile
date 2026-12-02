@@ -14,7 +14,7 @@ import {
   useReducedMotion,
   type Transition,
 } from "motion/react";
-import { Check, LoaderCircle, RotateCcw } from "lucide-react";
+import { Check, LoaderCircle, RotateCcw, Sparkles } from "lucide-react";
 
 /* ───────────────────────── types ───────────────────────── */
 
@@ -37,10 +37,12 @@ export interface AiRunningStatusProps {
   stroke?: boolean;
   /** How fast steps advance, in percent. 100 is normal. */
   speed?: number;
-  /** How many steps stay in view when collapsed, 1–5. The ticker ignores it. */
+  /** How many steps stay readable when collapsed, 1–5. The ticker ignores it. */
   visible?: number;
   /** How lively the motion feels, 0–100. Capped to a soft spring. */
   bounce?: number;
+  /** Word before the step count in the line above. */
+  verb?: string;
   /** Show the Replay button. Defaults to on, except in compact mode. */
   showReplay?: boolean;
   /** Start over by itself a moment after finishing. Defaults to on in compact mode. */
@@ -174,18 +176,16 @@ function useMotionKit(bounce: number) {
 
 /* ───────────────────────── shared bits ───────────────────────── */
 
-function StatusIcon({ phase, reduced }: { phase: Phase; reduced: boolean }) {
+function StatusIcon({ phase, reduced, big = false }: { phase: Phase; reduced: boolean; big?: boolean }) {
   return (
-    <span className="relative grid size-5 shrink-0 place-items-center" aria-hidden>
+    <span className={`relative grid shrink-0 place-items-center ${big ? "size-8" : "size-5"}`} aria-hidden>
       <AnimatePresence initial={false}>
         {phase === "running" ? (
           <motion.span
             key="run"
-            className="absolute inset-0 grid place-items-center"
+            className={`absolute inset-0 grid place-items-center rounded-full ${big ? "bg-current/10" : ""}`}
             initial={{ opacity: 0, rotate: 0 }}
-            animate={
-              reduced ? { opacity: [0.4, 1, 0.4] } : { opacity: 1, rotate: 360 }
-            }
+            animate={reduced ? { opacity: [0.4, 1, 0.4] } : { opacity: 1, rotate: 360 }}
             exit={{ opacity: 0 }}
             transition={
               reduced
@@ -193,21 +193,21 @@ function StatusIcon({ phase, reduced }: { phase: Phase; reduced: boolean }) {
                 : { opacity: { duration: 0.15 }, rotate: { duration: 0.9, ease: "linear", repeat: Infinity } }
             }
           >
-            <LoaderCircle size={18} strokeWidth={2.25} />
+            <LoaderCircle size={big ? 20 : 18} strokeWidth={2.25} />
           </motion.span>
         ) : (
           <motion.span
             key={phase}
             className={
               "absolute inset-0 grid place-items-center rounded-full " +
-              (phase === "final" ? "bg-(--s-ok) text-white" : "bg-current/10 text-(--s-ok)")
+              (phase === "final" ? "bg-(--s-ok) text-white" : "bg-current/10 text-current")
             }
             initial={{ opacity: 0, scale: reduced ? 1 : 0.4 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={reduced ? { duration: 0.15 } : { type: "spring", duration: 0.45, bounce: 0.3 }}
           >
-            <Check size={12} strokeWidth={3} />
+            <Check size={big ? 16 : 12} strokeWidth={3} />
           </motion.span>
         )}
       </AnimatePresence>
@@ -215,23 +215,23 @@ function StatusIcon({ phase, reduced }: { phase: Phase; reduced: boolean }) {
   );
 }
 
-function Label({ children, className = "" }: { children: string; className?: string }) {
+function Label({ children, className = "text-[15px]" }: { children: string; className?: string }) {
   return (
-    <span className={"w-0 min-w-0 flex-1 truncate text-[15px] font-medium leading-5 " + className} title={children}>
+    <span className={"w-0 min-w-0 flex-1 truncate font-medium leading-5 " + className} title={children}>
       {children}
     </span>
   );
 }
 
-const Time = ({ ms }: { ms: number }) => (
-  <span className="shrink-0 text-xs tabular-nums text-current/55">{fmt(ms)}</span>
+const Time = ({ ms, phase, className = "text-xs" }: { ms: number; phase: Phase; className?: string }) => (
+  <span className={`shrink-0 tabular-nums text-current/55 ${className}`}>{phase === "running" ? "now" : fmt(ms)}</span>
 );
 
 /* ───────────────────────── Stack + Deck ───────────────────────── */
 
-const H = 52;
+const H = 64;
 const GAP = 8;
-const PEEK = 9;
+const PEEK = 10;
 const FAN = 8;
 
 interface PileProps {
@@ -249,17 +249,23 @@ function Pile({ items, open, visible, mode, border, listId, bounce }: PileProps)
   const n = items.length;
   const rows = Math.min(visible, n);
   const peeks = rows - 1;
+  // Stack: the newest `visible` cards stay readable; up to two older ones peek out above them.
+  const full = rows;
+  const edges = mode === "stack" ? Math.min(2, n - full) : 0;
+  const stackTop = edges * PEEK;
   const height = open
     ? n * H + (n - 1) * GAP
-    : mode === "stack" ? H + peeks * PEEK : H + peeks * FAN + 6;
+    : mode === "stack" ? stackTop + full * H + (full - 1) * GAP : H + peeks * FAN + 6;
 
   const pose = (i: number) => {
     const d = n - 1 - i;
     if (open) return { x: 0, y: i * (H + GAP), scale: 1, rotate: 0, opacity: 1 };
     if (mode === "stack") {
-      return d >= rows
-        ? { x: 0, y: 0, scale: 1 - rows * 0.05, rotate: 0, opacity: 0 }
-        : { x: 0, y: (peeks - d) * PEEK, scale: 1 - d * 0.05, rotate: 0, opacity: Math.max(0.3, 1 - d * 0.2) };
+      if (d < full) return { x: 0, y: stackTop + (full - 1 - d) * (H + GAP), scale: 1, rotate: 0, opacity: 1 };
+      const k = d - full + 1;
+      return k <= edges
+        ? { x: 0, y: stackTop - k * PEEK, scale: 1 - k * 0.05, rotate: 0, opacity: 1 - (k - 1) * 0.35 }
+        : { x: 0, y: 0, scale: 1 - (edges + 1) * 0.05, rotate: 0, opacity: 0 };
     }
     const top = peeks * FAN + 6;
     return d >= rows
@@ -281,7 +287,8 @@ function Pile({ items, open, visible, mode, border, listId, bounce }: PileProps)
           const d = n - 1 - i;
           const p = pose(i);
           const active = d === 0;
-          const behind = !open && d > 0;
+          const behind = !open && d >= (mode === "stack" ? full : 1);
+          const readable = open || (mode === "stack" ? d < full : active);
           const enter = reduced
             ? { ...p, opacity: 0 }
             : mode === "deck"
@@ -296,7 +303,7 @@ function Pile({ items, open, visible, mode, border, listId, bounce }: PileProps)
           return (
             <motion.li
               key={item.key}
-              className={`absolute inset-x-0 top-0 rounded-[20px] border transition-colors duration-300 ${border} ${surface}`}
+              className={`absolute inset-x-0 top-0 rounded-[24px] border transition-colors duration-300 ${border} ${surface}`}
               style={{
                 height: H,
                 zIndex: i,
@@ -308,13 +315,13 @@ function Pile({ items, open, visible, mode, border, listId, bounce }: PileProps)
               transition={move}
             >
               <motion.div
-                className="flex h-full items-center gap-3 px-4"
-                animate={{ opacity: open || active ? 1 : 0 }}
+                className="flex h-full items-center gap-4 px-4"
+                animate={{ opacity: readable ? 1 : 0 }}
                 transition={{ duration: reduced ? 0.15 : 0.22 }}
               >
-                <StatusIcon phase={item.phase} reduced={reduced} />
-                <Label>{item.label}</Label>
-                <Time ms={item.ms} />
+                <StatusIcon phase={item.phase} reduced={reduced} big />
+                <Label className={`text-[17px] ${item.phase === "done" ? "text-current/60" : ""}`}>{item.label}</Label>
+                <Time ms={item.ms} phase={item.phase} className="text-sm" />
               </motion.div>
             </motion.li>
           );
@@ -390,7 +397,7 @@ function Timeline({ items, open, visible, border, listId, bounce }: Omit<PilePro
                   transition={{ duration: 0.22 }}
                 >
                   <Label className="text-sm">{item.label}</Label>
-                  <Time ms={item.ms} />
+                  <Time ms={item.ms} phase={item.phase} />
                 </motion.span>
               </motion.li>
             );
@@ -456,7 +463,7 @@ function Ticker({ items, run, total, open, border, listId, bounce }: TickerProps
             })}
           </div>
         </div>
-        <Time ms={cur.ms} />
+        <Time ms={cur.ms} phase={cur.phase} />
       </div>
 
       <motion.div
@@ -481,7 +488,7 @@ function Ticker({ items, run, total, open, border, listId, bounce }: TickerProps
             >
               <StatusIcon phase={item.phase} reduced={reduced} />
               <Label className="text-sm">{item.label}</Label>
-              <Time ms={item.ms} />
+              <Time ms={item.ms} phase={item.phase} />
             </motion.li>
           ))}
         </ol>
@@ -498,7 +505,8 @@ export default function AiRunningStatus({
   fill,
   stroke = false,
   speed = 100,
-  visible: visibleProp = 3,
+  visible: visibleProp = 2,
+  verb = "Thinking",
   bounce: bouncePct = 30,
   showReplay,
   loop,
@@ -557,11 +565,11 @@ export default function AiRunningStatus({
   }, [looping, run.finished, open]);
 
   const border = stroke ? "border-(--s-line)" : "border-transparent";
-  const summary = run.finished ? `Finished in ${fmt(run.totalMs)}` : `Working… ${run.idx + 1} of ${n}`;
+  const summary = run.finished ? `Finished in ${fmt(run.totalMs)}` : `${verb} · step ${run.idx + 1} of ${n}`;
   const announce = run.finished
     ? `Done. Finished in ${Math.max(1, Math.round(run.totalMs / 1000))} seconds.`
     : `Step ${run.idx + 1} of ${n}: ${list[run.idx]?.label ?? ""}`;
-  const radius = variant === "ticker" ? "rounded-[28px]" : variant === "timeline" ? "rounded-[24px]" : "rounded-[20px]";
+  const radius = variant === "ticker" ? "rounded-[28px]" : "rounded-[24px]";
 
   return (
     <div
@@ -572,8 +580,10 @@ export default function AiRunningStatus({
       style={tokens(fill)}
       className={`w-full min-w-0 text-(--s-ink) ${className}`}
     >
+      <div className="mx-auto w-full max-w-[400px]">
       <div className="mb-2.5 flex h-8 items-center justify-between gap-2 px-1">
-        <p className="m-0 text-[13px] font-medium tabular-nums text-current/60" aria-hidden>
+        <p className="m-0 flex items-center gap-2 text-[15px] font-medium tabular-nums text-current/55" aria-hidden>
+          <Sparkles size={16} strokeWidth={2} />
           {summary}
         </p>
         {(showReplay ?? !compact) && (
@@ -621,6 +631,7 @@ export default function AiRunningStatus({
           onBlur={() => setOpen(false)}
           onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
         />
+      </div>
       </div>
     </div>
   );

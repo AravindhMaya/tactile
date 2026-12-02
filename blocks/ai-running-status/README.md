@@ -38,7 +38,8 @@ import AiRunningStatus from "@/components/ai-running-status/AiRunningStatus";
 | `fill` | `"light" \| "dark"` | inherit | Colour scheme. |
 | `stroke` | `boolean` | `false` | Thin border around the cards. |
 | `speed` | `number` | `100` | How fast steps advance, 50–300 %. |
-| `visible` | `number` | `3` | Steps in view when collapsed, 1–5. Ticker ignores it. |
+| `visible` | `number` | `2` | Steps that stay readable when collapsed, 1–5. Older ones peek out behind. Ticker ignores it. |
+| `verb` | `string` | `"Thinking"` | Word before the step count in the line above. |
 | `bounce` | `number` | `30` | 0–100. Capped to a soft spring. |
 | `steps` | `(string \| { label, ms? })[]` | sample list | Steps to run. `ms` is the simulated length at 100%. |
 | `showReplay` | `boolean` | `true` | Replay button. Off in compact mode. |

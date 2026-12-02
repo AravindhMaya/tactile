@@ -469,8 +469,8 @@
         {
           "name": "visible",
           "type": "number",
-          "default": 3,
-          "description": "Steps in view when collapsed. The ticker ignores it.",
+          "default": 2,
+          "description": "Steps that stay readable when collapsed; older ones peek out behind. The ticker ignores it.",
           "control": {
             "kind": "level",
             "label": "Visible",
@@ -491,6 +491,12 @@
             "max": 100,
             "unit": ""
           }
+        },
+        {
+          "name": "verb",
+          "type": "string",
+          "default": "Thinking",
+          "description": "Word before the step count in the line above."
         },
         {
           "name": "steps",
