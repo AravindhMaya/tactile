@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { SCENE_H, createGame, press, release, shouldExpand, step, type Game, type Kind } from "./game";
 import { GlideScene, RunnerScene } from "./Scenes";
+import { Status } from "./Status";
 
 export interface TimeKillerProps {
   /** True while the agent is working. Leave unset to run the built-in demo. */
@@ -159,7 +160,7 @@ export default function TimeKiller({
   return (
     <div data-theme={fill} onKeyDown={keyboard === "self" ? onKey : undefined}
       className={`mx-auto flex w-full max-w-[640px] flex-col gap-2 text-tactile-ink ${className}`}>
-      <p role="status" className="px-3 text-sm text-tactile-muted">{busy ? "Thinking…" : "Reply ready"}</p>
+      <div className="mb-2"><Status busy={busy} still={still} /></div>
 
       <motion.div ref={box} initial={false} animate={{ height: open ? SCENE_H + 8 : CLOSED }}
         transition={still ? { duration: 0 } : { type: "spring", bounce: 0.12, visualDuration: 0.55 }}
@@ -193,7 +194,7 @@ export default function TimeKiller({
       <p className="sr-only" aria-live="polite">{open && g.phase === "over" ? `Game over. Score ${g.score}.` : ""}</p>
 
       {/* Fixed height so the page does not jump when the tabs appear. */}
-      <div className={`flex items-center justify-center gap-2 ${compact ? "h-9" : "h-11"}`}>
+      <div className={`mt-3 flex items-center justify-center gap-2 ${compact ? "h-10" : "h-11"}`}>
         {open && !preview && (
           <>
             <span className="text-xs text-tactile-muted">game</span>

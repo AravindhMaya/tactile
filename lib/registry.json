@@ -376,6 +376,11 @@
           "type": "registry:component"
         },
         {
+          "source": "blocks/time-killer/Status.tsx",
+          "target": "components/time-killer/Status.tsx",
+          "type": "registry:component"
+        },
+        {
           "source": "blocks/time-killer/game.ts",
           "target": "components/time-killer/game.ts",
           "type": "registry:lib"

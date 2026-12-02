@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CEILING, PLAYER, createGame, isTypingKey, press, release, shouldExpand, step, type Game, type Thing } from "./game.ts";
+import { CEILING, PLAYER, RUNWAY, createGame, isTypingKey, press, release, shouldExpand, step, type Game, type Thing } from "./game.ts";
 
 const run = (g: Game, seconds: number) => {
   for (let i = 0; i < seconds * 60; i++) g = step(g, 1 / 60);
@@ -51,4 +51,16 @@ test("typing keys", () => {
   assert.equal(isTypingKey({ key: " " }), false);
   assert.equal(isTypingKey({ key: "Shift" }), false);
   assert.equal(isTypingKey({ key: "v", metaKey: true }), false);
+});
+test("opening is calm: clear runway, no floating obstacles early", () => {
+  let g = press(createGame("runner", 600, () => 0.99));
+  g = run(g, RUNWAY - 0.1);
+  assert.equal(g.things.length, 0);
+  g = run(g, 0.2);
+  assert.equal(g.things.length, 1);
+  assert.equal(g.things[0]!.y, 0);
+});
+test("glide opens with coins", () => {
+  const g = run(press(createGame("glide", 600, () => 0.5)), 0.7);
+  assert.ok(g.things.length >= 5 && g.things.every((o) => o.type === "coin"));
 });

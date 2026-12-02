@@ -77,6 +77,11 @@
           "target": "components/time-killer/Sprites.tsx"
         },
         {
+          "path": "registry/time-killer/Status.tsx",
+          "type": "registry:component",
+          "target": "components/time-killer/Status.tsx"
+        },
+        {
           "path": "registry/time-killer/game.ts",
           "type": "registry:lib",
           "target": "components/time-killer/game.ts"

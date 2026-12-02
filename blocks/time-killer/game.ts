@@ -10,12 +10,12 @@ export const CEILING = GROUND - 26 - PLAYER.size; // stays below the hint text
 export type Game = {
   kind: Kind; width: number; phase: "ready" | "play" | "over";
   y: number; vy: number; held: boolean;
-  t: number; dist: number; coins: number; score: number; wait: number;
+  t: number; dist: number; coins: number; score: number; wait: number; spawned: number;
   things: Thing[]; rand: () => number;
 };
 
 export function createGame(kind: Kind, width = 600, rand: () => number = Math.random): Game {
-  return { kind, width, rand, phase: "ready", y: 0, vy: 0, held: false, t: 0, dist: 0, coins: 0, score: 0, wait: kind === "runner" ? 0.9 : 1, things: [] };
+  return { kind, width, rand, phase: "ready", y: 0, vy: 0, held: false, t: 0, dist: 0, coins: 0, score: 0, wait: kind === "runner" ? RUNWAY : 0.6, spawned: 0, things: [] };
 }
 
 export function press(g: Game): Game {
@@ -26,34 +26,55 @@ export function press(g: Game): Game {
 
 export const release = (g: Game): Game => ({ ...g, held: false });
 
+// Chrome dino pacing: a clear runway, then a slow, steady climb.
+// Jetpack Joyride pacing: coins first, then one hazard at a time.
 export const speedAt = (kind: Kind, t: number) =>
-  kind === "runner" ? Math.min(330, 170 + t * 4) : Math.min(260, 150 + t * 2.5);
+  kind === "runner" ? Math.min(330, 160 + t * 2.4) : Math.min(260, 150 + t * 1.8);
+
+/** Seconds of clear ground before the first obstacle or hazard. */
+export const RUNWAY = 2.5;
 
 const bar = (x: number, y: number, w: number, h: number): Thing => ({ type: "bar", x, y, w, h });
 const ghost = (x: number, y: number): Thing => ({ type: "ghost", x, y, w: 18, h: 18 });
 
-function spawn(g: Game): Thing[] {
-  const x = g.width + 20;
-  const r = g.rand;
-  if (g.kind === "runner") {
-    const list = [ghost(x, 0), bar(x, 0, 44, 8), bar(x, 0, 8, 26), ghost(x, 30), bar(x, 30, 52, 8)];
-    return [list[Math.floor(r() * list.length)]!];
-  }
-  const out: Thing[] = [];
+// Floor obstacles only at first; floating ones join later, like the dino's birds.
+function runnerThing(g: Game, x: number): Thing {
+  const list = [bar(x, 0, 8, 26), ghost(x, 0), bar(x, 0, 44, 8)];
+  if (g.t > 20) list.push(ghost(x, 30), bar(x, 30, 52, 8));
+  return list[Math.floor(g.rand() * list.length)]!;
+}
+
+/** Five to eight coins in a row or an arc. */
+function coinTrail(g: Game, x: number): Thing[] {
+  const n = 5 + Math.floor(g.rand() * 4);
+  const arc = g.rand() < 0.5 ? 34 : 0;
+  const base = 6 + g.rand() * (CEILING + PLAYER.size - 22 - arc);
+  return Array.from({ length: n }, (_, i) => ({
+    type: "coin" as const, x: x + i * 15, y: base + Math.sin((i / (n - 1)) * Math.PI) * arc, w: 10, h: 10,
+  }));
+}
+
+function zapper(g: Game, x: number): Thing {
   const top = CEILING + PLAYER.size;
-  if (r() < 0.3) out.push(ghost(x, r() * (top - 18)));
-  else {
-    const len = Math.round(34 + r() * 28);
-    const flat = r() < 0.5;
-    const w = flat ? len : 8;
-    const h = flat ? 8 : len;
-    out.push(bar(x, r() * (top - h), w, h));
-  }
-  if (r() < 0.6) {
-    const cy = 8 + r() * (top - 26);
-    for (let i = 0; i < 5; i++) out.push({ type: "coin", x: x + 90 + i * 16, y: cy, w: 10, h: 10 });
-  }
-  return out;
+  if (g.t > 20 && g.rand() < 0.3) return ghost(x, g.rand() * (top - 18));
+  const len = Math.round(34 + g.rand() * 28);
+  const flat = g.rand() < 0.5;
+  const w = flat ? len : 8;
+  const h = flat ? 8 : len;
+  // Zappers often hug the floor or ceiling, leaving one clear way past.
+  const r = g.rand();
+  const y = r < 0.35 ? 0 : r < 0.7 ? top - h : g.rand() * (top - h);
+  return bar(x, y, w, h);
+}
+
+/** What arrives next, and how many seconds until the one after. */
+function spawn(g: Game): { things: Thing[]; wait: number } {
+  const x = g.width + 20;
+  const ramp = Math.min(1, g.t / 60); // 0 = opening, 1 = full pace
+  if (g.kind === "runner") return { things: [runnerThing(g, x)], wait: 1.7 - ramp * 0.6 + g.rand() * (0.9 - ramp * 0.3) };
+  // Glide takes turns: a coin trail, then a zapper.
+  const coinsTurn = g.spawned % 2 === 0;
+  return { things: coinsTurn ? coinTrail(g, x) : [zapper(g, x)], wait: 1.7 - ramp * 0.35 };
 }
 
 /** True when the player touches a thing. The player box is inset a little to feel fair. */
@@ -67,7 +88,7 @@ export function step(g: Game, dt: number): Game {
   if (g.phase !== "play") return g;
   const t = g.t + dt;
   const speed = speedAt(g.kind, t);
-  let { y, vy, wait, coins } = g;
+  let { y, vy, wait, coins, spawned } = g;
 
   const accel = g.kind === "runner" ? -1500 : g.held ? 1900 - 900 : -900;
   vy += accel * dt;
@@ -79,8 +100,10 @@ export function step(g: Game, dt: number): Game {
   let things = g.things.map((o) => ({ ...o, x: o.x - speed * dt })).filter((o) => o.x + o.w > -10);
   wait -= dt;
   if (wait <= 0) {
-    things = things.concat(spawn(g));
-    wait = g.kind === "runner" ? 0.95 + g.rand() * 0.8 : 1.35;
+    const next = spawn({ ...g, t, spawned });
+    things = things.concat(next.things);
+    wait = next.wait;
+    spawned++;
   }
 
   let over = false;
@@ -92,7 +115,7 @@ export function step(g: Game, dt: number): Game {
   });
 
   const dist = g.dist + speed * dt;
-  return { ...g, t, y, vy, wait, coins, things, dist, score: Math.floor(dist / 10) + coins * 10, phase: over ? "over" : "play" };
+  return { ...g, t, y, vy, wait, spawned, coins, things, dist, score: Math.floor(dist / 10) + coins * 10, phase: over ? "over" : "play" };
 }
 
 /** The box grows only while the agent works, with nothing typed, after the delay. */
