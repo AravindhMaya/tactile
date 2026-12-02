@@ -35,6 +35,7 @@ import AiRunningStatus from "@/components/ai-running-status/AiRunningStatus";
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `"stack" \| "ticker" \| "timeline" \| "deck"` | `"stack"` | Look and motion. |
+| `showStyles` | `boolean` | `true` | Style switcher under the widget. Off in compact mode. |
 | `fill` | `"light" \| "dark"` | inherit | Colour scheme. |
 | `stroke` | `boolean` | `false` | Thin border around the cards. |
 | `speed` | `number` | `100` | How fast steps advance, 50–300 %. |

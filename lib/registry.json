@@ -389,29 +389,13 @@
           "name": "variant",
           "type": "\"stack\" | \"ticker\" | \"timeline\" | \"deck\"",
           "default": "stack",
-          "description": "Look and motion of the widget.",
-          "control": {
-            "kind": "switch",
-            "label": "Style",
-            "options": [
-              {
-                "value": "stack",
-                "label": "Stack"
-              },
-              {
-                "value": "ticker",
-                "label": "Ticker"
-              },
-              {
-                "value": "timeline",
-                "label": "Timeline"
-              },
-              {
-                "value": "deck",
-                "label": "Deck"
-              }
-            ]
-          }
+          "description": "Look and motion of the widget."
+        },
+        {
+          "name": "showStyles",
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Stack / Ticker / Timeline / Deck switcher under the widget. Off in compact mode."
         },
         {
           "name": "fill",

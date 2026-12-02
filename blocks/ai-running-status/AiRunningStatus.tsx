@@ -29,7 +29,7 @@ export interface StatusStep {
 export interface AiRunningStatusProps {
   /** Strings, or `{ label, ms }` with the simulated length at 100% speed. */
   steps?: ReadonlyArray<string | StatusStep>;
-  /** Look of the widget. */
+  /** Look of the widget. Also the first one shown when the switcher is on. */
   variant?: StatusVariant;
   /** Colour scheme. Omit to inherit Tactile's `data-theme` from a parent. */
   fill?: "light" | "dark";
@@ -43,6 +43,8 @@ export interface AiRunningStatusProps {
   bounce?: number;
   /** Word before the step count in the line above. */
   verb?: string;
+  /** Show the Stack / Ticker / Timeline / Deck switcher under the widget. Off in compact mode. */
+  showStyles?: boolean;
   /** Show the Replay button. Defaults to on, except in compact mode. */
   showReplay?: boolean;
   /** Start over by itself a moment after finishing. Defaults to on in compact mode. */
@@ -54,6 +56,13 @@ export interface AiRunningStatusProps {
   onDone?: () => void;
   className?: string;
 }
+
+const STYLES: { id: StatusVariant; label: string }[] = [
+  { id: "stack", label: "Stack" },
+  { id: "ticker", label: "Ticker" },
+  { id: "timeline", label: "Timeline" },
+  { id: "deck", label: "Deck" },
+];
 
 const DEFAULT_STEPS: StatusStep[] = [
   { label: "Reading your request", ms: 1000 },
@@ -511,6 +520,7 @@ export default function AiRunningStatus({
   visible: visibleProp = 2,
   verb = "Thinking",
   bounce: bouncePct = 30,
+  showStyles,
   showReplay,
   loop,
   compact = false,
@@ -519,6 +529,9 @@ export default function AiRunningStatus({
   className = "",
 }: AiRunningStatusProps) {
   const bounce = bouncePct / 100;
+  const [style, setStyle] = useState<StatusVariant>(variant);
+  useEffect(() => setStyle(variant), [variant]);
+  const switcher = showStyles ?? !compact;
   const [nonce, setNonce] = useState(0);
   const signature = steps.map((s) => (typeof s === "string" ? s : `${s.label}\u0001${s.ms ?? ""}`)).join("\u0000");
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -572,18 +585,40 @@ export default function AiRunningStatus({
   const announce = run.finished
     ? `Done. Finished in ${Math.max(1, Math.round(run.totalMs / 1000))} seconds.`
     : `Step ${run.idx + 1} of ${n}: ${list[run.idx]?.label ?? ""}`;
-  const radius = variant === "ticker" ? "rounded-[28px]" : "rounded-[24px]";
+  const radius = style === "ticker" ? "rounded-[28px]" : "rounded-[24px]";
 
   return (
     <div
       ref={rootRef}
       data-theme={fill}
-      data-variant={variant}
+      data-variant={style}
       data-open={open}
       style={{ ...tokens(fill), ...(fill ? { colorScheme: fill } : null) }}
-      className={`w-full min-w-0 text-(--s-ink) ${className}`}
+      className={`w-full min-w-0 text-(--s-ink) ${switcher ? "mt-10 self-start" : ""} ${className}`}
     >
       <div className="mx-auto w-full max-w-[400px]">
+        {switcher && (
+          <div
+            role="group"
+            aria-label="Style"
+            className="mb-8 flex gap-1 rounded-full bg-(--s-soft) p-1"
+          >
+            {STYLES.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                aria-pressed={style === v.id}
+                onClick={() => setStyle(v.id)}
+                className={
+                  "h-10 flex-1 cursor-pointer rounded-full px-2 text-sm font-medium outline-offset-2 outline-(--s-ink) transition-colors focus-visible:outline-2 " +
+                  (style === v.id ? "bg-(--s-card) text-(--s-ink)" : "text-current/55 hover:text-(--s-ink)")
+                }
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+        )}
       <div className="mb-2.5 flex h-8 items-center justify-between gap-2 px-1">
         <p className="m-0 flex items-center gap-2 text-[15px] font-medium tabular-nums text-current/55" aria-hidden>
           <Sparkles size={16} strokeWidth={2} />
@@ -609,9 +644,9 @@ export default function AiRunningStatus({
         onPointerEnter={(e) => e.pointerType !== "touch" && setOpen(true)}
         onPointerLeave={(e) => e.pointerType !== "touch" && setOpen(false)}
       >
-        {variant === "stack" || variant === "deck" ? (
-          <Pile items={items} open={open} visible={visible} mode={variant} border={border} listId={listId} bounce={bounce} />
-        ) : variant === "timeline" ? (
+        {style === "stack" || style === "deck" ? (
+          <Pile items={items} open={open} visible={visible} mode={style} border={border} listId={listId} bounce={bounce} />
+        ) : style === "timeline" ? (
           <Timeline items={items} open={open} visible={visible} border={border} listId={listId} bounce={bounce} />
         ) : (
           <Ticker items={items} run={run} total={n} open={open} border={border} listId={listId} bounce={bounce} />

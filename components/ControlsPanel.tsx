@@ -61,12 +61,8 @@ export default function ControlsPanel({
             if (prop.control.kind !== "switch") return null;
             const options = prop.control.options.map((o) => ({ value: String(o.value), label: o.label }));
             return (
-              <div
-                key={prop.name}
-                className={`flex gap-3 ${options.length > 3 ? "flex-col items-stretch" : "items-center justify-between"}`}
-              >
+              <div key={prop.name} className="flex items-center justify-between gap-3">
                 <span className="text-sm font-medium text-tactile-ink">{prop.control.label}</span>
-                <div className={options.length > 3 ? "[&>div]:flex [&>div]:w-full [&_button]:flex-1 [&_button]:justify-center [&_button]:px-1" : undefined}>
                 <Segmented
                   label={prop.control.label}
                   value={String(values[prop.name] ?? prop.default)}
@@ -77,7 +73,6 @@ export default function ControlsPanel({
                     if (match) onChange({ [prop.name]: match.value });
                   }}
                 />
-                </div>
               </div>
             );
           })}
