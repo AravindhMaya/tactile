@@ -1,8 +1,8 @@
 // Time Killer rules. No React, no DOM. y is height above the ground in px.
 export type Kind = "runner" | "glide";
-export type Thing = { type: "ghost" | "bar" | "coin"; x: number; y: number; w: number; h: number };
+export type Thing = { type: "ghost" | "post" | "bar" | "zap" | "coin"; x: number; y: number; w: number; h: number };
 
-export const SCENE_H = 160;
+export const SCENE_H = 140;
 export const GROUND = SCENE_H - 14; // screen y of the floor line
 export const PLAYER = { x: 44, size: 28 };
 export const CEILING = GROUND - 26 - PLAYER.size; // stays below the hint text
@@ -24,23 +24,28 @@ export function press(g: Game): Game {
   return { ...g, phase: "play", held: true, vy: jump ? 470 : g.vy };
 }
 
-export const release = (g: Game): Game => ({ ...g, held: false });
+/** Letting go early cuts a Runner jump short; holding gives the full height. */
+export const release = (g: Game): Game => ({ ...g, held: false, vy: g.kind === "runner" ? Math.min(g.vy, SHORT_HOP) : g.vy });
 
 // Chrome dino pacing: a clear runway, then a slow, steady climb.
 // Jetpack Joyride pacing: coins first, then one hazard at a time.
 export const speedAt = (kind: Kind, t: number) =>
-  kind === "runner" ? Math.min(330, 160 + t * 2.4) : Math.min(260, 150 + t * 1.8);
+  kind === "runner" ? Math.min(520, 200 + t * 2.4) : Math.min(420, 180 + t * 1.8);
 
 /** Seconds of clear ground before the first obstacle or hazard. */
-export const RUNWAY = 2.5;
+export const RUNWAY = 1.5;
+const SHORT_HOP = 330;
+/** Score at which floating obstacles and ghosts join, as late as the dino's flyers. */
+export const LATER = 450;
 
 const bar = (x: number, y: number, w: number, h: number): Thing => ({ type: "bar", x, y, w, h });
+const post = (x: number): Thing => ({ type: "post", x, y: 0, w: 12, h: 28 });
 const ghost = (x: number, y: number): Thing => ({ type: "ghost", x, y, w: 18, h: 18 });
 
 // Floor obstacles only at first; floating ones join later, like the dino's birds.
 function runnerThing(g: Game, x: number): Thing {
-  const list = [bar(x, 0, 8, 26), ghost(x, 0), bar(x, 0, 44, 8)];
-  if (g.t > 20) list.push(ghost(x, 30), bar(x, 30, 52, 8));
+  const list = [post(x), ghost(x, 0), bar(x, 0, 46, 8)];
+  if (g.score >= LATER) list.push(ghost(x, 30), bar(x, 30, 52, 8));
   return list[Math.floor(g.rand() * list.length)]!;
 }
 
@@ -56,15 +61,17 @@ function coinTrail(g: Game, x: number): Thing[] {
 
 function zapper(g: Game, x: number): Thing {
   const top = CEILING + PLAYER.size;
-  if (g.t > 20 && g.rand() < 0.3) return ghost(x, g.rand() * (top - 18));
-  const len = Math.round(34 + g.rand() * 28);
+  if (g.score >= LATER && g.rand() < 0.3) return ghost(x, g.rand() * (top - 18));
+  const len = Math.round(32 + g.rand() * (10 + 20 * Math.min(1, g.t / 45)));
   const flat = g.rand() < 0.5;
-  const w = flat ? len : 8;
-  const h = flat ? 8 : len;
+  const w = flat ? len : 10;
+  const h = flat ? 10 : len;
   // Zappers often hug the floor or ceiling, leaving one clear way past.
   const r = g.rand();
-  const y = r < 0.35 ? 0 : r < 0.7 ? top - h : g.rand() * (top - h);
-  return bar(x, y, w, h);
+  let y = r < 0.35 ? 0 : r < 0.7 ? top - h : g.rand() * (top - h);
+  // A long zapper in the middle could leave no way past; drop it to the floor.
+  if (y < PLAYER.size - 4 && y + h > CEILING + 1) y = 0;
+  return { type: "zap", x, y, w, h };
 }
 
 /** What arrives next, and how many seconds until the one after. */

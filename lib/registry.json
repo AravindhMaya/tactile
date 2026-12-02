@@ -299,7 +299,7 @@
         "height": 420
       },
       "description": "A tiny game inside the reply box while the agent thinks.",
-      "longDescription": "While the agent works and the box is empty, the reply box grows into a one-key game: Runner or Ink Glide. Type anything and it folds back, keeping what you typed.",
+      "longDescription": "While the agent works and the box is empty, the reply box grows into a one-key game: Runner or Glider. Type anything and it folds back, keeping what you typed.",
       "howItWorks": [
         "After the delay, a spring grows the box and a fresh round waits for your first press.",
         "Game rules are plain functions stepped by requestAnimationFrame time; SVG components draw each frame.",
@@ -350,7 +350,7 @@
         }
       ],
       "keyboard": "Space plays, typing closes",
-      "reducedMotion": "Respected: no bob, ripple, sweep or box spring",
+      "reducedMotion": "Respected: no bob, spin, flicker, flash or box spring",
       "free": true,
       "license": "MIT",
       "author": "Aravindh Nagarajan",
@@ -442,7 +442,7 @@
               },
               {
                 "value": "glide",
-                "label": "Ink Glide"
+                "label": "Glider"
               }
             ]
           }
