@@ -410,7 +410,7 @@
         {
           "name": "stroke",
           "type": "boolean",
-          "default": false,
+          "default": true,
           "description": "Thin border around the box.",
           "control": {
             "kind": "switch",
@@ -478,6 +478,24 @@
           "type": "boolean",
           "default": "demo",
           "description": "True while the agent works."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "default": "AI can make mistakes.",
+          "description": "Small line under the box."
+        },
+        {
+          "name": "model",
+          "type": "string",
+          "default": "Model",
+          "description": "Model name in the toolbar."
+        },
+        {
+          "name": "effort",
+          "type": "string",
+          "default": "Medium",
+          "description": "Effort label beside the model."
         }
       ],
       "tokens": {

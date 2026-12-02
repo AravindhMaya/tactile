@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, Square } from "lucide-react";
+import { AudioLines, ChevronDown, CornerDownLeft, Mic, Plus, Square } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { SCENE_H, createGame, press, release, shouldExpand, step, type Game, type Kind } from "./game";
@@ -24,6 +24,11 @@ export interface TimeKillerProps {
   /** Where Space works: the whole page, only inside the box, or nowhere (preview). */
   keyboard?: "page" | "self" | "off";
   showHint?: boolean;
+  /** Small line under the box. */
+  note?: string;
+  /** Model name and effort shown at the right of the toolbar. */
+  model?: string;
+  effort?: string;
   compact?: boolean;
   className?: string;
 }
@@ -47,7 +52,7 @@ function loadBest(): Record<Kind, number> {
 
 export default function TimeKiller({
   thinking, value, onChange, onSubmit, onStop, delay = 3, pace = 100, defaultGame = "runner",
-  fill = "light", stroke = false, keyboard = "self", showHint = false, compact = false, className = "",
+  fill = "light", stroke = true, note = "AI can make mistakes.", model = "Model", effort = "Medium", keyboard = "self", showHint = false, compact = false, className = "",
 }: TimeKillerProps) {
   const still = useReducedMotion() ?? false;
   const preview = keyboard === "off";
@@ -164,9 +169,9 @@ export default function TimeKiller({
 
       <motion.div ref={box} initial={false} animate={{ height: open ? SCENE_H + 8 : CLOSED }}
         transition={still ? { duration: 0 } : { type: "spring", bounce: 0.12, visualDuration: 0.55 }}
-        className={`relative overflow-hidden rounded-[28px] border bg-tactile-card ${border}`}>
+        className={`relative overflow-hidden rounded-[18px] border bg-tactile-card ${border}`}>
         <textarea ref={input} value={text} rows={1} aria-label={open ? `Reply. ${meta.hint}, or type to close the game` : "Reply"}
-          placeholder="Reply…" tabIndex={preview ? -1 : 0}
+          placeholder="Reply" tabIndex={preview ? -1 : 0}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
           className={`absolute inset-x-0 top-0 h-[54px] w-full resize-none overflow-hidden bg-transparent py-[17px] pr-16 pl-5 text-[15px] leading-5 outline-none placeholder:text-tactile-muted [scrollbar-width:none] ${open ? "opacity-0" : ""}`} />
@@ -185,11 +190,23 @@ export default function TimeKiller({
         ) : (
           <button type="button" tabIndex={preview ? -1 : 0} onClick={busy && !text ? stop : send} disabled={!busy && !text.trim()}
             aria-label={busy && !text ? "Stop" : "Send"}
-            className="absolute top-[7px] right-2 grid size-10 place-items-center rounded-full bg-tactile-ink text-tactile-card disabled:opacity-25">
-            {busy && !text ? <Square size={13} fill="currentColor" /> : <ArrowUp size={18} />}
+            className="absolute top-[7px] right-2 grid size-10 place-items-center rounded-full text-tactile-muted enabled:hover:bg-tactile-soft enabled:hover:text-tactile-ink disabled:opacity-60">
+            {busy && !text ? <Square size={13} fill="currentColor" /> : <CornerDownLeft size={20} />}
           </button>
         )}
       </motion.div>
+
+      {/* Toolbar: looks only. Wire these to your own attach, voice and model menus. */}
+      <div className="@container px-4">
+        <div className="flex h-6 items-center gap-3 text-sm whitespace-nowrap">
+          <span aria-hidden="true" className="flex items-center gap-4">
+            <Plus size={18} /><Mic size={17} />
+            <span className="flex items-center gap-1"><AudioLines size={17} /><ChevronDown size={13} className="text-tactile-muted" /></span>
+          </span>
+          <span className="hidden min-w-0 flex-1 truncate text-center text-tactile-muted @md:block">{note}</span>
+          <span className="ml-auto flex gap-2"><span>{model}</span><span className="text-tactile-muted">{effort}</span><span className="ml-1">Auto</span></span>
+        </div>
+      </div>
 
       <p className="sr-only" aria-live="polite">{open && g.phase === "over" ? `Game over. Score ${g.score}.` : ""}</p>
 
