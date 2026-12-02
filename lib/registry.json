@@ -440,7 +440,7 @@
         {
           "name": "showDetail",
           "type": "boolean",
-          "default": true,
+          "default": false,
           "description": "The small second line under each step. Off keeps just the headline; the expanded text stays.",
           "control": {
             "kind": "switch",

@@ -47,7 +47,7 @@ import AiRunningStatus from "@/components/ai-running-status/AiRunningStatus";
 | `title` | `string` | `"Thinking it through"` | What the agent is working on, before the step count. |
 | `doneLabel` | `string` | `"All done, here you go"` | Label of the last item. |
 | `doneDetail` | `string` | – | Result under the last item. |
-| `showDetail` | `boolean` | `true` | Show the small second line under each step. Off keeps just the headline. |
+| `showDetail` | `boolean` | `false` | Show the small second line under each step. Off keeps just the headline. |
 | `bounce` | `number` | `30` | 0–100. Capped to a soft spring. |
 | `steps` | `(string \| StatusStep)[]` | sample run | `{ label, detail?, more?, ms? }`. `label` is the headline, `detail` the exact place under it, `more` (`{ text?, code?, chips? }`) opens on hover, focus or tap. |
 | `showReplay` | `boolean` | `true` | Replay button. Off in compact mode. |

@@ -806,7 +806,7 @@ export default function AiRunningStatus({
   title = "Thinking it through",
   doneLabel = "All done, here you go",
   doneDetail,
-  showDetail = true,
+  showDetail = false,
   bounce: bouncePct = 30,
   showStyles,
   showReplay,
