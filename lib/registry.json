@@ -288,6 +288,224 @@
       },
       "keyboard": "Full support: arrows, Space, R",
       "reducedMotion": "Respected: no roll, flash or beep"
+    },
+    {
+      "name": "Time Killer",
+      "slug": "time-killer",
+      "gesture": "Press",
+      "agentState": "Thinking",
+      "added": "2026-12-02",
+      "tile": {
+        "height": 360
+      },
+      "description": "A tiny game inside the reply box while the agent thinks.",
+      "longDescription": "While the agent works and the box is empty, the reply box grows into a one-key game: Runner or Ink Glide. Type anything and it folds back, keeping what you typed.",
+      "howItWorks": [
+        "After the delay, a spring grows the box and a fresh round waits for your first press.",
+        "Game rules are plain functions stepped by requestAnimationFrame time; SVG components draw each frame.",
+        "Space or tap plays. Any other character goes into the text field and closes the game. Best scores stay in your browser."
+      ],
+      "presets": [
+        {
+          "name": "Relaxed",
+          "note": "Slower world.",
+          "values": {
+            "pace": 70
+          }
+        },
+        {
+          "name": "Normal",
+          "note": "As designed.",
+          "values": {
+            "pace": 100
+          }
+        },
+        {
+          "name": "Quick",
+          "note": "Faster world.",
+          "values": {
+            "pace": 130
+          }
+        }
+      ],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "Long answer in a chat",
+          "description": "Opens after three seconds.",
+          "props": {
+            "compact": true
+          },
+          "lead": "Plan a three-week data migration."
+        },
+        {
+          "scene": "phone",
+          "title": "Phone",
+          "description": "Tap to play.",
+          "props": {
+            "compact": true,
+            "defaultGame": "glide"
+          },
+          "caption": "Working on it"
+        }
+      ],
+      "keyboard": "Space plays, typing closes",
+      "reducedMotion": "Respected: no bob, ripple, sweep or box spring",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "component": "TimeKiller",
+      "files": [
+        {
+          "source": "blocks/time-killer/TimeKiller.tsx",
+          "target": "components/time-killer/TimeKiller.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/time-killer/Scenes.tsx",
+          "target": "components/time-killer/Scenes.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/time-killer/Sprites.tsx",
+          "target": "components/time-killer/Sprites.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/time-killer/game.ts",
+          "target": "components/time-killer/game.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stroke",
+          "type": "boolean",
+          "default": false,
+          "description": "Thin border around the box.",
+          "control": {
+            "kind": "switch",
+            "label": "Stroke",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ]
+          }
+        },
+        {
+          "name": "defaultGame",
+          "type": "\"runner\" | \"glide\"",
+          "default": "runner",
+          "description": "Game shown first.",
+          "control": {
+            "kind": "switch",
+            "label": "Game",
+            "options": [
+              {
+                "value": "runner",
+                "label": "Runner"
+              },
+              {
+                "value": "glide",
+                "label": "Ink Glide"
+              }
+            ]
+          }
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "default": 3,
+          "description": "Seconds before the game opens.",
+          "control": {
+            "kind": "level",
+            "label": "Delay",
+            "min": 0,
+            "max": 10,
+            "unit": "s"
+          }
+        },
+        {
+          "name": "pace",
+          "type": "number",
+          "default": 100,
+          "description": "Game speed.",
+          "control": {
+            "kind": "level",
+            "label": "Pace",
+            "min": 60,
+            "max": 140,
+            "unit": "%"
+          }
+        },
+        {
+          "name": "thinking",
+          "type": "boolean",
+          "default": "demo",
+          "description": "True while the agent works."
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

@@ -48,6 +48,47 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "time-killer",
+      "type": "registry:block",
+      "title": "Time Killer",
+      "description": "A tiny game inside the reply box while the agent thinks.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/time-killer/TimeKiller.tsx",
+          "type": "registry:component",
+          "target": "components/time-killer/TimeKiller.tsx"
+        },
+        {
+          "path": "registry/time-killer/Scenes.tsx",
+          "type": "registry:component",
+          "target": "components/time-killer/Scenes.tsx"
+        },
+        {
+          "path": "registry/time-killer/Sprites.tsx",
+          "type": "registry:component",
+          "target": "components/time-killer/Sprites.tsx"
+        },
+        {
+          "path": "registry/time-killer/game.ts",
+          "type": "registry:lib",
+          "target": "components/time-killer/game.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Thinking",
+        "gesture": "Press",
+        "added": "2026-12-02",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }
