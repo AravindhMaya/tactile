@@ -26,7 +26,6 @@ export interface TimeKillerProps {
   stroke?: boolean;
   /** Where Space works: the whole page, only inside the box, or nowhere (preview). */
   keyboard?: "page" | "self" | "off";
-  showHint?: boolean;
   /** Small line under the box. */
   note?: string;
   /** Model name and effort shown at the right of the toolbar. */
@@ -44,6 +43,7 @@ const GAMES: { id: Kind; label: string; hint: string }[] = [
 const BEST_KEY = "tactile:time-killer:best";
 const pad = (n: number) => String(n).padStart(5, "0");
 const HEADER = 32;
+const TABS = 40;
 
 /** Two-note square-wave blip. */
 function tone(audio: AudioContext, from: number, to: number, at: number, length: number) {
@@ -71,7 +71,7 @@ function loadBest(): Record<Kind, number> {
 
 export default function TimeKiller({
   thinking, value, onChange, onSubmit, onStop, delay = 3, pace = 100, defaultGame = "runner",
-  fill = "light", stroke = true, note = "AI can make mistakes.", model = "Model", effort = "Medium", keyboard = "self", showHint = false, compact = false, className = "", sound = false,
+  fill = "light", stroke = true, note = "AI can make mistakes.", model = "Model", effort = "Medium", keyboard = "self", compact = false, className = "", sound = false,
 }: TimeKillerProps) {
   const still = useReducedMotion() ?? false;
   const preview = keyboard === "off";
@@ -215,14 +215,15 @@ export default function TimeKiller({
       className={`mx-auto flex w-full max-w-[640px] flex-col gap-2 text-tactile-ink ${className}`}>
       <div className="mb-2"><Status busy={busy} still={still} /></div>
 
-      <motion.div ref={box} initial={false} animate={{ height: open ? SCENE_H + HEADER + 10 : CLOSED }}
+      <motion.div ref={box} initial={false} animate={{ height: open ? HEADER + SCENE_H + TABS + CLOSED + 4 : CLOSED }}
         transition={still ? { duration: 0 } : { type: "spring", bounce: 0.12, visualDuration: 0.55 }}
-        className={`relative overflow-hidden rounded-[28px] border bg-tactile-card ${border}`}>
+        className={`relative overflow-hidden rounded-[28px] border bg-tactile-card has-[textarea:focus-visible]:border-tactile-muted ${border}`}>
         <textarea ref={input} value={text} rows={1} aria-label={open ? `Reply. ${meta.hint}, or type to close the game` : "Reply"}
           placeholder="Reply" tabIndex={preview ? -1 : 0}
           onChange={(e) => setText(e.target.value)}
+          style={{ outline: "none" }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
-          className={`absolute inset-x-0 top-0 h-[54px] w-full resize-none overflow-hidden bg-transparent py-[17px] pr-16 pl-5 text-[15px] leading-5 outline-none placeholder:text-tactile-muted [scrollbar-width:none] ${open ? "opacity-0" : ""}`} />
+          className={`absolute inset-x-0 bottom-0 h-[54px] w-full resize-none overflow-hidden bg-transparent py-[17px] pr-16 pl-5 text-[15px] leading-5 outline-none placeholder:text-tactile-muted [scrollbar-width:none]`} />
 
         {open ? (
           <motion.div initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}
@@ -254,14 +255,25 @@ export default function TimeKiller({
               onPointerUp={up} onPointerCancel={up}>
               <Scene game={g} clock={clock.current} still={still} />
             </div>
+            <div className="flex items-center justify-center" style={{ height: TABS }}>
+              <div role="group" aria-label="Game" className="flex rounded-full bg-tactile-soft p-1">
+                {GAMES.map((x) => (
+                  <button key={x.id} type="button" aria-pressed={kind === x.id} tabIndex={preview ? -1 : 0}
+                    onClick={() => { setKind(x.id); input.current?.focus({ preventScroll: true }); }}
+                    className={`h-7 rounded-full px-3 text-xs font-medium ${kind === x.id ? "bg-tactile-card text-tactile-ink" : "text-tactile-muted"}`}>
+                    {x.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </motion.div>
-        ) : (
-          <button type="button" tabIndex={preview ? -1 : 0} onClick={busy && !text ? stop : send} disabled={!busy && !text.trim()}
-            aria-label={busy && !text ? "Stop" : "Send"}
-            className="absolute top-[7px] right-2 grid size-10 place-items-center rounded-full bg-tactile-ink text-tactile-card disabled:opacity-25">
-            {busy && !text ? <Square size={13} fill="currentColor" /> : <CornerDownLeft size={20} />}
-          </button>
-        )}
+        ) : null}
+
+        <button type="button" tabIndex={preview ? -1 : 0} onClick={busy && !text ? stop : send} disabled={!busy && !text.trim()}
+          aria-label={busy && !text ? "Stop" : "Send"}
+          className="absolute bottom-[7px] right-2 grid size-10 place-items-center rounded-full bg-tactile-ink text-tactile-card disabled:opacity-25">
+          {busy && !text ? <Square size={13} fill="currentColor" /> : <CornerDownLeft size={20} />}
+        </button>
       </motion.div>
 
       {/* Toolbar: looks only. Wire these to your own attach, voice and model menus. */}
@@ -278,29 +290,13 @@ export default function TimeKiller({
 
       <p className="sr-only" aria-live="polite">{open && g.phase === "over" ? `Game over. Score ${g.score}.` : ""}</p>
 
-      {/* Fixed height so the page does not jump when the tabs appear. */}
+      {/* Fixed height so the page does not jump when "Ask again" appears. */}
       <div className={`mt-3 flex items-center justify-center gap-2 ${compact ? "h-10" : "h-11"}`}>
-        {open && !preview && (
-          <>
-            <span className="text-xs text-tactile-muted">game</span>
-            <div role="group" aria-label="Game" className="flex rounded-full bg-tactile-soft p-1">
-              {GAMES.map((x) => (
-                <button key={x.id} type="button" aria-pressed={kind === x.id}
-                  onClick={() => { setKind(x.id); input.current?.focus({ preventScroll: true }); }}
-                  className={`h-8 rounded-full px-3 text-sm font-medium ${kind === x.id ? "bg-tactile-card text-tactile-ink" : "text-tactile-muted"}`}>
-                  {x.label}
-                </button>
-              ))}
-            </div>
-            <button type="button" onClick={stop} className="h-8 rounded-full px-3 text-sm text-tactile-muted hover:bg-tactile-soft">Stop</button>
-          </>
-        )}
         {!busy && thinking === undefined && !preview && (
           <button type="button" onClick={() => setDemoThinking(true)} className="h-8 rounded-full bg-tactile-soft px-3 text-sm font-medium">Ask again</button>
         )}
       </div>
 
-      {showHint && <p className="text-center text-sm text-tactile-muted">The game opens after {delay}s of thinking. Space or tap plays; typing closes it.</p>}
     </div>
   );
 }
