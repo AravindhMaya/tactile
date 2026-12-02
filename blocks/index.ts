@@ -2,9 +2,11 @@
 import type { ComponentType } from "react";
 import Tick from "./tick/Tick";
 import AiRunningStatus from "./ai-running-status/AiRunningStatus";
+import TimeKiller from "./time-killer/TimeKiller";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const blockComponents: Record<string, ComponentType<any>> = {
   tick: Tick,
   "ai-running-status": AiRunningStatus,
+  "time-killer": TimeKiller,
 };
