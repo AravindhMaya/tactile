@@ -299,11 +299,11 @@
         "height": 300
       },
       "description": "A live list of the steps an AI is working through.",
-      "longDescription": "Steps appear one at a time with a spinner, then a checkmark and how long each took. A line above sums up progress, and the last item reads Done. Collapsed, only the newest few steps show and older ones tuck behind; hover, focus or tap opens the full list. Four styles: Stack, Ticker, Timeline and Deck.",
+      "longDescription": "Steps appear one at a time with a spinner, then a checkmark and how long each took. Each step says what the agent is doing and exactly where, and in the open list a card expands on hover, focus or tap to show the text, snippet and facts behind it. Collapsed, only the newest few steps show and older ones tuck behind. Four styles: Stack, Ticker, Timeline and Deck.",
       "howItWorks": [
         "A small clock steps through your list. Each step runs for its own length (scaled by Speed), the running one counts up live, and finished ones keep the time they took. When the last step ends, a Done item is added, the spinner stops and the line above changes from Working… to Finished in.",
         "Every style is one list of items placed by depth, where depth is how far back a step is from the newest. Collapsed, a card's depth sets its offset, scale and fade, and only its edge shows; open, every card moves to its own row. Stack tucks cards behind, Deck fans them and deals them into a list, Timeline shrinks finished steps to dots on a line, and Ticker rolls one label like a slot machine over a row of segments. A Motion spring moves everything; Bounce sets the overshoot, capped so it stays soft.",
-        "A transparent button covers the widget: hover opens it for a mouse, focus opens it for the keyboard, a tap toggles it on touch, and Esc closes it. The full list stays in the page for screen readers, and a polite live region announces each step. With prefers-reduced-motion on, slides and spins become quick fades."
+        "A transparent button covers the widget: hover opens it for a mouse, focus opens it for the keyboard, a tap toggles it on touch, and Esc closes it. Once it is open, a card with a `more` field is a button too: hover, focus or tap expands it, and the cards below slide down to make room. The full list stays in the page for screen readers, and a polite live region announces each step with its detail. With prefers-reduced-motion on, slides and spins become quick fades."
       ],
       "presets": [
         {
@@ -477,16 +477,28 @@
           }
         },
         {
-          "name": "verb",
-          "type": "string",
-          "default": "Thinking",
-          "description": "Word before the step count in the line above."
+          "name": "steps",
+          "type": "(string | { label, detail?, more?, ms? })[]",
+          "default": "a sample run",
+          "description": "The steps to show. label is the headline, detail the exact place under it, more the text, code and chips shown when the card opens, ms the simulated length at 100% speed."
         },
         {
-          "name": "steps",
-          "type": "(string | { label: string; ms?: number })[]",
-          "default": "a sample list",
-          "description": "The steps to run, with an optional simulated length in ms at 100% speed."
+          "name": "title",
+          "type": "string",
+          "default": "Thinking it through",
+          "description": "What the agent is working on, before the step count: \"Fixing invoice rounding\"."
+        },
+        {
+          "name": "doneLabel",
+          "type": "string",
+          "default": "All done, here you go",
+          "description": "Label of the last item."
+        },
+        {
+          "name": "doneDetail",
+          "type": "string",
+          "default": "",
+          "description": "Result under the last item: \"1 file changed · 24 tests passed\"."
         },
         {
           "name": "showReplay",

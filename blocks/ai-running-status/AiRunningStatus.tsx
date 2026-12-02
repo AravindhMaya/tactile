@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -20,8 +21,20 @@ import { Check, LoaderCircle, RotateCcw, Sparkles } from "lucide-react";
 
 export type StatusVariant = "stack" | "ticker" | "timeline" | "deck";
 
+/** What a card shows when it opens up: a sentence, a snippet or diff, and small facts. */
+export interface StepMore {
+  text?: string;
+  code?: string;
+  chips?: string[];
+}
+
 export interface StatusStep {
+  /** Short, human headline: "Found the cause". */
   label: string;
+  /** Exact place or fact under the headline: "src/billing/invoice.ts · line 84". */
+  detail?: string;
+  /** Extra context shown when the card opens. Without it the card doesn't expand. */
+  more?: StepMore;
   /** Simulated length at 1× speed, in ms. Optional. */
   ms?: number;
 }
@@ -41,8 +54,12 @@ export interface AiRunningStatusProps {
   visible?: number;
   /** How lively the motion feels, 0–100. Capped to a soft spring. */
   bounce?: number;
-  /** Word before the step count in the line above. */
-  verb?: string;
+  /** What the agent is working on, shown before the step count: "Fixing invoice rounding". */
+  title?: string;
+  /** Label of the last item. */
+  doneLabel?: string;
+  /** Result shown under the last item: "1 file changed · 24 tests passed". */
+  doneDetail?: string;
   /** Show the Stack / Ticker / Timeline / Deck switcher under the widget. Off in compact mode. */
   showStyles?: boolean;
   /** Show the Replay button. Defaults to on, except in compact mode. */
@@ -65,18 +82,58 @@ const STYLES: { id: StatusVariant; label: string }[] = [
 ];
 
 const DEFAULT_STEPS: StatusStep[] = [
-  { label: "Reading your request", ms: 1000 },
-  { label: "Searching files", ms: 1500 },
-  { label: "Comparing the config against the latest changelog and migration notes", ms: 1300 },
-  { label: "Planning the changes", ms: 1200 },
-  { label: "Writing code", ms: 1800 },
-  { label: "Running tests", ms: 1500 },
+  {
+    label: "Understood the bug",
+    detail: "Invoice totals are off by a cent",
+    more: { text: "You said totals are a cent off on orders with tax, mostly on larger carts.", chips: ["From your message"] },
+    ms: 1000,
+  },
+  {
+    label: "Found the cause",
+    detail: "src/billing/invoice.ts · line 84",
+    more: {
+      text: "Each line is rounded before tax is added, so the cents drift.",
+      code: "const total = Math.round(sub * rate * 100) / 100",
+      chips: ["Searched 12 files", "0.4s"],
+    },
+    ms: 1600,
+  },
+  {
+    label: "Checked who else uses it",
+    detail: "3 callers, all safe",
+    more: { text: "checkout.ts, refund.ts and export.ts all call the same helper, so one change covers them.", chips: ["Read 3 files"] },
+    ms: 1300,
+  },
+  {
+    label: "Fixing the rounding",
+    detail: "Editing invoice.ts · change 1 of 2",
+    more: {
+      text: "Rounding once at the end instead of on every line.",
+      code: "- Math.round(sub * rate * 100) / 100\n+ roundOnce(sub * rate)",
+      chips: ["Editing", "1 file"],
+    },
+    ms: 1900,
+  },
+  {
+    label: "Running the tests",
+    detail: "24 tests in src/billing",
+    more: { text: "Running the billing suite to make sure nothing else moved.", chips: ["24 tests"] },
+    ms: 1500,
+  },
+  {
+    label: "Checking the result",
+    detail: "Totals now match to the cent",
+    more: { text: "Re-ran the three carts from your report.", chips: ["3 carts"] },
+    ms: 1200,
+  },
 ];
 
 type Phase = "running" | "done" | "final";
 interface Item {
   key: string;
   label: string;
+  detail?: string;
+  more?: StepMore;
   phase: Phase;
   ms: number;
 }
@@ -246,18 +303,65 @@ const GAP = 8;
 const PEEK = 10;
 const FAN = 8;
 
-interface PileProps {
+interface BaseProps {
   items: Item[];
   open: boolean;
   visible: number;
-  mode: "stack" | "deck";
   border: string;
   listId: string;
   bounce: number;
 }
 
-function Pile({ items, open, visible, mode, border, listId, bounce }: PileProps) {
+interface PileProps extends BaseProps {
+  mode: "stack" | "deck";
+  expanded: string | null;
+  onExpand: (key: string | null) => void;
+  onClose: () => void;
+}
+
+function MoreBody({ more, onHeight }: { more: StepMore; onHeight: (h: number) => void }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const cb = useRef(onHeight);
+  useEffect(() => {
+    cb.current = onHeight;
+  });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const report = () => cb.current(el.offsetHeight);
+    report();
+    const ro = new ResizeObserver(report);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <span ref={ref} className="block pr-4 pb-4 pl-16 text-left font-normal">
+      {more.text && <span className="block text-sm leading-[1.5] text-current/75">{more.text}</span>}
+      {more.code && (
+        <span className="mt-2 block rounded-[10px] bg-current/8 px-2.5 py-2 font-mono text-xs leading-[1.5] break-words whitespace-pre-wrap text-current/85">
+          {more.code}
+        </span>
+      )}
+      {more.chips && more.chips.length > 0 && (
+        <span className="mt-2 flex flex-wrap gap-1.5">
+          {more.chips.map((c) => (
+            <span key={c} className="rounded-full bg-current/8 px-2 py-0.5 text-xs text-current/60">
+              {c}
+            </span>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function Pile({ items, open, visible, mode, border, listId, bounce, expanded, onExpand, onClose }: PileProps) {
   const { reduced, move, size } = useMotionKit(bounce);
+  const [measured, setMeasured] = useState<Record<string, number>>({});
+  const report = useCallback(
+    (key: string, h: number) => setMeasured((m) => (m[key] === h ? m : { ...m, [key]: h })),
+    [],
+  );
   const n = items.length;
   const rows = Math.min(visible, n);
   const peeks = rows - 1;
@@ -265,24 +369,34 @@ function Pile({ items, open, visible, mode, border, listId, bounce }: PileProps)
   const full = rows;
   const edges = mode === "stack" ? Math.min(2, n - full) : 0;
   const stackTop = edges * PEEK;
+
+  // Open list: a card that is expanded gets taller and pushes the ones below it down.
+  const extras = items.map((it) => (open && expanded === it.key ? measured[it.key] ?? 0 : 0));
+  const openY: number[] = [];
+  let acc = 0;
+  items.forEach((_, i) => {
+    openY.push(acc);
+    acc += H + (extras[i] ?? 0) + GAP;
+  });
+  const openHeight = Math.max(0, acc - GAP);
   const height = open
-    ? n * H + (n - 1) * GAP
+    ? openHeight
     : mode === "stack" ? stackTop + full * H + (full - 1) * GAP : H + peeks * FAN + 6;
 
   const pose = (i: number) => {
     const d = n - 1 - i;
-    if (open) return { x: 0, y: i * (H + GAP), scale: 1, rotate: 0, opacity: 1 };
+    if (open) return { x: 0, y: openY[i] ?? 0, height: H + (extras[i] ?? 0), scale: 1, rotate: 0, opacity: 1 };
     if (mode === "stack") {
-      if (d < full) return { x: 0, y: stackTop + (full - 1 - d) * (H + GAP), scale: 1, rotate: 0, opacity: 1 };
+      if (d < full) return { x: 0, y: stackTop + (full - 1 - d) * (H + GAP), height: H, scale: 1, rotate: 0, opacity: 1 };
       const k = d - full + 1;
       return k <= edges
-        ? { x: 0, y: stackTop - k * PEEK, scale: 1 - k * 0.05, rotate: 0, opacity: 1 - (k - 1) * 0.35 }
-        : { x: 0, y: 0, scale: 1 - (edges + 1) * 0.05, rotate: 0, opacity: 0 };
+        ? { x: 0, y: stackTop - k * PEEK, height: H, scale: 1 - k * 0.05, rotate: 0, opacity: 1 - (k - 1) * 0.35 }
+        : { x: 0, y: 0, height: H, scale: 1 - (edges + 1) * 0.05, rotate: 0, opacity: 0 };
     }
     const top = peeks * FAN + 6;
     return d >= rows
-      ? { x: -rows * 5, y: top - rows * FAN, scale: 0.92, rotate: -rows * 3, opacity: 0 }
-      : { x: -d * 5, y: top - d * FAN, scale: 1 - d * 0.02, rotate: -d * 3, opacity: Math.max(0.35, 1 - d * 0.16) };
+      ? { x: -rows * 5, y: top - rows * FAN, height: H, scale: 0.92, rotate: -rows * 3, opacity: 0 }
+      : { x: -d * 5, y: top - d * FAN, height: H, scale: 1 - d * 0.02, rotate: -d * 3, opacity: Math.max(0.35, 1 - d * 0.16) };
   };
 
   return (
@@ -301,6 +415,7 @@ function Pile({ items, open, visible, mode, border, listId, bounce }: PileProps)
           const active = d === 0;
           const behind = !open && d >= (mode === "stack" ? full : 1);
           const readable = open || (mode === "stack" ? d < full : active);
+          const isExp = open && expanded === item.key;
           const enter = reduced
             ? { ...p, opacity: 0 }
             : mode === "deck"
@@ -312,12 +427,45 @@ function Pile({ items, open, visible, mode, border, listId, bounce }: PileProps)
               : behind
                 ? "bg-[color-mix(in_oklab,var(--s-card),var(--s-ink)_11%)] text-(--s-ink)"
                 : "bg-(--s-card) text-(--s-ink)";
+          const interactive = open && !!item.more;
+          const body = (
+            <>
+              <motion.span
+                className="flex items-center gap-4 px-4"
+                style={{ height: H }}
+                animate={{ opacity: readable ? 1 : 0 }}
+                transition={{ duration: reduced ? 0.15 : 0.22 }}
+              >
+                <StatusIcon phase={item.phase} reduced={reduced} big />
+                <span className="flex w-0 min-w-0 flex-1 flex-col">
+                  <span className={`block truncate text-[17px] leading-[22px] font-medium ${item.phase === "done" ? "text-current/60" : ""}`} title={item.label}>
+                    {item.label}
+                  </span>
+                  {item.detail && (
+                    <span className="block truncate font-mono text-[13px] leading-[18px] font-normal text-current/45" title={item.detail}>
+                      {item.detail}
+                    </span>
+                  )}
+                </span>
+                <Time ms={item.ms} phase={item.phase} className="text-sm" />
+              </motion.span>
+              {item.more && (
+                <motion.span
+                  className="block"
+                  inert={!isExp}
+                  animate={{ opacity: isExp ? 1 : 0 }}
+                  transition={{ duration: reduced ? 0.15 : 0.2, delay: isExp && !reduced ? 0.08 : 0 }}
+                >
+                  <MoreBody more={item.more} onHeight={(h) => report(item.key, h)} />
+                </motion.span>
+              )}
+            </>
+          );
           return (
             <motion.li
               key={item.key}
-              className={`absolute inset-x-0 top-0 rounded-[24px] border transition-[background-color,box-shadow] duration-300 ${border} ${surface} ${readable ? SHADOW : ""}`}
+              className={`absolute inset-x-0 top-0 overflow-hidden rounded-[24px] border transition-[background-color,box-shadow] duration-300 ${border} ${surface} ${readable ? SHADOW : ""}`}
               style={{
-                height: H,
                 zIndex: i,
                 transformOrigin: mode === "deck" ? "50% 100%" : "50% 0%",
               }}
@@ -325,16 +473,32 @@ function Pile({ items, open, visible, mode, border, listId, bounce }: PileProps)
               animate={p}
               exit={{ opacity: 0, scale: 0.94 }}
               transition={move}
+              onPointerEnter={(e) => {
+                if (interactive && e.pointerType === "mouse") onExpand(item.key);
+              }}
             >
-              <motion.div
-                className="flex h-full items-center gap-4 px-4"
-                animate={{ opacity: readable ? 1 : 0 }}
-                transition={{ duration: reduced ? 0.15 : 0.22 }}
-              >
-                <StatusIcon phase={item.phase} reduced={reduced} big />
-                <Label className={`text-[17px] ${item.phase === "done" ? "text-current/60" : ""}`}>{item.label}</Label>
-                <Time ms={item.ms} phase={item.phase} className="text-sm" />
-              </motion.div>
+              {interactive ? (
+                <button
+                  type="button"
+                  aria-expanded={isExp}
+                  className="block w-full cursor-pointer rounded-[inherit] bg-transparent p-0 text-left text-inherit outline-offset-[-3px] outline-(--s-ink) focus-visible:outline-2"
+                  onFocus={(e) => {
+                    if (e.currentTarget.matches(":focus-visible")) onExpand(item.key);
+                  }}
+                  onClick={(e) => {
+                    const t = (e.nativeEvent as PointerEvent).pointerType;
+                    if (t === "mouse" || t === "pen") return; // hover already handles it
+                    onExpand(isExp ? null : item.key);
+                  }}
+                >
+                  {body}
+                </button>
+              ) : (
+                <div onClick={(e) => {
+                  const t = (e.nativeEvent as PointerEvent).pointerType;
+                  if (open && t === "touch") onClose();
+                }}>{body}</div>
+              )}
             </motion.li>
           );
         })}
@@ -347,7 +511,7 @@ function Pile({ items, open, visible, mode, border, listId, bounce }: PileProps)
 
 const ROW = 34;
 
-function Timeline({ items, open, visible, border, listId, bounce }: Omit<PileProps, "mode">) {
+function Timeline({ items, open, visible, border, listId, bounce }: BaseProps) {
   const { reduced, move, size } = useMotionKit(bounce);
   const n = items.length;
   const firstShown = open ? 0 : Math.max(0, n - (visible + 2));
@@ -422,14 +586,9 @@ function Timeline({ items, open, visible, border, listId, bounce }: Omit<PilePro
 
 /* ───────────────────────── Ticker ───────────────────────── */
 
-interface TickerProps {
-  items: Item[];
+interface TickerProps extends Omit<BaseProps, "visible"> {
   run: Run;
   total: number;
-  open: boolean;
-  border: string;
-  listId: string;
-  bounce: number;
 }
 
 function Ticker({ items, run, total, open, border, listId, bounce }: TickerProps) {
@@ -518,7 +677,9 @@ export default function AiRunningStatus({
   stroke = false,
   speed = 100,
   visible: visibleProp = 2,
-  verb = "Thinking",
+  title = "Thinking it through",
+  doneLabel = "All done, here you go",
+  doneDetail,
   bounce: bouncePct = 30,
   showStyles,
   showReplay,
@@ -533,7 +694,9 @@ export default function AiRunningStatus({
   useEffect(() => setStyle(variant), [variant]);
   const switcher = showStyles ?? !compact;
   const [nonce, setNonce] = useState(0);
-  const signature = steps.map((s) => (typeof s === "string" ? s : `${s.label}\u0001${s.ms ?? ""}`)).join("\u0000");
+  const signature = steps
+    .map((s) => (typeof s === "string" ? s : `${s.label}\u0001${s.detail ?? ""}\u0001${s.ms ?? ""}\u0001${JSON.stringify(s.more ?? "")}`))
+    .join("\u0000");
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const list = useMemo<StatusStep[]>(() => steps.map((s) => (typeof s === "string" ? { label: s } : s)), [signature]);
 
@@ -549,16 +712,22 @@ export default function AiRunningStatus({
       out.push({
         key: `s${i}`,
         label: list[i]?.label ?? "",
+        detail: list[i]?.detail,
+        more: list[i]?.more,
         phase: done ? "done" : "running",
         ms: done ? run.doneMs[i] ?? 0 : run.runMs,
       });
     }
-    if (run.finished) out.push({ key: "done", label: "Done", phase: "final", ms: run.totalMs });
+    if (run.finished) out.push({ key: "done", label: doneLabel, detail: doneDetail, phase: "final", ms: run.totalMs });
     return out;
-  }, [list, n, run]);
+  }, [list, n, run, doneLabel, doneDetail]);
 
   /* open / close: hover, keyboard focus, tap */
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) setExpanded(null);
+  }, [open]);
   const rootRef = useRef<HTMLDivElement>(null);
   const lastPointer = useRef<string | null>(null);
   const listId = useId();
@@ -581,10 +750,11 @@ export default function AiRunningStatus({
   }, [looping, run.finished, open]);
 
   const border = stroke ? "border-(--s-line)" : "border-transparent";
-  const summary = run.finished ? `Finished in ${fmt(run.totalMs)}` : `${verb} · step ${run.idx + 1} of ${n}`;
+  const summary = run.finished ? `All done in ${fmt(run.totalMs)}` : `${title} · step ${run.idx + 1} of ${n}`;
   const announce = run.finished
-    ? `Done. Finished in ${Math.max(1, Math.round(run.totalMs / 1000))} seconds.`
-    : `Step ${run.idx + 1} of ${n}: ${list[run.idx]?.label ?? ""}`;
+    ? `${doneLabel}${doneDetail ? `. ${doneDetail}` : ""}. Finished in ${Math.max(1, Math.round(run.totalMs / 1000))} seconds.`
+    : `Step ${run.idx + 1} of ${n}: ${list[run.idx]?.label ?? ""}${list[run.idx]?.detail ? `, ${list[run.idx]?.detail}` : ""}`;
+  const cardsInteractive = open && (style === "stack" || style === "deck");
   const radius = style === "ticker" ? "rounded-[28px]" : "rounded-[24px]";
 
   return (
@@ -621,21 +791,23 @@ export default function AiRunningStatus({
         className={`relative ${radius}`}
         onPointerEnter={(e) => e.pointerType !== "touch" && setOpen(true)}
         onPointerLeave={(e) => e.pointerType !== "touch" && setOpen(false)}
+        onFocus={(e) => {
+          if (e.target.matches(":focus-visible")) setOpen(true);
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+        }}
       >
-        {style === "stack" || style === "deck" ? (
-          <Pile items={items} open={open} visible={visible} mode={style} border={border} listId={listId} bounce={bounce} />
-        ) : style === "timeline" ? (
-          <Timeline items={items} open={open} visible={visible} border={border} listId={listId} bounce={bounce} />
-        ) : (
-          <Ticker items={items} run={run} total={n} open={open} border={border} listId={listId} bounce={bounce} />
-        )}
-
         <button
           type="button"
           aria-expanded={open}
           aria-controls={listId}
           aria-label={open ? "Collapse steps" : "Expand steps"}
-          className="absolute inset-0 z-10 cursor-pointer rounded-[inherit] bg-transparent outline-offset-4 outline-(--s-ink) focus-visible:outline-2"
+          tabIndex={cardsInteractive ? -1 : 0}
+          className={`absolute inset-0 z-10 cursor-pointer rounded-[inherit] bg-transparent outline-offset-4 outline-(--s-ink) focus-visible:outline-2 ${cardsInteractive ? "pointer-events-none" : ""}`}
           onPointerDown={(e) => { lastPointer.current = e.pointerType; }}
           onClick={() => {
             const t = lastPointer.current;
@@ -643,10 +815,16 @@ export default function AiRunningStatus({
             if (t === "mouse" || t === "pen") return; // hover already handles it
             setOpen((o) => !o);
           }}
-          onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setOpen(true); }}
-          onBlur={() => setOpen(false)}
-          onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
         />
+
+        {style === "stack" || style === "deck" ? (
+          <Pile items={items} open={open} visible={visible} mode={style} border={border} listId={listId} bounce={bounce} expanded={expanded} onExpand={setExpanded} onClose={() => setOpen(false)} />
+        ) : style === "timeline" ? (
+          <Timeline items={items} open={open} visible={visible} border={border} listId={listId} bounce={bounce} />
+        ) : (
+          <Ticker items={items} run={run} total={n} open={open} border={border} listId={listId} bounce={bounce} />
+        )}
+
       </div>
       </div>
       {switcher && (

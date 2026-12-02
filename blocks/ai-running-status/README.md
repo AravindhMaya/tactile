@@ -26,7 +26,11 @@ import AiRunningStatus from "@/components/ai-running-status/AiRunningStatus";
 <AiRunningStatus
   variant="timeline"
   fill="dark"
-  steps={["Reading your request", "Searching files", { label: "Writing code", ms: 2000 }]}
+  title="Fixing invoice rounding"
+  steps={[
+    { label: "Found the cause", detail: "src/billing/invoice.ts · line 84", more: { text: "Each line is rounded before tax.", chips: ["Searched 12 files"] } },
+    { label: "Fixing the rounding", detail: "Editing invoice.ts" },
+  ]}
 />
 ```
 
@@ -40,9 +44,11 @@ import AiRunningStatus from "@/components/ai-running-status/AiRunningStatus";
 | `stroke` | `boolean` | `false` | Thin border around the cards. |
 | `speed` | `number` | `100` | How fast steps advance, 50–300 %. |
 | `visible` | `number` | `2` | Steps that stay readable when collapsed, 1–5. Older ones peek out behind. Ticker ignores it. |
-| `verb` | `string` | `"Thinking"` | Word before the step count in the line above. |
+| `title` | `string` | `"Thinking it through"` | What the agent is working on, before the step count. |
+| `doneLabel` | `string` | `"All done, here you go"` | Label of the last item. |
+| `doneDetail` | `string` | – | Result under the last item. |
 | `bounce` | `number` | `30` | 0–100. Capped to a soft spring. |
-| `steps` | `(string \| { label, ms? })[]` | sample list | Steps to run. `ms` is the simulated length at 100%. |
+| `steps` | `(string \| StatusStep)[]` | sample run | `{ label, detail?, more?, ms? }`. `label` is the headline, `detail` the exact place under it, `more` (`{ text?, code?, chips? }`) opens on hover, focus or tap. |
 | `showReplay` | `boolean` | `true` | Replay button. Off in compact mode. |
 | `loop` | `boolean` | `false` | Restart after finishing. On in compact mode. |
 | `compact` | `boolean` | `false` | For tiles and chat bubbles. |
