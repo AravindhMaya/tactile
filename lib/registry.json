@@ -532,6 +532,306 @@
           "color-tactile-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "AI running status",
+      "slug": "ai-running-status",
+      "gesture": "Hover",
+      "agentState": "Tool use",
+      "added": "2026-12-01",
+      "tile": {
+        "height": 300
+      },
+      "description": "A live list of the steps an AI is working through.",
+      "longDescription": "Steps appear one at a time with a spinner, then a checkmark and how long each took. Each step says what the agent is doing and exactly where, and in the open list a card expands on hover, focus or tap to show the text, snippet and facts behind it. Collapsed, only the newest few steps show and older ones tuck behind. Four styles: Stack, Ticker, Timeline and Deck.",
+      "howItWorks": [
+        "A small clock steps through your list. Each step runs for its own length (scaled by Speed), the running one counts up live, and finished ones keep the time they took. When the last step ends, a Done item is added, the spinner stops and the line above changes from Working… to Finished in.",
+        "Every style is one list of items placed by depth, where depth is how far back a step is from the newest. Collapsed, a card's depth sets its offset, scale and fade, and only its edge shows; open, every card moves to its own row. Stack tucks cards behind, Deck fans them and deals them into a list, Timeline shrinks finished steps to dots on a line, and Ticker rolls one label like a slot machine over a row of segments. A Motion spring moves everything; Bounce sets the overshoot, capped so it stays soft.",
+        "A transparent button covers the widget: hover opens it for a mouse, focus opens it for the keyboard, a tap toggles it on touch, and Esc closes it. Once it is open, a card with a `more` field is a button too: hover, focus or tap expands it, and the cards below slide down to make room. The full list stays in the page for screen readers, and a polite live region announces each step with its detail. With prefers-reduced-motion on, slides and spins become quick fades."
+      ],
+      "presets": [
+        {
+          "name": "Calm",
+          "note": "No overshoot, normal pace.",
+          "values": {
+            "bounce": 0,
+            "speed": 100
+          }
+        },
+        {
+          "name": "Soft",
+          "note": "A small settle at the end of each move.",
+          "values": {
+            "bounce": 30,
+            "speed": 100
+          }
+        },
+        {
+          "name": "Lively",
+          "note": "Springier, and steps advance faster.",
+          "values": {
+            "bounce": 75,
+            "speed": 150
+          }
+        }
+      ],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "Agent run in a chat",
+          "description": "Timeline, compact, loops by itself.",
+          "props": {
+            "variant": "timeline",
+            "compact": true
+          },
+          "lead": "Refactor billing and run the tests.",
+          "caption": "Working on it"
+        },
+        {
+          "scene": "dialog",
+          "title": "Long task in a dialog",
+          "description": "Ticker in a dark dialog, one line of status.",
+          "props": {
+            "variant": "ticker",
+            "fill": "dark",
+            "compact": true
+          },
+          "heading": "Applying your changes",
+          "caption": "This can take a minute",
+          "action": "Run in background"
+        },
+        {
+          "scene": "phone",
+          "title": "Status on a phone",
+          "description": "Deck, tap to deal the cards out.",
+          "props": {
+            "variant": "deck",
+            "compact": true
+          },
+          "caption": "Agent running"
+        }
+      ],
+      "keyboard": "Full support: focus opens, Esc closes, Enter toggles",
+      "reducedMotion": "Respected: slides and spins become quick fades",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "component": "AiRunningStatus",
+      "files": [
+        {
+          "source": "blocks/ai-running-status/AiRunningStatus.tsx",
+          "target": "components/ai-running-status/AiRunningStatus.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "props": [
+        {
+          "name": "variant",
+          "type": "\"stack\" | \"ticker\" | \"timeline\" | \"deck\"",
+          "default": "stack",
+          "description": "Look and motion of the widget."
+        },
+        {
+          "name": "showStyles",
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Stack / Ticker / Timeline / Deck switcher under the widget. Off in compact mode."
+        },
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stroke",
+          "type": "boolean",
+          "default": false,
+          "description": "Thin border around the cards.",
+          "control": {
+            "kind": "switch",
+            "label": "Stroke",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ]
+          }
+        },
+        {
+          "name": "showDetail",
+          "type": "boolean",
+          "default": false,
+          "description": "The small second line under each step. Off keeps just the headline; the expanded text stays.",
+          "control": {
+            "kind": "switch",
+            "label": "Detail line",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ]
+          }
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "default": 100,
+          "description": "How fast steps advance. 100 is normal.",
+          "control": {
+            "kind": "level",
+            "label": "Speed",
+            "min": 50,
+            "max": 300,
+            "unit": "%"
+          }
+        },
+        {
+          "name": "visible",
+          "type": "number",
+          "default": 2,
+          "description": "Steps that stay readable when collapsed; older ones peek out behind. The ticker ignores it.",
+          "control": {
+            "kind": "level",
+            "label": "Visible",
+            "min": 1,
+            "max": 5,
+            "unit": ""
+          }
+        },
+        {
+          "name": "bounce",
+          "type": "number",
+          "default": 30,
+          "description": "How lively the motion feels. 0 has no overshoot; it is capped to a soft spring.",
+          "control": {
+            "kind": "level",
+            "label": "Bounce",
+            "min": 0,
+            "max": 100,
+            "unit": ""
+          }
+        },
+        {
+          "name": "steps",
+          "type": "(string | { label, detail?, more?, ms? })[]",
+          "default": "a sample run",
+          "description": "The steps to show. label is the headline, detail the exact place under it, more the text, code and chips shown when the card opens, ms the simulated length at 100% speed."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "Thinking it through",
+          "description": "What the agent is working on, before the step count: \"Fixing invoice rounding\"."
+        },
+        {
+          "name": "doneLabel",
+          "type": "string",
+          "default": "All done, here you go",
+          "description": "Label of the last item."
+        },
+        {
+          "name": "doneDetail",
+          "type": "string",
+          "default": "",
+          "description": "Result under the last item: \"1 file changed · 24 tests passed\"."
+        },
+        {
+          "name": "showReplay",
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Replay button. Off by default in compact mode."
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "default": false,
+          "description": "Start over by itself after finishing. On by default in compact mode."
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": false,
+          "description": "For tiles and chat bubbles: no Replay button, loops."
+        },
+        {
+          "name": "replayKey",
+          "type": "string | number",
+          "default": "",
+          "description": "Change it to start the sequence over."
+        },
+        {
+          "name": "onDone",
+          "type": "() => void",
+          "default": "",
+          "description": "Called when the last step finishes."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": "",
+          "description": "Extra classes on the wrapper."
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

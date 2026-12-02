@@ -10,5 +10,11 @@
     "slug": "tick",
     "title": "Tick",
     "note": "Block #1: a clock, stopwatch and timer with rolling digits you can drag."
+  },
+  {
+    "date": "2026-12-01",
+    "slug": "ai-running-status",
+    "title": "AI running status",
+    "note": "Block #2: a live list of an agent's steps in four styles. Hover, focus or tap to open it."
   }
 ]
