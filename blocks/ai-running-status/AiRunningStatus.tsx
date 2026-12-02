@@ -229,6 +229,9 @@ const Time = ({ ms, phase, className = "text-xs" }: { ms: number; phase: Phase; 
 
 /* ───────────────────────── Stack + Deck ───────────────────────── */
 
+/** Soft lift for floating cards. light-dark() follows the colour-scheme of the nearest data-theme. */
+const SHADOW = "shadow-[0_10px_24px_-10px_light-dark(rgba(0,0,0,0.16),rgba(0,0,0,0.65)),0_1px_2px_light-dark(rgba(0,0,0,0.06),rgba(0,0,0,0.3))]";
+
 const H = 64;
 const GAP = 8;
 const PEEK = 10;
@@ -303,7 +306,7 @@ function Pile({ items, open, visible, mode, border, listId, bounce }: PileProps)
           return (
             <motion.li
               key={item.key}
-              className={`absolute inset-x-0 top-0 rounded-[24px] border transition-colors duration-300 ${border} ${surface}`}
+              className={`absolute inset-x-0 top-0 rounded-[24px] border transition-[background-color,box-shadow] duration-300 ${border} ${surface} ${readable ? SHADOW : ""}`}
               style={{
                 height: H,
                 zIndex: i,
@@ -341,7 +344,7 @@ function Timeline({ items, open, visible, border, listId, bounce }: Omit<PilePro
   const firstShown = open ? 0 : Math.max(0, n - (visible + 2));
 
   return (
-    <div className={`rounded-[24px] border bg-(--s-card) px-4 py-3 text-(--s-ink) ${border}`}>
+    <div className={`rounded-[24px] border bg-(--s-card) px-4 py-3 text-(--s-ink) ${SHADOW} ${border}`}>
       <ol id={listId} aria-label="Steps" className="relative m-0 list-none p-0">
         <AnimatePresence initial={false}>
           {items.map((item, i) => {
@@ -428,7 +431,7 @@ function Ticker({ items, run, total, open, border, listId, bounce }: TickerProps
     <div>
       <div
         aria-hidden
-        className={`flex items-center gap-3 rounded-[28px] border bg-(--s-card) px-4 py-3 text-(--s-ink) ${border}`}
+        className={`flex items-center gap-3 rounded-[28px] border bg-(--s-card) px-4 py-3 text-(--s-ink) ${SHADOW} ${border}`}
       >
         <StatusIcon phase={cur.phase} reduced={reduced} />
         <div className="min-w-0 flex-1">
@@ -476,7 +479,7 @@ function Ticker({ items, run, total, open, border, listId, bounce }: TickerProps
         <ol
           id={listId}
           aria-label="Steps"
-          className={`m-0 mt-2 flex list-none flex-col gap-0.5 rounded-[24px] border bg-(--s-card) p-2 text-(--s-ink) ${border}`}
+          className={`m-0 mt-2 flex list-none flex-col gap-0.5 rounded-[24px] border bg-(--s-card) p-2 text-(--s-ink) ${SHADOW} ${border}`}
         >
           {items.map((item) => (
             <motion.li
@@ -577,7 +580,7 @@ export default function AiRunningStatus({
       data-theme={fill}
       data-variant={variant}
       data-open={open}
-      style={tokens(fill)}
+      style={{ ...tokens(fill), ...(fill ? { colorScheme: fill } : null) }}
       className={`w-full min-w-0 text-(--s-ink) ${className}`}
     >
       <div className="mx-auto w-full max-w-[400px]">
