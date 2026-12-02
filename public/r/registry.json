@@ -48,6 +48,32 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "ai-running-status",
+      "type": "registry:block",
+      "title": "AI running status",
+      "description": "A live list of the steps an AI is working through.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/ai-running-status/AiRunningStatus.tsx",
+          "type": "registry:component",
+          "target": "components/ai-running-status/AiRunningStatus.tsx"
+        }
+      ],
+      "meta": {
+        "agentState": "Tool use",
+        "gesture": "Hover",
+        "added": "2026-12-01",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }
