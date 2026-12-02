@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "tactile",
-  "homepage": "https://tactile.dev",
+  "homepage": "https://tactile-beta.vercel.app",
   "items": [
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",

@@ -1,6 +1,6 @@
 {
   "name": "tactile",
-  "homepage": "https://tactile.dev",
+  "homepage": "https://tactile-beta.vercel.app",
   "blocks": [
     {
       "name": "Tick",
@@ -508,7 +508,8 @@
           "tactile-soft": "#f0f0f1",
           "tactile-hover": "rgba(17, 17, 17, 0.04)",
           "tactile-focus": "#111111",
-          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tactile-page": "#ffffff"
         },
         "dark": {
           "tactile-bg": "#17181a",
@@ -518,15 +519,17 @@
           "tactile-line": "#34363a",
           "tactile-soft": "#2a2b2f",
           "tactile-hover": "rgba(255, 255, 255, 0.05)",
-          "tactile-focus": "#ffffff"
+          "tactile-focus": "#ffffff",
+          "tactile-page": "#0f1011"
         },
         "theme": {
-          "color-tick-bg": "var(--tactile-bg)",
-          "color-tick-ink": "var(--tactile-ink)",
-          "color-tick-muted": "var(--tactile-muted)",
-          "color-tick-card": "var(--tactile-card)",
-          "color-tick-line": "var(--tactile-line)",
-          "color-tick-soft": "var(--tactile-soft)"
+          "color-tactile-page": "var(--tactile-page)",
+          "color-tactile-bg": "var(--tactile-bg)",
+          "color-tactile-ink": "var(--tactile-ink)",
+          "color-tactile-muted": "var(--tactile-muted)",
+          "color-tactile-card": "var(--tactile-card)",
+          "color-tactile-line": "var(--tactile-line)",
+          "color-tactile-soft": "var(--tactile-soft)"
         }
       }
     }

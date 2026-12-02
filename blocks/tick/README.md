@@ -11,7 +11,7 @@ Clock, stopwatch and timer in one `HH:MM:SS` counter. Each digit rolls like an o
 With shadcn:
 
 ```bash
-npx shadcn@latest add https://tactile.dev/r/tick.json
+npx shadcn@latest add https://tactile-beta.vercel.app/r/tick.json
 ```
 
 By hand: `npm install motion lucide-react`, then copy `Tick.tsx`, `DigitalCounter.tsx`, `DigitalCounter.css`, `Controls.tsx` and `time.ts` into one folder (e.g. `components/tick/`). Add the `--tactile-*` tokens to your global CSS; **Copy prompt** on `/blocks/tick` gives you the exact CSS.

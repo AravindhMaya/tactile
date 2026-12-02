@@ -50,12 +50,13 @@
   },
   "cssVars": {
     "theme": {
-      "color-tick-bg": "var(--tactile-bg)",
-      "color-tick-ink": "var(--tactile-ink)",
-      "color-tick-muted": "var(--tactile-muted)",
-      "color-tick-card": "var(--tactile-card)",
-      "color-tick-line": "var(--tactile-line)",
-      "color-tick-soft": "var(--tactile-soft)"
+      "color-tactile-page": "var(--tactile-page)",
+      "color-tactile-bg": "var(--tactile-bg)",
+      "color-tactile-ink": "var(--tactile-ink)",
+      "color-tactile-muted": "var(--tactile-muted)",
+      "color-tactile-card": "var(--tactile-card)",
+      "color-tactile-line": "var(--tactile-line)",
+      "color-tactile-soft": "var(--tactile-soft)"
     }
   },
   "css": {
@@ -69,6 +70,7 @@
       "--tactile-hover": "rgba(17, 17, 17, 0.04)",
       "--tactile-focus": "#111111",
       "--tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "--tactile-page": "#ffffff",
       "color-scheme": "light"
     },
     "[data-theme=\"dark\"]": {
@@ -80,73 +82,8 @@
       "--tactile-soft": "#2a2b2f",
       "--tactile-hover": "rgba(255, 255, 255, 0.05)",
       "--tactile-focus": "#ffffff",
+      "--tactile-page": "#0f1011",
       "color-scheme": "dark"
-    },
-    ".tick-range": {
-      "-webkit-appearance": "none",
-      "appearance": "none",
-      "width": "100%",
-      "height": "24px",
-      "background": "transparent",
-      "cursor": "pointer"
-    },
-    ".tick-range::-webkit-slider-runnable-track": {
-      "height": "4px",
-      "border-radius": "999px",
-      "background": "linear-gradient(to right, var(--tactile-ink) var(--fill, 50%), var(--tactile-line) var(--fill, 50%))"
-    },
-    ".tick-range::-webkit-slider-thumb": {
-      "-webkit-appearance": "none",
-      "width": "18px",
-      "height": "18px",
-      "margin-top": "-7px",
-      "border-radius": "50%",
-      "background": "var(--tactile-card)",
-      "border": "2px solid var(--tactile-ink)"
-    },
-    ".tick-range::-moz-range-track": {
-      "height": "4px",
-      "border-radius": "999px",
-      "background": "var(--tactile-line)"
-    },
-    ".tick-range::-moz-range-progress": {
-      "height": "4px",
-      "border-radius": "999px",
-      "background": "var(--tactile-ink)"
-    },
-    ".tick-range::-moz-range-thumb": {
-      "width": "14px",
-      "height": "14px",
-      "border-radius": "50%",
-      "background": "var(--tactile-card)",
-      "border": "2px solid var(--tactile-ink)"
-    },
-    ".tactile-compact .tick-display": {
-      "--tick-digit-size": "44px"
-    },
-    ".tactile-compact [aria-label=\"Mode\"] button > span": {
-      "position": "absolute",
-      "width": "1px",
-      "height": "1px",
-      "overflow": "hidden",
-      "clip-path": "inset(50%)",
-      "white-space": "nowrap"
-    },
-    ".tactile-compact [aria-label=\"Mode\"] button": {
-      "padding-inline": "18px"
-    },
-    "@media (max-width: 520px)": {
-      ".tick-root [aria-label=\"Mode\"] button > span": {
-        "position": "absolute",
-        "width": "1px",
-        "height": "1px",
-        "overflow": "hidden",
-        "clip-path": "inset(50%)",
-        "white-space": "nowrap"
-      },
-      ".tick-root [aria-label=\"Mode\"] button": {
-        "padding-inline": "18px"
-      }
     }
   }
 }

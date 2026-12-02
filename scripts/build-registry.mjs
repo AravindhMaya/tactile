@@ -109,7 +109,7 @@ function buildItem(block, withContent) {
     item.css = {
       ':root, [data-theme="light"]': { ...prefix(block.tokens.light), "color-scheme": "light" },
       '[data-theme="dark"]': { ...prefix(block.tokens.dark), "color-scheme": "dark" },
-      ...RANGE_CSS,
+      ...(block.slug === "tick" ? RANGE_CSS : {}),
     };
   }
   return item;

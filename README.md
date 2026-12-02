@@ -30,7 +30,7 @@ Requirements: React 19 (Next.js App Router works as-is), Tailwind CSS v4, the `@
 **With shadcn**
 
 ```bash
-npx shadcn@latest add https://tactile.dev/r/tick.json
+npx shadcn@latest add https://tactile-beta.vercel.app/r/tick.json
 ```
 
 This installs `motion` and `lucide-react`, writes five files to `components/tick/`, and adds the `--tactile-*` tokens and Tailwind colour names to your global CSS.
