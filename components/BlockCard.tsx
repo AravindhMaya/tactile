@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { blockComponents } from "@/blocks";
 import CopyButton from "@/components/CopyButton";
@@ -7,9 +8,11 @@ import { defaultValues, isNew, registry, type Block } from "@/lib/blocks";
 import { useSiteTheme } from "@/lib/theme";
 
 /**
- * One tile on the wall. The whole tile opens the block page; the preview inside
- * keeps animating but is not playable here (that happens on the block page).
- * Each block sets its own tile height, so the wall is uneven.
+ * One tile on the wall. The preview plays on its own and is fully usable in place
+ * (hover, focus, tap). The block opens from the name pill, not from the preview.
+ * Each block sets its own tile height, so the wall is uneven. That height is a
+ * minimum: a preview that grows when you use it (an open list) makes its tile
+ * taller, and the tiles below in that column move down with it.
  */
 export default function BlockCard({ block }: { block: Block }) {
   const Live = blockComponents[block.slug];
@@ -20,27 +23,25 @@ export default function BlockCard({ block }: { block: Block }) {
   return (
     <article
       data-tile={block.slug}
-      style={{ height: block.tile.height }}
+      style={{ minHeight: block.tile.height }}
       className="group relative flex flex-col rounded-[28px] bg-tactile-bg p-4 transition-colors hover:bg-tactile-soft"
     >
-      {/* Covers the whole tile, so a click anywhere opens the block. */}
-      <Link
-        href={href}
-        className="absolute inset-0 z-10 rounded-[28px] outline-offset-2"
-        aria-label={`${block.name}: ${block.description}`}
-      />
-
-      <div className="pointer-events-none grid flex-1 place-items-center py-4" aria-hidden="true" inert>
+      <div className="grid flex-1 place-items-center py-4">
         <div className="w-full max-w-sm">
-          {Live ? <Live {...defaultValues(block)} fill={theme} compact keyboard="off" /> : null}
+          {Live ? <Live {...defaultValues(block)} fill={theme} compact float keyboard="off" /> : null}
         </div>
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-tactile-card px-3 text-sm font-medium text-tactile-ink">
+        <Link
+          href={href}
+          aria-label={`Open ${block.name}: ${block.description}`}
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-tactile-card px-3 text-sm font-medium text-tactile-ink outline-offset-2 transition-colors hover:bg-tactile-line"
+        >
           {block.name}
           {isNew(block) && <span className="size-1.5 rounded-full bg-blue-600" title="New" />}
-        </span>
+          <ArrowUpRight size={14} aria-hidden className="-mr-0.5 text-tactile-muted" />
+        </Link>
         <p className="min-w-0 truncate text-sm text-tactile-muted opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
           {block.description}
         </p>

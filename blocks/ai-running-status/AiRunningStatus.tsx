@@ -62,6 +62,8 @@ export interface AiRunningStatusProps {
   doneDetail?: string;
   /** Show the small second line under each step. Screen readers still hear it. */
   showDetail?: boolean;
+  /** On the wall: reserve a slot, so the header stays put while the open list grows the tile. */
+  float?: boolean;
   /** Show the Stack / Ticker / Timeline / Deck switcher under the widget. Off in compact mode. */
   showStyles?: boolean;
   /** Show the Replay button. Defaults to on, except in compact mode. */
@@ -807,6 +809,7 @@ export default function AiRunningStatus({
   doneLabel = "All done, here you go",
   doneDetail,
   showDetail = false,
+  float = false,
   bounce: bouncePct = 30,
   showStyles,
   showReplay,
@@ -891,7 +894,7 @@ export default function AiRunningStatus({
       data-variant={style}
       data-open={open}
       style={{ ...tokens(fill), ...(fill ? { colorScheme: fill } : null) }}
-      className={`w-full min-w-0 text-(--s-ink) ${switcher ? "flex flex-col self-stretch" : ""} ${className}`}
+      className={`w-full min-w-0 text-(--s-ink) ${switcher ? "flex flex-col self-stretch" : ""} ${float ? "min-h-[196px]" : ""} ${className}`}
     >
       <div className={`mx-auto w-full max-w-[400px] ${switcher ? "pt-12" : ""}`}>
       <div className="mb-2.5 flex h-8 items-center justify-between gap-2 px-1">
