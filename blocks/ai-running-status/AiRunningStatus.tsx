@@ -319,7 +319,17 @@ interface PileProps extends BaseProps {
   onClose: () => void;
 }
 
-function MoreBody({ more, onHeight }: { more: StepMore; onHeight: (h: number) => void }) {
+function MoreBody({
+  more,
+  onHeight,
+  indent = "pl-16",
+  detail,
+}: {
+  more: StepMore;
+  onHeight: (h: number) => void;
+  indent?: string;
+  detail?: string;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   const cb = useRef(onHeight);
   useEffect(() => {
@@ -335,8 +345,9 @@ function MoreBody({ more, onHeight }: { more: StepMore; onHeight: (h: number) =>
     return () => ro.disconnect();
   }, []);
   return (
-    <span ref={ref} className="block pr-4 pb-4 pl-16 text-left font-normal">
-      {more.text && <span className="block text-sm leading-[1.5] text-current/75">{more.text}</span>}
+    <span ref={ref} className={`block pr-4 pb-4 text-left font-normal ${indent}`}>
+      {detail && <span className="block font-mono text-[13px] leading-[18px] break-words text-current/45">{detail}</span>}
+      {more.text && <span className={`block text-sm leading-[1.5] text-current/75 ${detail ? "mt-2" : ""}`}>{more.text}</span>}
       {more.code && (
         <span className="mt-2 block rounded-[10px] bg-current/8 px-2.5 py-2 font-mono text-xs leading-[1.5] break-words whitespace-pre-wrap text-current/85">
           {more.code}
@@ -352,6 +363,60 @@ function MoreBody({ more, onHeight }: { more: StepMore; onHeight: (h: number) =>
         </span>
       )}
     </span>
+  );
+}
+
+/** One expandable row for the list styles: hover (mouse), focus-visible, or tap toggles its extra context. */
+function RowShell({
+  interactive,
+  isExp,
+  open,
+  itemKey,
+  onExpand,
+  onClose,
+  className,
+  style,
+  children,
+}: {
+  interactive: boolean;
+  isExp: boolean;
+  open: boolean;
+  itemKey: string;
+  onExpand: (key: string | null) => void;
+  onClose: () => void;
+  className: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}) {
+  if (!interactive)
+    return (
+      <div
+        className={`${className} w-full`}
+        style={style}
+        onClick={(e) => {
+          if (open && (e.nativeEvent as PointerEvent).pointerType === "touch") onClose();
+        }}
+      >
+        {children}
+      </div>
+    );
+  return (
+    <button
+      type="button"
+      aria-expanded={isExp}
+      style={style}
+      className={`${className} w-full cursor-pointer rounded-[inherit] bg-transparent p-0 text-left text-inherit outline-offset-[-3px] outline-(--s-ink) focus-visible:outline-2`}
+      onFocus={(e) => {
+        if (e.currentTarget.matches(":focus-visible")) onExpand(itemKey);
+      }}
+      onClick={(e) => {
+        const t = (e.nativeEvent as PointerEvent).pointerType;
+        if (t === "mouse" || t === "pen") return;
+        onExpand(isExp ? null : itemKey);
+      }}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -511,8 +576,19 @@ function Pile({ items, open, visible, mode, border, listId, bounce, expanded, on
 
 const ROW = 34;
 
-function Timeline({ items, open, visible, border, listId, bounce }: BaseProps) {
+interface ListProps {
+  expanded: string | null;
+  onExpand: (key: string | null) => void;
+  onClose: () => void;
+}
+
+function Timeline({ items, open, visible, border, listId, bounce, expanded, onExpand, onClose }: BaseProps & ListProps) {
   const { reduced, move, size } = useMotionKit(bounce);
+  const [measured, setMeasured] = useState<Record<string, number>>({});
+  const report = useCallback(
+    (key: string, h: number) => setMeasured((m) => (m[key] === h ? m : { ...m, [key]: h })),
+    [],
+  );
   const n = items.length;
   const firstShown = open ? 0 : Math.max(0, n - (visible + 2));
 
@@ -524,25 +600,35 @@ function Timeline({ items, open, visible, border, listId, bounce }: BaseProps) {
             const d = n - 1 - i;
             const full = open || d < visible;
             const peek = !full && d < visible + 2;
-            const h = full ? ROW : peek ? 10 : 0;
+            const interactive = open && full && !!item.more;
+            const isExp = open && full && expanded === item.key;
+            const extra = isExp ? measured[item.key] ?? 0 : 0;
+            const h = (full ? ROW : peek ? 10 : 0) + extra;
             const dot = open ? 20 : d < visible ? 8 : 5;
             const running = item.phase === "running";
             const final = item.phase === "final";
             return (
               <motion.li
                 key={item.key}
-                className="relative flex items-center gap-3 overflow-hidden"
+                className="relative flex flex-col justify-center overflow-hidden"
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: h, opacity: h === 0 ? 0 : 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ default: size, opacity: { duration: 0.2 } }}
+                onPointerEnter={(e) => {
+                  if (interactive && e.pointerType === "mouse") onExpand(item.key);
+                }}
               >
                 {/* line segment through this row's dot */}
                 <span
                   aria-hidden
                   className="absolute left-[9.5px] w-px bg-(--s-line)"
-                  style={{ top: i === firstShown ? "50%" : 0, bottom: i === n - 1 ? "50%" : 0 }}
+                  style={{
+                    top: i === firstShown ? (full ? ROW / 2 : "50%") : 0,
+                    bottom: i === n - 1 ? (full && extra === 0 ? ROW / 2 : "50%") : 0,
+                  }}
                 />
+                <RowShell interactive={interactive} isExp={isExp} open={open} itemKey={item.key} onExpand={onExpand} onClose={onClose} className="flex shrink-0 items-center gap-3" style={{ height: ROW }}>
                 <span className="relative z-[1] grid size-5 shrink-0 place-items-center" aria-hidden>
                   {running || final ? (
                     <StatusIcon phase={item.phase} reduced={reduced} />
@@ -575,6 +661,18 @@ function Timeline({ items, open, visible, border, listId, bounce }: BaseProps) {
                   <Label className="text-sm">{item.label}</Label>
                   <Time ms={item.ms} phase={item.phase} />
                 </motion.span>
+                </RowShell>
+                {item.more && (
+                  <motion.span
+                    className="block shrink-0 overflow-hidden"
+                    inert={!isExp}
+                    initial={false}
+                    animate={{ height: extra, opacity: isExp ? 1 : 0 }}
+                    transition={{ default: size, opacity: { duration: reduced ? 0.15 : 0.2 } }}
+                  >
+                    <MoreBody more={item.more} detail={item.detail} indent="pl-8" onHeight={(hh) => report(item.key, hh)} />
+                  </motion.span>
+                )}
               </motion.li>
             );
           })}
@@ -591,8 +689,13 @@ interface TickerProps extends Omit<BaseProps, "visible"> {
   total: number;
 }
 
-function Ticker({ items, run, total, open, border, listId, bounce }: TickerProps) {
+function Ticker({ items, run, total, open, border, listId, bounce, expanded, onExpand, onClose }: TickerProps & ListProps) {
   const { reduced, move, size } = useMotionKit(bounce);
+  const [measured, setMeasured] = useState<Record<string, number>>({});
+  const report = useCallback(
+    (key: string, h: number) => setMeasured((m) => (m[key] === h ? m : { ...m, [key]: h })),
+    [],
+  );
   const cur = items[items.length - 1] ?? { key: "idle", label: "", phase: "running" as Phase, ms: 0 };
 
   return (
@@ -649,19 +752,40 @@ function Ticker({ items, run, total, open, border, listId, bounce }: TickerProps
           aria-label="Steps"
           className={`m-0 mt-2 flex list-none flex-col gap-0.5 rounded-[24px] border bg-(--s-card) p-2 text-(--s-ink) ${SHADOW} ${border}`}
         >
-          {items.map((item) => (
-            <motion.li
-              key={item.key}
-              className="flex h-9 items-center gap-3 px-2"
-              initial={{ opacity: 0, y: reduced ? 0 : 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={move}
-            >
-              <StatusIcon phase={item.phase} reduced={reduced} />
-              <Label className="text-sm">{item.label}</Label>
-              <Time ms={item.ms} phase={item.phase} />
-            </motion.li>
-          ))}
+          {items.map((item) => {
+            const interactive = open && !!item.more;
+            const isExp = open && expanded === item.key;
+            const extra = isExp ? measured[item.key] ?? 0 : 0;
+            return (
+              <motion.li
+                key={item.key}
+                className="overflow-hidden rounded-[16px]"
+                initial={{ opacity: 0, y: reduced ? 0 : 6 }}
+                animate={{ opacity: 1, y: 0, height: 36 + extra }}
+                transition={{ default: move, height: size }}
+                onPointerEnter={(e) => {
+                  if (interactive && e.pointerType === "mouse") onExpand(item.key);
+                }}
+              >
+                <RowShell interactive={interactive} isExp={isExp} open={open} itemKey={item.key} onExpand={onExpand} onClose={onClose} className="flex items-center gap-3 px-2" style={{ height: 36 }}>
+                  <StatusIcon phase={item.phase} reduced={reduced} />
+                  <Label className="text-sm">{item.label}</Label>
+                  <Time ms={item.ms} phase={item.phase} />
+                </RowShell>
+                {item.more && (
+                  <motion.span
+                    className="block overflow-hidden"
+                    inert={!isExp}
+                    initial={false}
+                    animate={{ height: extra, opacity: isExp ? 1 : 0 }}
+                    transition={{ default: size, opacity: { duration: reduced ? 0.15 : 0.2 } }}
+                  >
+                    <MoreBody more={item.more} detail={item.detail} indent="pl-10" onHeight={(hh) => report(item.key, hh)} />
+                  </motion.span>
+                )}
+              </motion.li>
+            );
+          })}
         </ol>
       </motion.div>
     </div>
@@ -754,7 +878,7 @@ export default function AiRunningStatus({
   const announce = run.finished
     ? `${doneLabel}${doneDetail ? `. ${doneDetail}` : ""}. Finished in ${Math.max(1, Math.round(run.totalMs / 1000))} seconds.`
     : `Step ${run.idx + 1} of ${n}: ${list[run.idx]?.label ?? ""}${list[run.idx]?.detail ? `, ${list[run.idx]?.detail}` : ""}`;
-  const cardsInteractive = open && (style === "stack" || style === "deck");
+  const cardsInteractive = open;
   const radius = style === "ticker" ? "rounded-[28px]" : "rounded-[24px]";
 
   return (
@@ -820,9 +944,9 @@ export default function AiRunningStatus({
         {style === "stack" || style === "deck" ? (
           <Pile items={items} open={open} visible={visible} mode={style} border={border} listId={listId} bounce={bounce} expanded={expanded} onExpand={setExpanded} onClose={() => setOpen(false)} />
         ) : style === "timeline" ? (
-          <Timeline items={items} open={open} visible={visible} border={border} listId={listId} bounce={bounce} />
+          <Timeline items={items} open={open} visible={visible} border={border} listId={listId} bounce={bounce} expanded={expanded} onExpand={setExpanded} onClose={() => setOpen(false)} />
         ) : (
-          <Ticker items={items} run={run} total={n} open={open} border={border} listId={listId} bounce={bounce} />
+          <Ticker items={items} run={run} total={n} open={open} border={border} listId={listId} bounce={bounce} expanded={expanded} onExpand={setExpanded} onClose={() => setOpen(false)} />
         )}
 
       </div>
