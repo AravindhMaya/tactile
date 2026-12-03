@@ -832,6 +832,270 @@
           "color-tick-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "Rewind",
+      "slug": "rewind",
+      "gesture": "Drag",
+      "agentState": "History",
+      "added": "2026-12-03",
+      "tile": {
+        "height": 400
+      },
+      "description": "Drag back through a long chat and branch from any moment.",
+      "longDescription": "A time-machine bar for long AI chats. Drag the handle back to the moment a conversation went right, let go, and carry on in a new direction. Nothing is deleted: the later messages become a ghost branch you can hover, preview and jump back to. Checkpoints mark the turning points, and hovering one tells you what happened there.",
+      "howItWorks": [
+        "Every message is a tick on one line. Drag the handle back and the chat above fades as a wave, with the message you are on outlined. Ahead of the handle the line turns dashed: that is the part about to become a ghost. The handle follows your finger on a soft spring, with no tick-to-tick jumps, and ticks near it grow like icons in a dock.",
+        "Checkpoints are messages you mark: a filled dot for a decision, a diamond for a change of direction. Hover one, or drag the handle onto it, to read a short summary of that stretch of the chat. With Magnet on, the handle is pulled gently onto checkpoints you pass; in Checkpoints mode it only stops on them. You supply them by hand, by rule, or from your own model, so the block needs no AI backend.",
+        "Let go and the later messages fold away. The old path peels off the line as a curve under the bar, with its message count. Every rewind keeps its own branch: hover one to preview any message on it, click to jump there, and the path you left becomes a ghost in turn. After a rewind, a model reads only the current path, so ghosts cost no tokens and cannot steer the answer."
+      ],
+      "presets": [
+        {
+          "name": "Calm",
+          "note": "The handle trails your finger softly. Snaps only near checkpoints.",
+          "values": {
+            "glide": 85,
+            "magnet": true,
+            "mode": "both"
+          }
+        },
+        {
+          "name": "Direct",
+          "note": "Follows quickly, with a light pull.",
+          "values": {
+            "glide": 35,
+            "magnet": true,
+            "mode": "both"
+          }
+        },
+        {
+          "name": "Marks",
+          "note": "Only the turning points. The handle snaps between them.",
+          "values": {
+            "glide": 60,
+            "magnet": true,
+            "mode": "checkpoints"
+          }
+        }
+      ],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "Long chat, in the reply box",
+          "description": "The timeline above the reply box, opened from the clock button.",
+          "props": {
+            "compact": true,
+            "composer": true
+          },
+          "lead": "Plan a five-day trip to Lisbon.",
+          "caption": "Rewind a long conversation"
+        },
+        {
+          "scene": "dialog",
+          "title": "Checkpoints only",
+          "description": "A short bar for a long chat, in a dark dialog.",
+          "props": {
+            "fill": "dark",
+            "compact": true,
+            "mode": "checkpoints"
+          },
+          "heading": "Go back to a decision",
+          "caption": "Pick a checkpoint to continue from",
+          "action": "Done"
+        },
+        {
+          "scene": "phone",
+          "title": "Rewind on a phone",
+          "description": "Messages mode with no pull, sized for a thumb.",
+          "props": {
+            "compact": true,
+            "mode": "messages",
+            "magnet": false
+          },
+          "caption": "Drag the bar to go back"
+        }
+      ],
+      "keyboard": "Full support: arrows move one message, Home and End jump, Enter rewinds, Escape cancels",
+      "reducedMotion": "Respected: the handle moves without easing, fades are instant and the branch is not drawn in",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "component": "Rewind",
+      "files": [
+        {
+          "source": "blocks/rewind/Rewind.tsx",
+          "target": "components/rewind/Rewind.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mode",
+          "type": "\"messages\" | \"checkpoints\" | \"both\"",
+          "default": "both",
+          "description": "What the timeline shows: a tick per message, only checkpoints (the handle snaps between them), or both.",
+          "control": {
+            "kind": "switch",
+            "label": "Show",
+            "options": [
+              {
+                "value": "messages",
+                "label": "Ticks"
+              },
+              {
+                "value": "checkpoints",
+                "label": "Marks"
+              },
+              {
+                "value": "both",
+                "label": "Both"
+              }
+            ]
+          }
+        },
+        {
+          "name": "magnet",
+          "type": "boolean",
+          "default": true,
+          "description": "Pull the handle gently onto nearby checkpoints. Checkpoints mode always snaps.",
+          "control": {
+            "kind": "switch",
+            "label": "Magnet",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ]
+          }
+        },
+        {
+          "name": "glide",
+          "type": "number",
+          "default": 60,
+          "description": "How softly the handle follows your finger. 0 is instant.",
+          "control": {
+            "kind": "level",
+            "label": "Glide",
+            "min": 0,
+            "max": 100,
+            "unit": ""
+          }
+        },
+        {
+          "name": "messages",
+          "type": "{ role, text, checkpoint?: { label, summary?, kind? } }[]",
+          "default": "a sample trip chat",
+          "description": "The conversation. Mark turning points with checkpoint: kind is \"decision\" (dot) or \"change\" (diamond)."
+        },
+        {
+          "name": "composer",
+          "type": "boolean",
+          "default": true,
+          "description": "The reply box with the rewind button. Off in compact mode."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": true,
+          "description": "Start with the timeline open."
+        },
+        {
+          "name": "autoplay",
+          "type": "boolean",
+          "default": false,
+          "description": "A demo loop: rewind, show the ghost branch, jump back. Stops on first touch. On in compact mode."
+        },
+        {
+          "name": "suggestion",
+          "type": "string",
+          "default": "Actually, let's try Japan instead.",
+          "description": "A one-tap new direction offered right after a rewind. Empty hides it."
+        },
+        {
+          "name": "reply",
+          "type": "(text, path) => string",
+          "default": "a canned reply",
+          "description": "Returns the assistant's reply to a message you send."
+        },
+        {
+          "name": "onRewind",
+          "type": "(to, ghosted) => void",
+          "default": "–",
+          "description": "Called after a rewind lands, with the message you are on and how many became a ghost."
+        },
+        {
+          "name": "onJump",
+          "type": "(to) => void",
+          "default": "–",
+          "description": "Called after jumping to another path."
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": false,
+          "description": "Shorter chat, for tiles and small panels."
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

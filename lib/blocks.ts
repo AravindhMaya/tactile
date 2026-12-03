@@ -77,7 +77,7 @@ export const GESTURES = ["Press", "Drag", "Hover", "Type", "Slide", "Loading"] a
 export type Gesture = (typeof GESTURES)[number];
 
 /** The agent moment a block covers. The wall filters by this. */
-export const AGENT_STATES = ["Thinking", "Streaming", "Tool use", "Approval", "Waiting", "Handoff"] as const;
+export const AGENT_STATES = ["Thinking", "Streaming", "Tool use", "Approval", "Waiting", "Handoff", "History"] as const;
 export type AgentState = (typeof AGENT_STATES)[number];
 
 export interface ChangelogEntry {

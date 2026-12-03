@@ -120,6 +120,32 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "rewind",
+      "type": "registry:block",
+      "title": "Rewind",
+      "description": "Drag back through a long chat and branch from any moment.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/rewind/Rewind.tsx",
+          "type": "registry:component",
+          "target": "components/rewind/Rewind.tsx"
+        }
+      ],
+      "meta": {
+        "agentState": "History",
+        "gesture": "Drag",
+        "added": "2026-12-03",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }
