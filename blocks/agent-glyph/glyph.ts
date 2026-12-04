@@ -169,7 +169,7 @@ function crossings(s: Trio<Shape>) {
 }
 
 /** Pick the point order for all three strokes with the least travel and the fewest knots. */
-function plan(from: Trio<Shape>, to: Trio<Stroke>): Trio<number[]> {
+export function plan(from: Trio<Shape>, to: Trio<Stroke>): Trio<number[]> {
   const a = orders(from[0], to[0].p), b = orders(from[1], to[1].p), c = orders(from[2], to[2].p);
   type Order = (typeof a)[number];
   let best: Trio<Order> = [a[0]!, b[0]!, c[0]!], low = Infinity;

@@ -2,6 +2,12 @@
   {
     "date": "2026-12-03",
     "slug": "agent-glyph",
+    "title": "Agent Glyph anatomy",
+    "note": "A new tab that takes the icon apart: its three strokes, 64 points and the path from one icon to another."
+  },
+  {
+    "date": "2026-12-03",
+    "slug": "agent-glyph",
     "title": "Agent Glyph",
     "note": "A status icon whose three strokes flow from thinking to searching, writing and done."
   },
