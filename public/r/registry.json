@@ -146,6 +146,34 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "agent-glyph",
+      "type": "registry:block",
+      "title": "Agent Glyph",
+      "description": "A status icon that reshapes itself with each thing the agent does.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/agent-glyph/AgentGlyph.tsx",
+          "type": "registry:component",
+          "target": "components/agent-glyph/AgentGlyph.tsx"
+        },
+        {
+          "path": "registry/agent-glyph/glyph.ts",
+          "type": "registry:lib",
+          "target": "components/agent-glyph/glyph.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Thinking",
+        "gesture": "Press",
+        "added": "2026-12-03",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

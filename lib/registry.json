@@ -1355,6 +1355,268 @@
           "color-tick-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "Agent Glyph",
+      "slug": "agent-glyph",
+      "gesture": "Press",
+      "agentState": "Thinking",
+      "added": "2026-12-03",
+      "tile": {
+        "height": 300
+      },
+      "description": "A status icon that reshapes itself with each thing the agent does.",
+      "longDescription": "One small icon for every agent state. Instead of swapping pictures, the same three strokes flow into the next shape, then keep moving while that step runs.",
+      "howItWorks": [
+        "Every icon is data: three strokes (body, actor, detail) of 64 points each, drawn on one grid.",
+        "On a change, each stroke picks the point order with the least travel and fewest crossings.",
+        "Every point is a spring that keeps its velocity, soft just after a change and firm later, so a new state can arrive at any moment."
+      ],
+      "presets": [
+        {
+          "name": "Quiet",
+          "note": "One ink colour.",
+          "values": {
+            "effect": "mono"
+          }
+        },
+        {
+          "name": "Colour",
+          "note": "A wash of colour on each change.",
+          "values": {
+            "effect": "gradient"
+          }
+        }
+      ],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "An agent run",
+          "description": "The status line follows each step of the answer.",
+          "props": {
+            "compact": true
+          },
+          "app": {
+            "title": "Coding agent",
+            "subtitle": "search-service"
+          },
+          "before": [
+            {
+              "role": "user",
+              "text": "Search results are slow."
+            },
+            {
+              "role": "assistant",
+              "text": "I'll check how the query is built."
+            }
+          ],
+          "lead": "Find out why and fix it."
+        },
+        {
+          "scene": "dialog",
+          "title": "A long task",
+          "description": "Colour marks the moment each step changes.",
+          "props": {
+            "fill": "dark",
+            "effect": "gradient",
+            "compact": true
+          },
+          "heading": "Applying your changes",
+          "caption": "This can take a minute",
+          "action": "Run in background",
+          "app": {
+            "title": "Coding agent",
+            "subtitle": "search-service"
+          },
+          "before": [
+            {
+              "role": "user",
+              "text": "Search results are slow."
+            },
+            {
+              "role": "assistant",
+              "text": "I'll check how the query is built."
+            }
+          ]
+        },
+        {
+          "scene": "phone",
+          "title": "Waiting for you",
+          "description": "The same icon settles into a pause when it needs approval.",
+          "props": {
+            "state": "approval",
+            "compact": true
+          },
+          "app": {
+            "title": "Coding agent",
+            "subtitle": "search-service"
+          },
+          "before": [
+            {
+              "role": "user",
+              "text": "Search results are slow."
+            },
+            {
+              "role": "assistant",
+              "text": "I'll check how the query is built."
+            }
+          ],
+          "lead": "Ship the fix.",
+          "reply": "I need your OK to push to main."
+        }
+      ],
+      "keyboard": "Tab to the pickers, arrows switch state",
+      "reducedMotion": "Respected: icons swap without moving",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "component": "AgentGlyph",
+      "files": [
+        {
+          "source": "blocks/agent-glyph/AgentGlyph.tsx",
+          "target": "components/agent-glyph/AgentGlyph.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/agent-glyph/glyph.ts",
+          "target": "components/agent-glyph/glyph.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stroke",
+          "type": "boolean",
+          "default": true,
+          "description": "Thin border around the box.",
+          "control": {
+            "kind": "switch",
+            "label": "Stroke",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ]
+          }
+        },
+        {
+          "name": "effect",
+          "type": "\"mono\" | \"gradient\"",
+          "default": "mono",
+          "description": "Colour while the strokes change.",
+          "control": {
+            "kind": "switch",
+            "label": "Colour",
+            "options": [
+              {
+                "value": "mono",
+                "label": "Mono"
+              },
+              {
+                "value": "gradient",
+                "label": "Gradient"
+              }
+            ]
+          }
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "default": 28,
+          "description": "Icon size in px.",
+          "control": {
+            "kind": "level",
+            "label": "Size",
+            "min": 20,
+            "max": 64,
+            "unit": "px"
+          }
+        },
+        {
+          "name": "state",
+          "type": "GlyphState",
+          "default": "demo",
+          "description": "What the agent is doing."
+        },
+        {
+          "name": "icons",
+          "type": "Partial<Record<GlyphState, IconName>>",
+          "default": "{}",
+          "description": "Which icon each state uses."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "default": "per state",
+          "description": "Status line. \"\" shows the icon alone."
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": false,
+          "description": "Hide the pickers."
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tactile-page": "#ffffff"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff",
+          "tactile-page": "#0f1011"
+        },
+        "theme": {
+          "color-tactile-page": "var(--tactile-page)",
+          "color-tactile-bg": "var(--tactile-bg)",
+          "color-tactile-ink": "var(--tactile-ink)",
+          "color-tactile-muted": "var(--tactile-muted)",
+          "color-tactile-card": "var(--tactile-card)",
+          "color-tactile-line": "var(--tactile-line)",
+          "color-tactile-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

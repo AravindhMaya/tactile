@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-03",
+    "slug": "agent-glyph",
+    "title": "Agent Glyph",
+    "note": "A status icon whose three strokes flow from thinking to searching, writing and done."
+  },
+  {
+    "date": "2026-12-03",
     "slug": "rewind",
     "title": "Rewind",
     "note": "Drag back through a long chat and carry on from there. A quiet ruler shows all prompts, key moments or both, with Undo and Reset."
