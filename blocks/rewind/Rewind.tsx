@@ -1,26 +1,8 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useReducer,
-  useRef,
-  useState,
-  type CSSProperties,
-  type FormEvent,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useMotionValueEvent,
-  useReducedMotion,
-  type AnimationPlaybackControls,
-} from "motion/react";
-import { ArrowUp, History } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
+import { ArrowUp, History, RotateCcw, Undo2 } from "lucide-react";
 
 /* ───────────────────────── types ───────────────────────── */
 
@@ -30,13 +12,17 @@ export type RewindMode = "messages" | "checkpoints" | "both";
 export interface RewindCheckpoint {
   label: string;
   summary?: string;
-  /** "decision" is a filled dot, "change" (a change of direction) is a diamond. */
+  /** Optional: what sort of turning point this is. Not drawn differently. */
   kind?: "decision" | "change";
 }
 
 export interface RewindMessage {
   role: "user" | "assistant";
   text: string;
+  /** Shown above the ruler with a key moment, e.g. "3:40". */
+  time?: string;
+  /** Your own short preview. Otherwise the first few words of `text` are used. */
+  preview?: string;
   /** Mark this message as a checkpoint. You can set these by hand, by rule, or from a model. */
   checkpoint?: RewindCheckpoint;
 }
@@ -44,7 +30,7 @@ export interface RewindMessage {
 export interface RewindProps {
   /** The conversation. Omit it to see a sample trip-planning chat. */
   messages?: ReadonlyArray<RewindMessage>;
-  /** What the timeline shows: every message, only checkpoints, or both. */
+  /** What the ruler shows: every message, only key moments, or both. */
   mode?: RewindMode;
   /** Colour scheme. Omit to inherit Tactile's `data-theme` from a parent. */
   fill?: "light" | "dark";
@@ -54,7 +40,9 @@ export interface RewindProps {
   glide?: number;
   /** Show the reply box with the rewind button under it. Defaults to on, except in compact mode. */
   composer?: boolean;
-  /** Start with the timeline open. */
+  /** Show the All prompts / Key moments / Both switch under the card. Off in compact mode. */
+  showViews?: boolean;
+  /** Start with the ruler open. */
   defaultOpen?: boolean;
   /** Demo loop: rewind, show the ghost branch, jump back. Stops on first touch. Defaults to on in compact mode. */
   autoplay?: boolean;
@@ -64,42 +52,11 @@ export interface RewindProps {
   suggestion?: string;
   /** Called for each new message you send. Return the assistant's reply, or leave a canned one. */
   reply?: (text: string, path: ReadonlyArray<RewindMessage>) => string;
-  /** After a rewind lands: the message you are now on, and how many messages became a ghost. */
+  /** After a rewind lands: the message you are now on, and how many messages were set aside. */
   onRewind?: (to: number, ghosted: number) => void;
-  /** After jumping to another path: the message you landed on. */
+  /** After Undo or Reset: the message you landed on. */
   onJump?: (to: number) => void;
   className?: string;
-}
-
-interface Msg {
-  id: number;
-  role: "user" | "assistant";
-  text: string;
-  cp?: RewindCheckpoint;
-}
-interface Ghost {
-  id: number;
-  msgs: Msg[];
-  fresh: boolean;
-}
-interface Store {
-  all: Msg[];
-  ghosts: Ghost[];
-  pos: number;
-  draft: boolean;
-  grab: boolean;
-  toast: string | null;
-  justK: number | null;
-  snap: { all: Msg[]; ghosts: Ghost[] } | null;
-  collapse: number | null;
-  uid: number;
-}
-interface Tip {
-  x: number;
-  small: string;
-  title: string;
-  body?: string;
-  hint?: string;
 }
 
 /* ───────────────────────── sample chat ───────────────────────── */
@@ -142,11 +99,13 @@ const DEMO_CP: Record<number, RewindCheckpoint> = {
   40: cp("Plan summarized", "Five days: Alfama, Belém, Sintra, Cascais, a slow last morning."),
 };
 
+const clock = (i: number) => `${3 + Math.floor((10 + i * 1.6) / 60)}:${String(Math.floor(10 + i * 1.6) % 60).padStart(2, "0")}`;
+
 /** The sample chat: a trip plan with nine checkpoints. Export it to start from. */
 export const DEMO_MESSAGES: RewindMessage[] = PAIRS.flatMap(([u, a]) => [
   { role: "user" as const, text: u },
   { role: "assistant" as const, text: a },
-]).map((m, i) => (DEMO_CP[i + 1] ? { ...m, checkpoint: DEMO_CP[i + 1] } : m));
+]).map((m, i) => (({ ...m, time: clock(i), ...(DEMO_CP[i + 1] ? { checkpoint: DEMO_CP[i + 1] } : null) })));
 
 const COMPACT_MESSAGES = DEMO_MESSAGES.slice(0, 16);
 
@@ -170,37 +129,63 @@ const SHADOW = "shadow-[0_10px_24px_-10px_light-dark(rgba(0,0,0,0.16),rgba(0,0,0
 
 /* ───────────────────────── helpers ───────────────────────── */
 
-const PAD = 28;
-const LANE0 = 38;
-const LANE_GAP = 18;
-
-const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
-const isPrefix = (a: Msg[], b: Msg[]) => {
-  if (a.length > b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
-  return true;
-};
-
-/** Keep an old path as a ghost, unless it is already contained in the current path or another ghost. */
-function addGhostTo(st: Store, arr: Msg[]) {
-  if (!arr.length || isPrefix(arr, st.all) || st.ghosts.some((h) => isPrefix(arr, h.msgs))) return;
-  st.ghosts = st.ghosts.filter((h) => !isPrefix(h.msgs, arr));
-  st.ghosts.push({ id: ++st.uid, msgs: arr.slice(), fresh: true });
+interface Msg extends RewindMessage {
+  id: number;
 }
-function pruneStore(st: Store) {
-  st.ghosts = st.ghosts.filter((g) => !isPrefix(g.msgs, st.all) && !st.ghosts.some((h) => h !== g && h.msgs.length > g.msgs.length && isPrefix(g.msgs, h.msgs)));
+/** The conversation, and the message you are on. Later ones are set aside until you send something new. */
+interface Path {
+  all: Msg[];
+  pos: number;
 }
 
-function fromProps(list: ReadonlyArray<RewindMessage>): Store {
-  let uid = 0;
-  const all: Msg[] = list.map((m) => ({ id: ++uid, role: m.role, text: m.text, cp: m.checkpoint }));
-  return { all, ghosts: [], pos: all.length, draft: false, grab: false, toast: null, justK: null, snap: null, collapse: null, uid };
+const PAD = 26;
+const EASE = [0.2, 0.8, 0.2, 1] as const;
+const VIEWS: { id: RewindMode; label: string }[] = [
+  { id: "messages", label: "All prompts" },
+  { id: "checkpoints", label: "Key moments" },
+  { id: "both", label: "Both" },
+];
+
+const start = (list: ReadonlyArray<RewindMessage>): Path => ({ all: list.map((m, i) => ({ ...m, id: i + 1 })), pos: list.length });
+
+/** Three to seven words of a message, without code, markdown or polite openers. */
+function snippet(m: RewindMessage) {
+  const who = m.role === "user" ? "You" : "AI";
+  if (m.preview) return `${who}: ${m.preview}`;
+  const plain = m.text
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/[*_`#>]/g, "")
+    .replace(/^\s*(can you|could you|would you|please)\s+/i, "")
+    .trim();
+  const words = plain.split(/\s+/);
+  const cut = words.slice(0, 7).join(" ");
+  const out = cut.charAt(0).toUpperCase() + cut.slice(1);
+  return `${who}: ${words.length > 7 ? `${out.replace(/[,.;:?!]$/, "")}…` : out}`;
 }
 
 function cannedReply(text: string, n: number) {
   return /japan|kyoto|osaka/i.test(text)
     ? "Japan works too. For food first, I would split it: 3 nights in Osaka, then 2 in Kyoto."
-    : `Got it. Continuing from message ${n}, and the earlier path stays untouched.`;
+    : `Got it. Continuing from message ${n}.`;
+}
+
+function IconButton({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-disabled={disabled}
+      onClick={() => !disabled && onClick()}
+      className={`group relative grid size-8 place-items-center rounded-full bg-(--s-soft) outline-offset-2 outline-(--s-ink) transition-[color,scale] focus-visible:outline-2 ${
+        disabled ? "cursor-default text-(--s-muted) opacity-55" : "cursor-pointer text-(--s-ink) active:scale-90"
+      }`}
+    >
+      {children}
+      <span aria-hidden className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 translate-y-1 rounded-full bg-(--s-ink) px-2.5 py-1 text-xs whitespace-nowrap text-(--s-card) opacity-0 transition-[opacity,translate] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+        {label}
+      </span>
+    </button>
+  );
 }
 
 /* ───────────────────────── component ───────────────────────── */
@@ -212,6 +197,7 @@ export default function Rewind({
   magnet = true,
   glide = 60,
   composer: composerProp,
+  showViews: showViewsProp,
   defaultOpen = true,
   autoplay: autoplayProp,
   compact = false,
@@ -221,781 +207,403 @@ export default function Rewind({
   onJump,
   className = "",
 }: RewindProps) {
-  // Small previews get a shorter sample chat, so the bar has room to breathe.
   const messages = messagesProp ?? (compact ? COMPACT_MESSAGES : DEMO_MESSAGES);
   const reduced = !!useReducedMotion();
   const composer = composerProp ?? !compact;
+  const showViews = showViewsProp ?? !compact;
   const autoplay = autoplayProp ?? compact;
-  const uid = useId();
   const signature = messages.map((m) => `${m.role}\u0001${m.text}\u0001${m.checkpoint?.label ?? ""}`).join("\u0000");
 
-  const S = useRef<Store>(null as unknown as Store);
-  if (!S.current) S.current = fromProps(messages);
-  const [, bump] = useReducer((n: number) => n + 1, 0);
-  const sigRef = useRef(signature);
-  if (sigRef.current !== signature) {
-    sigRef.current = signature;
-    S.current = fromProps(messages);
-  }
-  const s = S.current;
-
+  const [path, setPath] = useState<Path>(() => start(messages));
+  const [history, setHistory] = useState<Path[]>([]);
+  const [drag, setDrag] = useState<number | null>(null); // message under the handle while dragging
+  const [hover, setHover] = useState<number | null>(null);
+  const [view, setView] = useState<RewindMode>(mode);
   const [open, setOpen] = useState(defaultOpen);
-  // The panel clips while it animates open or shut, then lets the tooltip rise above it.
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    if (!open) {
-      setSettled(false);
-      return;
-    }
-    const t = window.setTimeout(() => setSettled(true), reduced ? 0 : 440);
-    return () => clearTimeout(t);
-  }, [open, reduced]);
-  const [tip, setTip] = useState<Tip | null>(null);
-  const [barW, setBarW] = useState(0);
   const [text, setText] = useState("");
 
+  const [seen, setSeen] = useState(signature);
+  if (seen !== signature) {
+    setSeen(signature);
+    setPath(start(messages));
+    setHistory([]);
+  }
+  useEffect(() => setView(mode), [mode]);
+
+  const { all, pos } = path;
+  const len = all.length;
+  const at = Math.min(len, drag ?? pos);
+  const keys = all.flatMap((m, i) => (m.checkpoint ? [i + 1] : []));
+  // Without key moments there is nothing to filter, so show every message.
+  const shown: RewindMode = keys.length ? view : "messages";
+
+  /** Where message n sits on the ruler, 0–1. Key moments are spread evenly in their own view. */
+  const frac = (n: number) => {
+    if (shown !== "checkpoints") return len > 1 ? (n - 1) / (len - 1) : 1;
+    const stops = keys[keys.length - 1] === len ? keys : [...keys, len];
+    if (stops.length < 2) return 1;
+    const i = stops.findIndex((k) => k >= n);
+    if (i <= 0) return 0;
+    const [a, b] = [stops[i - 1]!, stops[i]!];
+    return (i - 1 + (n - a) / (b - a)) / (stops.length - 1);
+  };
+  const left = (f: number) => `calc(${PAD}px + ${f} * (100% - ${PAD * 2}px))`;
+
   const barRef = useRef<HTMLDivElement>(null);
-  const threadRef = useRef<HTMLDivElement>(null);
-  const tipRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
-  const fillRef = useRef<HTMLElement>(null);
-  const aheadRef = useRef<HTMLElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
   const tickRefs = useRef<(HTMLElement | null)[]>([]);
-  const nodeRefs = useRef<(HTMLElement | null)[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const follow = useRef(false);
+  const dragRef = useRef<number | null>(null);
   const touched = useRef(false);
-  const scrollAnim = useRef<AnimationPlaybackControls | null>(null);
   const timers = useRef<number[]>([]);
-  const autoTimers = useRef<number[]>([]);
-  const autoAnim = useRef<AnimationPlaybackControls | null>(null);
-  const dragging = useRef(false);
+  const nextId = useRef(10000);
 
-  const len = s.all.length;
-  const total = Math.max(2, len, ...s.ghosts.map((g) => g.msgs.length));
-  const showTicks = mode !== "checkpoints";
-  const showNodes = mode !== "messages";
-  const cpIdx: number[] = [];
-  s.all.forEach((m, i) => {
-    if (m.cp) cpIdx.push(i + 1);
-  });
-  const hasCp = cpIdx.length > 0;
-  // With no checkpoints, "checkpoints" mode would be an empty bar: fall back to messages.
-  const effTicks = (showTicks && !(compact && mode === "both" && hasCp)) || !hasCp;
-  const effNodes = showNodes && hasCp;
-
-  const disp = useMotionValue(s.pos);
-  const target = useRef(s.pos);
-  const dispControls = useRef<AnimationPlaybackControls | null>(null);
-
-  const X = (i: number) => `calc(${PAD}px + ${(i - 1) / (total - 1)} * (100% - ${PAD * 2}px))`;
-  const xp = (i: number, N = total) => PAD + ((i - 1) / (N - 1)) * ((barW || barRef.current?.clientWidth || 600) - PAD * 2);
-  const prefixLen = (arr: Msg[]) => {
-    let k = 0;
-    while (k < arr.length && k < len && arr[k] === s.all[k]) k++;
-    return k;
-  };
-
-  /* imperative paint: runs on every frame of the handle, without re-rendering React */
+  /* ── ruler motion: a spring handle, and ticks that rise around it ── */
+  const x = useMotionValue(frac(at));
+  const controls = useRef<AnimationPlaybackControls | null>(null);
   const paint = (v: number) => {
-    const st = S.current;
-    const N = Math.max(2, st.all.length, ...st.ghosts.map((g) => g.msgs.length));
-    const x = (i: number) => `calc(${PAD}px + ${(i - 1) / (N - 1)} * (100% - ${PAD * 2}px))`;
-    if (handleRef.current) handleRef.current.style.left = x(v);
-    if (fillRef.current) fillRef.current.style.width = `calc(${x(v)} - ${PAD}px)`;
-    if (aheadRef.current) aheadRef.current.style.left = x(v);
-    for (let i = 1; i <= st.all.length; i++) {
-      const t = tickRefs.current[i];
-      if (t) {
-        const p = Math.max(0, 1 - Math.abs(i - v) / 5);
-        const on = i <= st.pos;
-        t.style.transform = `scaleY(${1 + p * p * 0.6})`;
-        t.style.opacity = String((on ? 0.7 : 0.35) + p * 0.2);
-        t.dataset.on = String(on);
+    if (handleRef.current) handleRef.current.style.left = left(v);
+    for (let n = 1; n <= len; n++) {
+      const tick = tickRefs.current[n];
+      if (!tick) continue;
+      const near = Math.max(0, 1 - Math.abs(frac(n) - v) / 0.1);
+      tick.style.transform = `scaleY(${1 + (reduced ? 0 : near * near * 0.9)})`;
+    }
+  };
+  useMotionValueEvent(x, "change", paint);
+  const target = frac(at);
+  useLayoutEffect(() => {
+    controls.current?.stop();
+    if (reduced || glide <= 0) x.set(target);
+    else {
+      const stiffness = 700 - Math.min(100, glide) * 5;
+      controls.current = animate(x, target, { type: "spring", stiffness, damping: 2 * Math.sqrt(stiffness), restDelta: 0.0005 });
+    }
+    paint(x.get());
+  }, [target, len, shown, open, reduced, glide]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* keep the current message in view, following the fold as it happens */
+  useEffect(() => {
+    const thread = threadRef.current;
+    if (!thread) return;
+    let frame = 0;
+    const until = performance.now() + (reduced ? 0 : 700);
+    const follow = () => {
+      const el = thread.querySelector<HTMLElement>(`[data-i="${at}"]`);
+      if (el) {
+        const to = Math.max(0, el.offsetTop + el.offsetHeight - thread.clientHeight + 12);
+        thread.scrollTop = reduced ? to : thread.scrollTop + (to - thread.scrollTop) * 0.22;
       }
-      const n = nodeRefs.current[i];
-      if (n) {
-        const p = Math.max(0, 1 - Math.abs(i - v) / 4);
-        n.style.setProperty("--rw-s", String(1 + p * p * 0.35));
-        n.dataset.on = String(i <= st.pos);
-      }
-    }
+      if (performance.now() < until) frame = requestAnimationFrame(follow);
+    };
+    follow();
+    return () => cancelAnimationFrame(frame);
+  }, [at, len, drag, open, reduced]);
+
+  useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
+
+  /* ── moving through the conversation ── */
+  const moveTo = (n: number) => {
+    if (n === pos) return;
+    setHistory((h) => [...h, path]);
+    setPath({ all, pos: n });
+    if (n < pos) onRewind?.(n, len - n);
   };
-  useMotionValueEvent(disp, "change", paint);
-  useLayoutEffect(() => {
-    paint(disp.get());
-  });
-
-  useLayoutEffect(() => {
-    const el = barRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setBarW(el.clientWidth));
-    ro.observe(el);
-    setBarW(el.clientWidth);
-    return () => ro.disconnect();
-  }, [open]);
-
-  useEffect(
-    () => () => {
-      timers.current.forEach((t) => clearTimeout(t));
-      autoTimers.current.forEach((t) => clearTimeout(t));
-      dispControls.current?.stop();
-      scrollAnim.current?.stop();
-    },
-    [],
-  );
-
-  const later = (fn: () => void, ms: number) => {
-    timers.current.push(window.setTimeout(fn, ms));
-  };
-
-  /* handle motion */
-  const glideTo = (t: number, instant = false) => {
-    target.current = t;
-    dispControls.current?.stop();
-    if (reduced || instant || glide <= 0) {
-      disp.set(t);
-      return;
-    }
-    const stiffness = 700 - Math.min(100, glide) * 5;
-    dispControls.current = animate(disp, t, { type: "spring", stiffness, damping: 2 * Math.sqrt(stiffness), restDelta: 0.002 });
-  };
-  const place = (p: number) => {
-    s.pos = p;
-    glideTo(p, true);
-  };
-
-  /* keep the current message in view */
-  useLayoutEffect(() => {
-    if (!follow.current) return;
-    follow.current = false;
-    const th = threadRef.current;
-    const el = th?.querySelector<HTMLElement>(`[data-i="${s.pos}"]`);
-    if (!th || !el) return;
-    const to = Math.max(0, el.offsetTop - th.clientHeight + el.offsetHeight + 24);
-    scrollAnim.current?.stop();
-    if (reduced) th.scrollTop = to;
-    else scrollAnim.current = animate(th.scrollTop, to, { duration: 0.26, ease: [0.2, 0.8, 0.2, 1], onUpdate: (v) => (th.scrollTop = v) });
-  });
-  useLayoutEffect(() => {
-    if (threadRef.current) threadRef.current.scrollTop = threadRef.current.scrollHeight;
-  }, [signature, open]);
-
-  /* tooltip placement (kept inside the bar) */
-  useLayoutEffect(() => {
-    const el = tipRef.current;
-    if (!el || !tip) return;
-    const w = el.offsetWidth;
-    const W = barRef.current?.clientWidth ?? 600;
-    el.style.left = `${Math.min(W - w / 2 - 4, Math.max(w / 2 + 4, tip.x))}px`;
-  }, [tip]);
-
-  /* ── ghosts and paths ── */
-  const save = () => {
-    s.snap = { all: s.all.slice(), ghosts: s.ghosts.map((g) => ({ ...g, msgs: g.msgs.slice() })) };
-  };
-
-  const commit = () => {
-    if (s.pos >= s.all.length) {
-      s.draft = false;
-      bump();
-      return;
-    }
-    const k = s.pos;
-    save();
-    s.draft = false;
-    s.collapse = k;
-    bump();
-    later(() => {
-      const st = S.current;
-      const full = st.all.slice();
-      st.all = st.all.slice(0, k);
-      addGhostTo(st, full);
-      pruneStore(st);
-      st.collapse = null;
-      st.pos = k;
-      st.justK = k;
-      st.toast = `Rewound to message ${k} · old path kept as a ghost branch`;
-      follow.current = true;
-      glideTo(k, true);
-      bump();
-      onRewind?.(k, full.length - k);
-      if (composer && !touched.current) inputRef.current?.focus({ preventScroll: true });
-    }, reduced ? 0 : 560);
+  const restore = (to: Path) => {
+    setPath(to);
+    onJump?.(to.pos);
   };
   const undo = () => {
-    if (!s.snap) return;
-    s.all = s.snap.all;
-    s.ghosts = s.snap.ghosts;
-    s.toast = null;
-    s.snap = null;
-    s.justK = null;
-    s.pos = s.all.length;
-    follow.current = true;
-    glideTo(s.pos, true);
-    bump();
+    const last = history[history.length - 1];
+    if (!last) return;
+    setHistory(history.slice(0, -1));
+    restore(last);
   };
-
-  const jumpTo = (g: Ghost, j: number) => {
-    setTip(null);
-    setDot(null);
-    save();
-    const old = s.all;
-    s.ghosts = s.ghosts.filter((x) => x !== g);
-    s.all = g.msgs.slice(0, j);
-    addGhostTo(s, g.msgs);
-    addGhostTo(s, old);
-    pruneStore(s);
-    s.justK = null;
-    s.pos = s.all.length;
-    s.toast = `Jumped to message ${j} on another path · the previous path is now a ghost`;
-    follow.current = true;
-    glideTo(s.pos, true);
-    bump();
-    onJump?.(j);
+  const reset = () => {
+    setHistory([]);
+    restore(start(messages));
   };
+  const changed = history.length > 0 || pos < len;
 
   const send = (raw: string) => {
     const t = raw.trim();
     if (!t) return;
-    s.toast = null;
-    s.snap = null;
-    s.justK = null;
-    s.all = [...s.all, { id: ++s.uid, role: "user", text: t }];
-    place(s.all.length);
-    follow.current = true;
-    bump();
-    later(() => {
-      const st = S.current;
-      const answer = reply ? reply(t, st.all.map((m) => ({ role: m.role, text: m.text, checkpoint: m.cp }))) : cannedReply(t, st.all.length - 1);
-      st.all = [...st.all, { id: ++st.uid, role: "assistant", text: answer }];
-      st.pos = st.all.length;
-      glideTo(st.pos, true);
-      follow.current = true;
-      bump();
-    }, reduced ? 0 : 650);
+    // Sending from an earlier message drops the later ones. Undo brings them back.
+    const kept: Msg[] = [...all.slice(0, pos), { id: ++nextId.current, role: "user", text: t }];
+    setHistory((h) => [...h, path]);
+    setPath({ all: kept, pos: kept.length });
+    timers.current.push(
+      window.setTimeout(
+        () => {
+          const answer = reply ? reply(t, kept) : cannedReply(t, kept.length - 1);
+          const msg: Msg = { id: ++nextId.current, role: "assistant", text: answer };
+          // Ignore the reply if you have moved away in the meantime.
+          setPath((p) => (p.all === kept ? { all: [...kept, msg], pos: kept.length + 1 } : p));
+        },
+        reduced ? 0 : 650,
+      ),
+    );
   };
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const t = text;
+    send(text);
     setText("");
-    send(t);
   };
 
-  /* ── dragging ── */
-  const snapTarget = (v: number) => {
-    if (!effNodes) return v;
-    if (mode === "checkpoints") {
-      const stops = [...cpIdx, s.all.length];
-      return stops.reduce((best, i) => (Math.abs(i - v) < Math.abs(best - v) ? i : best), stops[0] ?? 1);
-    }
-    if (!magnet) return v;
-    for (const i of cpIdx) if (Math.abs(v - i) <= 0.9) return i;
-    return v;
-  };
-  const rangeStart = (i: number) => {
-    for (let j = i - 1; j >= 1; j--) if (s.all[j - 1]?.cp) return j + 1;
-    return 1;
-  };
-  const showCpTip = (i: number) => {
-    const c = s.all[i - 1]?.cp;
-    if (!c) return;
-    setTip({
-      x: xp(i),
-      small: `${c.kind === "change" ? "Change of direction" : "Decision"} · messages ${rangeStart(i)}–${i}`,
-      title: c.label,
-      body: c.summary,
-      hint: "Drag here to rewind to this point",
-    });
-  };
-  const fromX = (clientX: number) => {
+  /* ── pointer and keyboard ── */
+  const nearest = (clientX: number) => {
     const r = barRef.current!.getBoundingClientRect();
     const f = (clientX - r.left - PAD) / (r.width - PAD * 2);
-    return Math.min(s.all.length, Math.max(1, 1 + f * (total - 1)));
-  };
-  const dragTo = (v: number) => {
-    const t = snapTarget(v);
-    glideTo(t);
-    const p = Math.max(1, Math.min(s.all.length, Math.round(t)));
-    if (p !== s.pos) {
-      s.pos = p;
-      follow.current = true;
-      bump();
+    let best = len;
+    for (let n = 1; n <= len; n++) {
+      if (shown === "checkpoints" && !keys.includes(n) && n !== len) continue;
+      if (Math.abs(frac(n) - f) < Math.abs(frac(best) - f)) best = n;
     }
-    if (s.all[p - 1]?.cp && Math.abs(t - p) < 0.3 && effNodes) showCpTip(p);
-    else setTip(null);
+    if (shown === "both" && magnet) return keys.find((k) => Math.abs(frac(k) - f) < 0.022) ?? best;
+    return best;
   };
-  const startDrag = () => {
-    dragging.current = true;
-    s.grab = true;
-    s.draft = true;
-    s.toast = null;
-    bump();
+  const dragTo = (n: number | null) => {
+    dragRef.current = n;
+    setDrag(n);
   };
-  const endDrag = () => {
-    dragging.current = false;
-    s.grab = false;
-    setTip(null);
+  const onDown = (e: ReactPointerEvent) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setHover(null);
+    dragTo(nearest(e.clientX));
+  };
+  const onMove = (e: ReactPointerEvent) => {
+    if (dragRef.current != null) dragTo(nearest(e.clientX));
+    else setHover(nearest(e.clientX));
+  };
+  const onUp = () => {
+    if (dragRef.current == null) return;
+    moveTo(dragRef.current);
+    dragTo(null);
+  };
+  const onKey = (e: ReactKeyboardEvent) => {
+    const step = e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : 0;
+    let n = pos;
+    if (e.key === "Home") n = shown === "checkpoints" ? keys[0]! : 1;
+    else if (e.key === "End") n = len;
+    else if (step) {
+      n = pos + step;
+      while (shown === "checkpoints" && n > 0 && n < len && !keys.includes(n)) n += step;
+    } else return;
+    e.preventDefault();
+    setHover(null);
+    if (n >= 1 && n <= len) moveTo(n);
   };
 
+  /* ── demo loop: rewind, let the later messages fold away, undo ── */
+  const demo = useRef({ dragTo, moveTo, undo, pos, len, keys });
+  demo.current = { dragTo, moveTo, undo, pos, len, keys };
+  useEffect(() => {
+    if (!autoplay || reduced) return;
+    let timer = 0;
+    let anim: AnimationPlaybackControls | null = null;
+    const after = (fn: () => void, ms: number) => {
+      timer = window.setTimeout(() => !touched.current && fn(), ms);
+    };
+    const cycle = () => {
+      const { len, keys } = demo.current;
+      const to = keys[1] ?? Math.ceil(len / 3);
+      anim = animate(len, to, {
+        duration: 1.5,
+        ease: [0.4, 0, 0.2, 1],
+        onUpdate: (v) => !touched.current && demo.current.dragTo(Math.round(v)),
+        onComplete: () =>
+          after(() => {
+            demo.current.dragTo(null);
+            demo.current.moveTo(to);
+            after(() => {
+              demo.current.undo();
+              after(cycle, 2400);
+            }, 2600);
+          }, 300),
+      });
+    };
+    after(cycle, 1600);
+    return () => {
+      clearTimeout(timer);
+      anim?.stop();
+    };
+  }, [autoplay, reduced, signature]);
   const touch = () => {
     if (touched.current) return;
     touched.current = true;
-    autoTimers.current.forEach((t) => clearTimeout(t));
-    autoTimers.current = [];
-    autoAnim.current?.stop();
-    if (s.draft && !dragging.current) {
-      s.draft = false;
-      s.grab = false;
-      s.pos = s.all.length;
-      glideTo(s.pos);
-      bump();
-    }
+    if (autoplay) dragTo(null);
   };
 
-  const onBarDown = (e: ReactPointerEvent) => {
-    touch();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    startDrag();
-    dragTo(fromX(e.clientX));
-  };
-  const onBarMove = (e: ReactPointerEvent) => {
-    if (dragging.current) {
-      dragTo(fromX(e.clientX));
-      return;
-    }
-    if (!effNodes) return;
-    const r = barRef.current!.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    let best = 0;
-    let bd = 13;
-    for (const i of cpIdx) {
-      const d = Math.abs(xp(i) - x);
-      if (d < bd) {
-        bd = d;
-        best = i;
-      }
-    }
-    if (best) showCpTip(best);
-    else setTip(null);
-  };
-  const onBarUp = () => {
-    if (!dragging.current) return;
-    endDrag();
-    commit();
-  };
-  const onBarCancel = () => {
-    if (!dragging.current) return;
-    endDrag();
-    s.draft = false;
-    s.pos = s.all.length;
-    glideTo(s.pos);
-    bump();
-  };
-  const onBarKey = (e: ReactKeyboardEvent) => {
-    touch();
-    const n = s.all.length;
-    let p = s.pos;
-    if (e.key === "ArrowLeft" || e.key === "ArrowDown") p = Math.max(1, s.pos - 1);
-    else if (e.key === "ArrowRight" || e.key === "ArrowUp") p = Math.min(n, s.pos + 1);
-    else if (e.key === "Home") p = 1;
-    else if (e.key === "End") p = n;
-    else if (e.key === "Enter") {
-      e.preventDefault();
-      commit();
-      return;
-    } else if (e.key === "Escape") {
-      s.draft = false;
-      place(n);
-      setTip(null);
-      follow.current = true;
-      bump();
-      return;
-    } else return;
-    e.preventDefault();
-    s.draft = true;
-    s.toast = null;
-    s.pos = p;
-    glideTo(p);
-    if (s.all[p - 1]?.cp && effNodes) showCpTip(p);
-    else setTip(null);
-    follow.current = true;
-    bump();
-  };
-
-  /* ── ghost branches ── */
-  const ghostJ = (e: ReactPointerEvent | { clientX: number }, g: Ghost) => {
-    const r = barRef.current!.getBoundingClientRect();
-    const f = (e.clientX - r.left - PAD) / (r.width - PAD * 2);
-    const v = Math.round(1 + f * (total - 1));
-    return Math.min(g.msgs.length, Math.max(prefixLen(g.msgs) + 1, v));
-  };
-  const drawn = useRef(new Set<number>());
-  useEffect(() => {
-    s.ghosts.forEach((g) => drawn.current.add(g.id));
-  });
-  const [dot, setDot] = useState<{ x: number; y: number } | null>(null);
-  const ghostHover = (e: ReactPointerEvent, g: Ghost, gi: number) => {
-    const j = ghostJ(e, g);
-    const m = g.msgs[j - 1];
-    if (!m) return;
-    setDot({ x: xp(j), y: LANE0 + gi * LANE_GAP });
-    setTip({
-      x: xp(j),
-      small: `Other path · message ${j} of ${g.msgs.length}`,
-      title: m.cp ? m.cp.label : m.role === "user" ? "You" : "Assistant",
-      body: m.cp ? m.cp.summary : clip(m.text, 90),
-      hint: "Click to jump here",
-    });
-  };
-
-  /* ── demo loop ── */
-  const live = useRef({ startDrag, dragTo, endDrag, commit, jumpTo });
-  live.current = { startDrag, dragTo, endDrag, commit, jumpTo };
-  useEffect(() => {
-    if (!autoplay || reduced) return;
-    let dead = false;
-    const after = (fn: () => void, ms: number) => {
-      autoTimers.current.push(
-        window.setTimeout(() => {
-          if (!dead && !touched.current) fn();
-        }, ms),
-      );
-    };
-    const cycle = () => {
-      const st = S.current;
-      const stops = st.all.map((m, i) => (m.cp ? i + 1 : 0)).filter(Boolean);
-      const to = stops.find((i) => st.all[i - 1]?.cp?.kind === "change") ?? stops[0] ?? Math.max(1, Math.floor(st.all.length / 3));
-      if (to >= st.all.length) return;
-      live.current.startDrag();
-      autoAnim.current = animate(st.all.length, to, {
-        duration: 1.5,
-        ease: [0.4, 0, 0.2, 1],
-        onUpdate: (v) => !touched.current && live.current.dragTo(v),
-        onComplete: () => {
-          if (touched.current) return;
-          live.current.endDrag();
-          after(() => {
-            live.current.commit();
-            after(() => {
-              const g = S.current.ghosts[0];
-              if (g) live.current.jumpTo(g, g.msgs.length);
-              after(cycle, 2600);
-            }, 3400);
-          }, 280);
-        },
-      });
-    };
-    after(cycle, 1800);
-    return () => {
-      dead = true;
-      autoAnim.current?.stop();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoplay, reduced, signature]);
-
-  /* ── render pieces ── */
-  const curCp = s.all[s.pos - 1]?.cp;
-  const status = (() => {
-    const cur = s.all[s.pos - 1];
-    if (s.draft && s.pos < len)
-      return (
-        <>
-          <span className="w-0 min-w-0 flex-1 truncate">
-            Rewind to <b className="font-semibold text-(--s-ink)">{cur?.cp ? `“${cur.cp.label}”` : `message ${s.pos}`}</b> ·{" "}
-            {cur?.cp ? `message ${s.pos}` : clip(`${cur?.role === "user" ? "You" : "AI"}: ${cur?.text ?? ""}`, 70)}
-          </span>
-          <span className="shrink-0">{len - s.pos} → ghost</span>
-        </>
-      );
-    if (s.toast)
-      return (
-        <>
-          <span className="w-0 min-w-0 flex-1 truncate">{s.toast}</span>
-          {s.snap && (
-            <button type="button" onClick={undo} className="h-7 shrink-0 cursor-pointer rounded-full bg-(--s-soft) px-3 text-xs font-semibold text-(--s-ink) outline-offset-2 outline-(--s-ink) focus-visible:outline-2">
-              Undo
-            </button>
-          )}
-        </>
-      );
-    return (
-      <span className="w-0 min-w-0 flex-1 truncate">
-        Message <b className="font-semibold text-(--s-ink)">{len}</b> of {len} · drag back to rewind
-      </span>
-    );
-  })();
-  const statusKey = s.draft ? `d${s.pos}` : s.toast ?? "idle";
-
-  const laneH = s.ghosts.length ? 20 + s.ghosts.length * LANE_GAP : 0;
-  const threadH = compact ? "h-[112px] [mask-image:linear-gradient(to_bottom,transparent,#000_40%)]" : "h-[300px]";
-  const showSuggestion = !!suggestion && s.justK != null && !!s.toast && len === s.justK;
+  /* ── what the top row says ── */
+  const focus = Math.min(len, drag ?? hover ?? pos);
+  const message = all[focus - 1];
+  const moment = shown !== "messages" ? message?.checkpoint : undefined;
+  const label = !message ? "" : moment ? [message.time, moment.label].filter(Boolean).join(" · ") : snippet(message);
+  const count = shown === "checkpoints" ? `${keys.filter((k) => k <= at).length}/${keys.length}` : `${at}/${len}`;
+  const t = (duration: number, delay = 0) => (reduced ? { duration: 0 } : { duration, delay, ease: EASE });
 
   return (
     <div
       data-theme={fill}
-      style={{ ...tokens(fill), ...(fill ? { colorScheme: fill } : null) }}
-      className={`w-full min-w-0 overflow-hidden rounded-[28px] border border-(--s-line) bg-(--s-card) text-(--s-ink) ${className}`}
+      style={{ ...tokens(fill), ...(fill ? { colorScheme: fill } : null) } as CSSProperties}
+      className={`w-full min-w-0 text-(--s-ink) ${className}`}
       onPointerDownCapture={touch}
       onKeyDownCapture={touch}
     >
-      {/* the chat */}
-      <div ref={threadRef} role="log" aria-label="Conversation" className={`${threadH} overflow-y-auto px-4 py-3 text-[13px] leading-[1.55] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
-        {s.all.map((m, i) => {
-          const n = i + 1;
-          const rewound = n > s.pos;
-          const collapsed = s.collapse != null && n > s.collapse;
-          const here = n === s.pos && s.pos < len;
-          return (
-              <div
-                key={m.id}
-                data-i={n}
-                style={{ transitionDelay: reduced ? "0ms" : collapsed ? `${Math.min(240, (n - (s.collapse ?? 0)) * 6)}ms` : `${Math.min(140, Math.abs(n - s.pos) * 9)}ms` }}
-                className={`grid transition-[grid-template-rows,opacity,filter,translate] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] ${
-                  collapsed ? "grid-rows-[0fr] translate-x-2 opacity-0" : rewound ? "grid-rows-[1fr] translate-x-2 opacity-15 blur-[1.2px]" : "grid-rows-[1fr]"
-                }`}
-              >
-                <div className="min-h-0 overflow-hidden">
+      <div className="w-full overflow-hidden rounded-[28px] border border-(--s-line) bg-(--s-card)">
+        {/* the chat */}
+        <div ref={threadRef} role="log" aria-label="Conversation" className={`relative overflow-y-auto px-4 py-3 text-[13px] leading-[1.55] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${compact ? "h-[112px] [mask-image:linear-gradient(to_bottom,transparent,#000_40%)]" : "h-[300px]"}`}>
+          <AnimatePresence initial={false}>
+            {all.map((m, i) => {
+              const n = i + 1;
+              const gone = n > pos && drag == null; // set aside: folded away
+              const fading = drag != null && n > drag; // about to be set aside
+              const wave = Math.min(0.24, Math.max(0, len - n) * 0.018);
+              return (
+                <motion.div
+                  key={m.id}
+                  data-i={n}
+                  aria-hidden={gone}
+                  initial={{ height: 0, opacity: 0, y: 8 }}
+                  animate={{ height: gone ? 0 : "auto", opacity: gone ? 0 : fading ? 0.2 : 1, x: gone ? 14 : fading ? 6 : 0, y: 0, filter: gone || fading ? "blur(2px)" : "blur(0px)" }}
+                  exit={{ height: 0, opacity: 0, x: 14, filter: "blur(2px)" }}
+                  transition={{ default: t(0.32, gone ? wave : 0), height: t(0.36, gone ? wave + 0.08 : 0) }}
+                  className="overflow-hidden"
+                >
                   <div className={`flex py-[5px] ${m.role === "user" ? "justify-end" : ""}`}>
-                    <div
-                      className={`${m.role === "user" ? "max-w-[80%] rounded-2xl bg-(--s-soft) px-3 py-1.5" : "max-w-[92%]"} ${
-                        here ? "rounded-xl px-2.5 ring-[1.5px] ring-(--s-ink)" : ""
-                      }`}
-                    >
-                      {m.text}
-                    </div>
+                    <div className={m.role === "user" ? "max-w-[80%] rounded-2xl bg-(--s-soft) px-3 py-1.5" : "max-w-[92%]"}>{m.text}</div>
                   </div>
-                </div>
-              </div>
-          );
-        })}
-      </div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </div>
 
-      {/* the timeline */}
-      <div className="border-t border-(--s-line) px-4 pt-2.5 pb-3.5">
-        <div className={`grid transition-[grid-template-rows] duration-[420ms] ease-[cubic-bezier(.2,.8,.2,1)] ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-          <div className={`min-h-0 ${open && settled ? "overflow-visible" : "overflow-hidden"}`}>
-            <motion.div
-              key={statusKey}
-              aria-hidden
-              initial={reduced ? false : { opacity: 0 }}
-              animate={{ opacity: tip ? 0 : 1 }}
-              transition={{ duration: 0.22 }}
-              className="flex min-h-[30px] items-center justify-between gap-2.5 text-xs text-(--s-muted)"
-            >
-              {status}
-            </motion.div>
-            <div role="status" aria-live="polite" className="sr-only">
-              {s.draft ? `Message ${s.pos} of ${len}${curCp ? `, ${curCp.label}` : ""}` : s.toast ?? ""}
+        <div className="border-t border-(--s-line) px-3.5 pt-2.5 pb-3.5">
+          {/* the ruler */}
+          <motion.div initial={false} animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0, y: open ? 0 : 10 }} transition={t(0.38)} inert={!open} className={open ? "" : "overflow-hidden"}>
+            <div className="grid grid-cols-[72px_minmax(0,1fr)_72px] items-center gap-2">
+              <span className="pl-1 text-xs text-(--s-muted) tabular-nums">{count}</span>
+              <motion.span key={label} aria-hidden initial={reduced ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={t(0.18)} className="truncate text-center text-xs text-(--s-muted)">
+                {label}
+              </motion.span>
+              <div className="flex justify-end gap-2">
+                <IconButton label="Undo" disabled={!history.length} onClick={undo}>
+                  <Undo2 size={15} aria-hidden />
+                </IconButton>
+                <IconButton label="Reset" disabled={!changed} onClick={reset}>
+                  <RotateCcw size={15} aria-hidden />
+                </IconButton>
+              </div>
             </div>
-
-            <div className="relative" onPointerLeave={() => !dragging.current && setTip(null)}>
-              <div
-                ref={tipRef}
-                role="tooltip"
-                id={`${uid}-tip`}
-                className={`pointer-events-none absolute bottom-full z-20 mb-1 w-max max-w-[250px] min-w-[170px] -translate-x-1/2 rounded-2xl border border-(--s-muted)/50 bg-(--s-soft) px-3 pt-2.5 pb-3 text-xs leading-[1.45] transition-[opacity,translate] duration-[180ms] ${SHADOW} ${
-                  tip ? "translate-y-0 opacity-100" : "translate-y-1.5 opacity-0"
-                }`}
-              >
-                {tip && (
-                  <>
-                    <span className="mb-[3px] block text-xs text-(--s-muted)">{tip.small}</span>
-                    <b className="mb-[3px] block text-[13px] font-semibold">{tip.title}</b>
-                    {tip.body}
-                    {tip.hint && <span className="mt-1.5 block text-xs text-(--s-muted)">{tip.hint}</span>}
-                  </>
-                )}
-              </div>
-
-              <div
-                ref={barRef}
-                role="slider"
-                tabIndex={0}
-                aria-label="Rewind conversation"
-                aria-valuemin={1}
-                aria-valuemax={len}
-                aria-valuenow={s.pos}
-                aria-valuetext={`Message ${s.pos} of ${len}${curCp ? `, ${curCp.label}` : ""}`}
-                aria-describedby={`${uid}-hint`}
-                onPointerDown={onBarDown}
-                onPointerMove={onBarMove}
-                onPointerUp={onBarUp}
-                onPointerCancel={onBarCancel}
-                onKeyDown={onBarKey}
-                onBlur={() => !dragging.current && setTip(null)}
-                className={`relative h-14 touch-none rounded-[28px] bg-(--s-soft)/55 outline-offset-2 outline-(--s-ink) select-none focus-visible:outline-2 ${s.grab ? "cursor-grabbing" : "cursor-grab"}`}
-              >
-                <span id={`${uid}-hint`} className="sr-only">
-                  Arrow keys move one message, Home and End jump, Enter rewinds, Escape cancels.
-                </span>
-                <i className="absolute top-1/2 right-7 left-7 -mt-px h-0.5 rounded-full bg-(--s-muted) opacity-30" />
-                <i
-                  ref={aheadRef}
-                  className={`absolute top-1/2 right-7 -mt-px h-0 border-t-2 border-dashed border-(--s-muted) transition-opacity duration-200 ${s.grab ? "opacity-60" : "opacity-0"}`}
-                />
-                <i ref={fillRef} className="absolute top-1/2 left-7 -mt-px h-0.5 rounded-full bg-(--s-ink) opacity-90" />
-                {effTicks &&
-                  s.all.map((_, i) => {
-                    const n = i + 1;
-                    const major = n % 10 === 0;
-                    return (
+            <div
+              ref={barRef}
+              role="slider"
+              tabIndex={0}
+              aria-label="Rewind conversation"
+              aria-valuemin={1}
+              aria-valuemax={len}
+              aria-valuenow={at}
+              aria-valuetext={`Message ${at} of ${len}. ${label}`}
+              onPointerDown={onDown}
+              onPointerMove={onMove}
+              onPointerUp={onUp}
+              onPointerCancel={() => dragTo(null)}
+              onPointerLeave={() => setHover(null)}
+              onKeyDown={onKey}
+              className={`relative mt-2.5 h-12 touch-none rounded-full bg-(--s-soft)/60 outline-offset-2 outline-(--s-ink) select-none focus-visible:outline-2 ${drag != null ? "cursor-grabbing" : "cursor-grab"}`}
+            >
+              <AnimatePresence initial={false}>
+                {all.map((m, i) => {
+                  const n = i + 1;
+                  const key = shown !== "messages" && !!m.checkpoint;
+                  const visible = shown !== "checkpoints" || key;
+                  const lit = n === hover;
+                  return (
+                    <motion.span
+                      key={m.id}
+                      initial={{ opacity: 0, scaleY: 0 }}
+                      animate={{ opacity: 1, scaleY: 1 }}
+                      exit={{ opacity: 0, scaleY: 0 }}
+                      transition={t(0.3, Math.min(0.2, i * 0.004))}
+                      style={{ left: left(frac(n)) }}
+                      className="pointer-events-none absolute top-0 h-full w-px -translate-x-1/2 transition-[left] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none"
+                    >
                       <i
-                        key={n}
                         ref={(el) => {
                           tickRefs.current[n] = el;
                         }}
-                        style={{ left: X(n) }}
-                        className={`absolute top-1/2 w-[1.5px] origin-center rounded-full bg-(--s-muted) will-change-transform ${major ? "-mt-[5px] h-2.5" : "-mt-[3px] h-1.5"} -ml-[0.75px]`}
+                        className={`absolute top-1/2 left-0 w-px rounded-full transition-[height,margin,opacity,background-color] duration-200 ${
+                          lit ? "-mt-2.5 h-5 bg-(--s-ink)" : key ? "-mt-[7px] h-3.5 bg-(--s-ink)" : "-mt-1 h-2 bg-(--s-muted)"
+                        } ${!visible ? "opacity-0" : n > at ? "opacity-30" : lit ? "opacity-100" : key ? "opacity-70" : "opacity-80"}`}
                       />
-                    );
-                  })}
-                {effNodes &&
-                  s.all.map((m, i) => {
-                    if (!m.cp) return null;
-                    const n = i + 1;
-                    const diamond = m.cp.kind === "change";
-                    return (
-                      <i
-                        key={`c${n}`}
-                        ref={(el) => {
-                          nodeRefs.current[n] = el;
-                        }}
-                        style={{ left: X(n), ["--rw-s" as string]: 1 }}
-                        className={`absolute top-1/2 -mt-[5px] -ml-[5px] size-2.5 border-2 border-(--s-muted) bg-(--s-card) transition-colors duration-200 data-[on=true]:border-(--s-ink) data-[on=true]:bg-(--s-ink) ${
-                          diamond ? "rotate-45 rounded-[2px] scale-(--rw-s)" : "rounded-full scale-(--rw-s)"
-                        }`}
-                      />
-                    );
-                  })}
-                <div
-                  ref={handleRef}
-                  data-grab={s.grab}
-                  className={`pointer-events-none absolute top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center overflow-hidden bg-(--s-ink) text-xs font-semibold text-(--s-card) transition-[width,height,border-radius] duration-[240ms] ease-[cubic-bezier(.2,.8,.2,1)] ${SHADOW} ${
-                    s.grab ? "h-8 w-[52px] rounded-2xl" : "size-[18px] rounded-[9px] ring-[3px] ring-(--s-card)"
-                  }`}
-                >
-                  <span className={`transition-opacity duration-150 ${s.grab ? "opacity-100" : "opacity-0"}`}>{s.pos}</span>
-                </div>
-              </div>
-
-              <div style={{ height: laneH }} className="transition-[height] duration-[450ms] ease-[cubic-bezier(.2,.8,.2,1)]" />
-              <svg
-                className="pointer-events-none absolute top-7 left-0 w-full overflow-visible"
-                height={28 + laneH}
-                viewBox={`0 0 ${barW || 600} ${28 + laneH}`}
-                aria-label="Ghost branches"
-              >
-                {s.ghosts.map((g, gi) => {
-                  const k = prefixLen(g.msgs);
-                  const L = g.msgs.length;
-                  const x0 = xp(k);
-                  const x1 = Math.max(xp(L), x0 + 36);
-                  const ly = LANE0 + gi * LANE_GAP;
-                  const fresh = !drawn.current.has(g.id);
-                  return (
-                    <g key={g.id} className="group">
-                      <motion.path
-                        d={`M${x0} 0C${x0 + 10} 0 ${x0 + 14} ${ly} ${x0 + 32} ${ly}L${x1} ${ly}`}
-                        fill="none"
-                        className="stroke-(--s-muted) opacity-90 transition-opacity duration-200 group-hover:opacity-100"
-                        strokeWidth={2}
-                        initial={fresh && !reduced ? { pathLength: 0 } : false}
-                        animate={{ pathLength: 1 }}
-                        transition={{ duration: 0.9, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
-                      />
-                      {g.msgs.map((m, idx) => (m.cp && idx + 1 > k ? <circle key={idx} cx={xp(idx + 1)} cy={ly} r={2.5} className="fill-(--s-muted)" /> : null))}
-                      <circle cx={x1} cy={ly} r={3.5} strokeWidth={1.5} className="fill-(--s-card) stroke-(--s-muted)" />
-                      <text x={x1 - 9} y={ly - 6} textAnchor="end" className="fill-(--s-muted) text-xs">
-                        {L - k} msgs
-                      </text>
-                      <path
-                        d={`M${x0 + 12} ${ly - 12}C${x0 + 16} ${ly} ${x0 + 22} ${ly} ${x0 + 32} ${ly}L${x1} ${ly}`}
-                        fill="none"
-                        stroke="transparent"
-                        strokeWidth={18}
-                        className="cursor-pointer"
-                        style={{ pointerEvents: "stroke" }}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Ghost branch with ${L - k} more messages. Press Enter to jump to its end.`}
-                        onPointerMove={(e) => ghostHover(e, g, gi)}
-                        onPointerLeave={() => {
-                          setTip(null);
-                          setDot(null);
-                        }}
-                        onClick={(e) => jumpTo(g, ghostJ(e, g))}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            jumpTo(g, g.msgs.length);
-                          }
-                        }}
-                      />
-                    </g>
+                    </motion.span>
                   );
                 })}
-                <circle cx={dot?.x ?? -10} cy={dot?.y ?? -10} r={4.5} strokeWidth={2} className={`fill-(--s-ink) stroke-(--s-card) transition-opacity duration-150 ${dot ? "opacity-100" : "opacity-0"}`} />
-              </svg>
+              </AnimatePresence>
+              <div ref={handleRef} style={{ left: left(frac(at)) }} className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2">
+                <div className={`grid h-8 w-[38px] place-items-center rounded-full bg-(--s-ink) text-xs font-semibold text-(--s-card) tabular-nums transition-[scale] duration-200 ${drag != null ? "scale-110" : ""} ${SHADOW}`}>{at}</div>
+              </div>
             </div>
+          </motion.div>
+          <div role="status" aria-live="polite" className="sr-only">
+            {pos < len ? `On message ${pos} of ${len}. ${len - pos} later messages set aside.` : ""}
+          </div>
 
-            {showSuggestion && (
-              <div className="mt-1 flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => send(suggestion)}
-                  className="h-[30px] cursor-pointer rounded-full border border-(--s-line) bg-transparent px-3 text-xs text-(--s-ink) outline-offset-2 outline-(--s-ink) hover:bg-(--s-soft) focus-visible:outline-2"
-                >
+          <AnimatePresence initial={false}>
+            {composer && suggestion && pos < len && drag == null && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={t(0.3)} className="overflow-hidden">
+                <button type="button" onClick={() => send(suggestion)} className="mt-2.5 h-[30px] cursor-pointer rounded-full border border-(--s-line) px-3 text-xs outline-offset-[-2px] outline-(--s-ink) hover:bg-(--s-soft) focus-visible:outline-2">
                   {suggestion.replace(/\.$/, "")}
                 </button>
-              </div>
+              </motion.div>
             )}
-          </div>
-        </div>
+          </AnimatePresence>
 
-        {composer && (
-          <form onSubmit={onSubmit} className={`${open ? "mt-1.5" : ""} rounded-3xl border border-(--s-line) bg-(--s-card) pt-2 pr-2.5 pb-1.5 pl-4 ${SHADOW}`}>
-            <input
-              ref={inputRef}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              autoComplete="off"
-              aria-label="Message"
-              placeholder={s.justK != null && s.pos === len && s.toast ? `Continue from message ${len}…` : "Message the agent…"}
-              className="h-9 w-full border-0 bg-transparent text-sm text-(--s-ink) outline-none placeholder:text-(--s-muted)"
-            />
-            <div className="mt-0.5 flex items-center gap-1">
-              <button
-                type="button"
-                aria-pressed={open}
-                aria-label={open ? "Hide rewind timeline" : "Show rewind timeline"}
-                onClick={() => {
-                  setOpen((o) => !o);
-                  if (open && s.draft) {
-                    s.draft = false;
-                    place(s.all.length);
-                    bump();
-                  }
-                }}
-                className={`relative grid size-9 cursor-pointer place-items-center rounded-full border-0 outline-offset-2 outline-(--s-ink) transition-colors focus-visible:outline-2 ${
-                  open ? "bg-(--s-ink) text-(--s-card)" : "bg-transparent text-(--s-muted) hover:bg-(--s-soft) hover:text-(--s-ink)"
-                }`}
-              >
-                <History size={18} aria-hidden />
-                {s.ghosts.length > 0 && <i className="absolute top-1.5 right-1.5 size-[7px] rounded-full border-[1.5px] border-(--s-card) bg-(--s-ink)" />}
-              </button>
-              <span className="flex-1" />
-              <button
-                type="submit"
-                aria-label="Send"
-                className="grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-(--s-ink) text-(--s-card) outline-offset-2 outline-(--s-ink) focus-visible:outline-2"
-              >
-                <ArrowUp size={16} aria-hidden />
-              </button>
-            </div>
-          </form>
-        )}
+          {composer && (
+            <form onSubmit={onSubmit} className={`mt-2.5 rounded-3xl border border-(--s-line) bg-(--s-card) pt-2 pr-2.5 pb-1.5 pl-4 ${SHADOW}`}>
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                autoComplete="off"
+                aria-label="Message"
+                placeholder={pos < len ? `Continue from message ${pos}…` : "Message the agent…"}
+                className="h-9 w-full border-0 bg-transparent text-sm text-(--s-ink) outline-none placeholder:text-(--s-muted)"
+              />
+              <div className="mt-0.5 flex items-center justify-between">
+                <button
+                  type="button"
+                  aria-pressed={open}
+                  aria-label={open ? "Hide history" : "Show history"}
+                  onClick={() => setOpen((o) => !o)}
+                  className={`grid size-9 cursor-pointer place-items-center rounded-full outline-offset-2 outline-(--s-ink) transition-colors focus-visible:outline-2 ${open ? "bg-(--s-ink) text-(--s-card)" : "text-(--s-muted) hover:bg-(--s-soft) hover:text-(--s-ink)"}`}
+                >
+                  <History size={18} aria-hidden />
+                </button>
+                <button type="submit" aria-label="Send" className="grid size-9 cursor-pointer place-items-center rounded-full bg-(--s-ink) text-(--s-card) outline-offset-2 outline-(--s-ink) focus-visible:outline-2">
+                  <ArrowUp size={16} aria-hidden />
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
+
+      {showViews && (
+        <div role="group" aria-label="View" className="mx-auto mt-8 flex w-fit gap-0.5 rounded-full bg-(--s-soft) p-0.5">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              aria-pressed={view === v.id}
+              onClick={() => setView(v.id)}
+              className={`h-8 cursor-pointer rounded-full px-3.5 text-[13px] font-medium outline-offset-2 outline-(--s-ink) transition-colors focus-visible:outline-2 ${view === v.id ? "bg-(--s-card) text-(--s-ink)" : "text-current/55 hover:text-(--s-ink)"}`}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

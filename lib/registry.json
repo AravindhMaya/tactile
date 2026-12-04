@@ -843,16 +843,16 @@
         "height": 400
       },
       "description": "Drag back through a long chat and branch from any moment.",
-      "longDescription": "A time-machine bar for long AI chats. Drag the handle back to the moment a conversation went right, let go, and carry on in a new direction. Nothing is deleted: the later messages become a ghost branch you can hover, preview and jump back to. Checkpoints mark the turning points, and hovering one tells you what happened there.",
+      "longDescription": "A quiet history ruler for long AI chats. Drag back to an earlier message, let go, and carry on from there. The later messages fold away, and Undo or Reset brings them back.",
       "howItWorks": [
-        "Every message is a tick on one line. Drag the handle back and the chat above fades as a wave, with the message you are on outlined. Ahead of the handle the line turns dashed: that is the part about to become a ghost. The handle follows your finger on a soft spring, with no tick-to-tick jumps, and ticks near it grow like icons in a dock.",
-        "Checkpoints are messages you mark: a filled dot for a decision, a diamond for a change of direction. Hover one, or drag the handle onto it, to read a short summary of that stretch of the chat. With Magnet on, the handle is pulled gently onto checkpoints you pass; in Checkpoints mode it only stops on them. You supply them by hand, by rule, or from your own model, so the block needs no AI backend.",
-        "Let go and the later messages fold away. The old path peels off the line as a curve under the bar, with its message count. Every rewind keeps its own branch: hover one to preview any message on it, click to jump there, and the path you left becomes a ghost in turn. After a rewind, a model reads only the current path, so ghosts cost no tokens and cannot steer the answer."
+        "Every message is a fine tick on a ruler. Drag the handle back and the later messages soften; let go and they fold away. A few words above the ruler tell you which message you are on.",
+        "Mark the turning points as checkpoints. Switch between All prompts, Key moments and Both under the card. In Key moments the ticks glide into even spacing, and the handle stops only on them.",
+        "Sending a new message from an earlier point replaces what came after it. Undo reverses one move and Reset restores the original chat. Send your model only the messages up to where you are."
       ],
       "presets": [
         {
           "name": "Calm",
-          "note": "The handle trails your finger softly. Snaps only near checkpoints.",
+          "note": "The handle trails your finger softly.",
           "values": {
             "glide": 85,
             "magnet": true,
@@ -861,7 +861,7 @@
         },
         {
           "name": "Direct",
-          "note": "Follows quickly, with a light pull.",
+          "note": "Follows quickly, with a light pull onto key moments.",
           "values": {
             "glide": 35,
             "magnet": true,
@@ -870,7 +870,7 @@
         },
         {
           "name": "Marks",
-          "note": "Only the turning points. The handle snaps between them.",
+          "note": "Only the turning points, evenly spaced.",
           "values": {
             "glide": 60,
             "magnet": true,
@@ -918,8 +918,8 @@
           "caption": "Drag the bar to go back"
         }
       ],
-      "keyboard": "Full support: arrows move one message, Home and End jump, Enter rewinds, Escape cancels",
-      "reducedMotion": "Respected: the handle moves without easing, fades are instant and the branch is not drawn in",
+      "keyboard": "Full support: arrows move one stop, Home and End jump; every button is reachable",
+      "reducedMotion": "Respected: the handle, ticks and messages change without animation",
       "free": true,
       "license": "MIT",
       "author": "Aravindh Nagarajan",
@@ -960,18 +960,18 @@
           "name": "mode",
           "type": "\"messages\" | \"checkpoints\" | \"both\"",
           "default": "both",
-          "description": "What the timeline shows: a tick per message, only checkpoints (the handle snaps between them), or both.",
+          "description": "What the ruler shows. Also the first view selected in the switch.",
           "control": {
             "kind": "switch",
             "label": "Show",
             "options": [
               {
                 "value": "messages",
-                "label": "Ticks"
+                "label": "All"
               },
               {
                 "value": "checkpoints",
-                "label": "Marks"
+                "label": "Key"
               },
               {
                 "value": "both",
@@ -984,7 +984,7 @@
           "name": "magnet",
           "type": "boolean",
           "default": true,
-          "description": "Pull the handle gently onto nearby checkpoints. Checkpoints mode always snaps.",
+          "description": "In Both, pull the handle onto nearby key moments.",
           "control": {
             "kind": "switch",
             "label": "Magnet",
@@ -1015,15 +1015,21 @@
         },
         {
           "name": "messages",
-          "type": "{ role, text, checkpoint?: { label, summary?, kind? } }[]",
+          "type": "{ role, text, time?, preview?, checkpoint?: { label } }[]",
           "default": "a sample trip chat",
-          "description": "The conversation. Mark turning points with checkpoint: kind is \"decision\" (dot) or \"change\" (diamond)."
+          "description": "The conversation. Mark turning points with checkpoint."
         },
         {
           "name": "composer",
           "type": "boolean",
           "default": true,
           "description": "The reply box with the rewind button. Off in compact mode."
+        },
+        {
+          "name": "showViews",
+          "type": "boolean",
+          "default": true,
+          "description": "The All prompts / Key moments / Both switch under the card. Off in compact mode."
         },
         {
           "name": "defaultOpen",
@@ -1041,7 +1047,7 @@
           "name": "suggestion",
           "type": "string",
           "default": "Actually, let's try Japan instead.",
-          "description": "A one-tap new direction offered right after a rewind. Empty hides it."
+          "description": "A one-tap new direction offered after going back. Empty hides it."
         },
         {
           "name": "reply",
@@ -1053,13 +1059,13 @@
           "name": "onRewind",
           "type": "(to, ghosted) => void",
           "default": "–",
-          "description": "Called after a rewind lands, with the message you are on and how many became a ghost."
+          "description": "Called after going back, with the message you are on and how many were set aside."
         },
         {
           "name": "onJump",
           "type": "(to) => void",
           "default": "–",
-          "description": "Called after jumping to another path."
+          "description": "Called after Undo or Reset."
         },
         {
           "name": "compact",
