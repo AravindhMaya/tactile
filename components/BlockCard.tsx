@@ -32,7 +32,8 @@ export default function BlockCard({ block }: { block: Block }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      {/* Info stays out of the way until hover or keyboard focus. Touch screens always show it. */}
+      <div className="flex items-center gap-2 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
         <Link
           href={href}
           aria-label={`Open ${block.name}: ${block.description}`}
@@ -42,7 +43,7 @@ export default function BlockCard({ block }: { block: Block }) {
           {isNew(block) && <span className="size-1.5 rounded-full bg-blue-600" title="New" />}
           <ArrowUpRight size={14} aria-hidden className="-mr-0.5 text-tactile-muted" />
         </Link>
-        <p className="min-w-0 truncate text-sm text-tactile-muted opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+        <p className="min-w-0 truncate text-sm text-tactile-muted">
           {block.description}
         </p>
         <div className="relative z-20 ml-auto">

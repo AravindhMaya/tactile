@@ -28,7 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </Suspense>
         <main className="flex-1">{children}</main>
         <footer className="border-t border-tactile-line">
-          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-tactile-muted sm:px-6">
+          <div data-frame className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-tactile-muted sm:px-6">
             <span>Tactile — Interactive components for AI products.</span>
             <span>Free under MIT.</span>
           </div>
