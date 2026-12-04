@@ -53,7 +53,7 @@ function Scene({ block, scene }: { block: Block; scene: ContextScene }) {
 
   return (
     <div className="grid h-full place-items-center bg-tactile-bg p-4">
-      <div className="flex w-full max-w-[300px] flex-col items-center gap-2 rounded-[36px] border-[6px] border-tactile-ink bg-tactile-page px-2 py-6">
+      <div className="flex w-full max-w-[300px] flex-col items-center gap-2 rounded-[36px] border border-tactile-line bg-tactile-page px-2 py-6">
         {scene.caption && <p className="text-xs text-tactile-muted">{scene.caption}</p>}
         {live}
       </div>
