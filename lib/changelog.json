@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-04",
+    "slug": "icon-morph",
+    "title": "Icon Morph",
+    "note": "Icons of 3 to 6 strokes that reshape into each other, with line, colour and effect controls, still SVG copy and an animated anatomy. The preview now stays in view while you tune any block."
+  },
+  {
     "date": "2026-12-03",
     "slug": "agent-glyph",
     "title": "Agent Glyph anatomy",
