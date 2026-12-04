@@ -292,13 +292,20 @@ export default function Rewind({
       const el = thread.querySelector<HTMLElement>(`[data-i="${at}"]`);
       if (el) {
         const to = Math.max(0, el.offsetTop + el.offsetHeight - thread.clientHeight + 12);
-        thread.scrollTop = reduced ? to : thread.scrollTop + (to - thread.scrollTop) * 0.22;
+        // Ease there, and always finish exactly, even if the browser skipped frames.
+        const done = reduced || performance.now() >= until;
+        thread.scrollTop = done ? to : thread.scrollTop + (to - thread.scrollTop) * 0.22;
       }
       if (performance.now() < until) frame = requestAnimationFrame(follow);
     };
     follow();
     return () => cancelAnimationFrame(frame);
   }, [at, len, drag, open, reduced]);
+
+  // Open on the latest message, without waiting for an animation frame.
+  useLayoutEffect(() => {
+    if (threadRef.current) threadRef.current.scrollTop = threadRef.current.scrollHeight;
+  }, [signature]);
 
   useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
 
