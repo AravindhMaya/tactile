@@ -12,21 +12,25 @@ export default function ControlsPanel({
   block,
   values,
   onChange,
+  group,
 }: {
   block: Block;
   values: Values;
   onChange: (patch: Values) => void;
+  /** Show only the controls of this group; ungrouped ones when unset. */
+  group?: "effects";
 }) {
-  const props = tunableProps(block);
+  const props = tunableProps(block).filter((p) => p.control.group === group);
   const activePreset = block.presets.find((preset) =>
     Object.entries(preset.values).every(([k, v]) => values[k] === v),
   );
   const switches = props.filter((p) => p.control.kind === "switch");
   const levels = props.filter((p) => p.control.kind === "level");
+  const colors = props.filter((p) => p.control.kind === "color");
 
   return (
     <div className="flex flex-col gap-6">
-      {block.presets.length > 0 && (
+      {!group && block.presets.length > 0 && (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-semibold text-tactile-ink">Feel</legend>
           <div className="grid grid-cols-3 gap-1.5">
@@ -65,6 +69,16 @@ export default function ControlsPanel({
             return (
               <div key={prop.name} className={stacked ? "flex flex-col items-start gap-2" : "flex items-center justify-between gap-3"}>
                 <span className="text-sm font-medium text-tactile-ink">{prop.control.label}</span>
+                {options.length > 3 && stacked ? (
+                  <select
+                    aria-label={prop.control.label}
+                    value={String(values[prop.name] ?? prop.default)}
+                    onChange={(e) => onChange({ [prop.name]: e.target.value })}
+                    className="h-9 w-full rounded-full border border-tactile-line bg-tactile-page px-3 text-sm text-tactile-ink"
+                  >
+                    {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </select>
+                ) : (
                 <Segmented
                   label={prop.control.label}
                   value={String(values[prop.name] ?? prop.default)}
@@ -75,9 +89,28 @@ export default function ControlsPanel({
                     if (match) onChange({ [prop.name]: match.value });
                   }}
                 />
+                )}
               </div>
             );
           })}
+        </fieldset>
+      )}
+
+      {colors.length > 0 && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-3 text-sm font-semibold text-tactile-ink">Gradient colours</legend>
+          <div className="flex gap-2">
+            {colors.map((prop) => (
+              <input
+                key={prop.name}
+                type="color"
+                aria-label={prop.control.label}
+                value={String(values[prop.name] ?? prop.default)}
+                onChange={(e) => onChange({ [prop.name]: e.target.value })}
+                className="h-9 flex-1 cursor-pointer rounded-lg border border-tactile-line bg-transparent p-1"
+              />
+            ))}
+          </div>
         </fieldset>
       )}
 
@@ -107,6 +140,7 @@ export default function ControlsPanel({
                   className="tick-range"
                   min={c.min}
                   max={c.max}
+                  step={c.step}
                   value={value}
                   aria-describedby={`${id}-hint`}
                   style={{ ["--fill" as string]: `${fill}%` }}

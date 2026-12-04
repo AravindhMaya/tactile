@@ -28,7 +28,7 @@ import {
 import { buildPrompt, type RegistryItem } from "@/lib/prompt";
 import { useSiteTheme } from "@/lib/theme";
 
-type View = "preview" | "context" | "anatomy" | "code";
+type View = "preview" | "context" | "anatomy" | "effects" | "code";
 const PROPS_SHOWN = 4;
 
 export default function BlockView({ slug }: { slug: string }) {
@@ -140,6 +140,7 @@ export default function BlockView({ slug }: { slug: string }) {
               { value: "preview", label: "Preview" },
               ...(block.contexts.length ? [{ value: "context" as const, label: "In context" }] : []),
               ...(slug === "agent-glyph" || slug === "icon-morph" ? [{ value: "anatomy" as const, label: "Anatomy" }] : []),
+              ...(block.props.some((p) => p.control?.group === "effects") ? [{ value: "effects" as const, label: "Effects" }] : []),
               { value: "code", label: "Code" },
             ]}
           />
@@ -166,7 +167,7 @@ export default function BlockView({ slug }: { slug: string }) {
       ) : (
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0">
-            {view === "preview" ? (
+            {view !== "code" ? (
               <div
                 data-theme={stageTheme}
                 aria-label={`${block.name} preview`}
@@ -191,7 +192,7 @@ export default function BlockView({ slug }: { slug: string }) {
                 {block.agentState}
               </span>
             </div>
-            <ControlsPanel block={block} values={values} onChange={update} />
+            <ControlsPanel block={block} values={values} onChange={update} group={view === "effects" ? "effects" : undefined} />
             <div className="flex flex-col gap-2">
               <CopyButton
                 text={install}

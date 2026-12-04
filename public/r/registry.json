@@ -235,6 +235,11 @@
           "target": "components/icon-morph/IconMorph.tsx"
         },
         {
+          "path": "registry/icon-morph/svg.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/svg.ts"
+        },
+        {
           "path": "registry/icon-morph/engine.ts",
           "type": "registry:lib",
           "target": "components/icon-morph/engine.ts"

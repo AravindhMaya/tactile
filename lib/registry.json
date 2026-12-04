@@ -1710,6 +1710,11 @@
           "type": "registry:component"
         },
         {
+          "source": "blocks/icon-morph/svg.ts",
+          "target": "components/icon-morph/svg.ts",
+          "type": "registry:lib"
+        },
+        {
           "source": "blocks/icon-morph/engine.ts",
           "target": "components/icon-morph/engine.ts",
           "type": "registry:lib"
@@ -1856,6 +1861,10 @@
               {
                 "value": "bouncy",
                 "label": "Bouncy"
+              },
+              {
+                "value": "calm",
+                "label": "Calm"
               }
             ]
           }
@@ -1905,6 +1914,84 @@
           }
         },
         {
+          "name": "cap",
+          "type": "\"round\" | \"butt\" | \"square\"",
+          "default": "round",
+          "description": "Shape of line ends.",
+          "control": {
+            "kind": "switch",
+            "label": "Ends",
+            "options": [
+              {
+                "value": "round",
+                "label": "Round"
+              },
+              {
+                "value": "butt",
+                "label": "Flat"
+              },
+              {
+                "value": "square",
+                "label": "Square"
+              }
+            ]
+          }
+        },
+        {
+          "name": "line",
+          "type": "\"solid\" | \"dashed\" | \"dotted\"",
+          "default": "solid",
+          "description": "Line style. Dashes and dots read poorly at small sizes.",
+          "control": {
+            "kind": "switch",
+            "label": "Style",
+            "options": [
+              {
+                "value": "solid",
+                "label": "Solid"
+              },
+              {
+                "value": "dashed",
+                "label": "Dashed"
+              },
+              {
+                "value": "dotted",
+                "label": "Dotted"
+              }
+            ]
+          }
+        },
+        {
+          "name": "color1",
+          "type": "string",
+          "default": "#8b7ff0",
+          "description": "First colour of the gradient.",
+          "control": {
+            "kind": "color",
+            "label": "First colour"
+          }
+        },
+        {
+          "name": "color2",
+          "type": "string",
+          "default": "#3aa0f0",
+          "description": "Middle colour of the gradient.",
+          "control": {
+            "kind": "color",
+            "label": "Middle colour"
+          }
+        },
+        {
+          "name": "color3",
+          "type": "string",
+          "default": "#2fc7a1",
+          "description": "Last colour of the gradient.",
+          "control": {
+            "kind": "color",
+            "label": "Last colour"
+          }
+        },
+        {
           "name": "size",
           "type": "number",
           "default": 96,
@@ -1915,6 +2002,157 @@
             "min": 20,
             "max": 160,
             "unit": "px"
+          }
+        },
+        {
+          "name": "strokeWidth",
+          "type": "number",
+          "default": 1.5,
+          "description": "Line thickness.",
+          "control": {
+            "kind": "level",
+            "label": "Weight",
+            "min": 1,
+            "max": 3,
+            "unit": "",
+            "step": 0.25
+          }
+        },
+        {
+          "name": "faded",
+          "type": "number",
+          "default": 50,
+          "description": "How solid the quieter strokes are.",
+          "control": {
+            "kind": "level",
+            "label": "Faded strokes",
+            "min": 20,
+            "max": 100,
+            "unit": "%"
+          }
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "default": 100,
+          "description": "Pace of motion and auto play.",
+          "control": {
+            "kind": "level",
+            "label": "Speed",
+            "min": 20,
+            "max": 150,
+            "unit": "%"
+          }
+        },
+        {
+          "name": "angle",
+          "type": "number",
+          "default": 45,
+          "description": "Direction of the gradient.",
+          "control": {
+            "kind": "level",
+            "label": "Gradient angle",
+            "min": 0,
+            "max": 360,
+            "unit": "°"
+          }
+        },
+        {
+          "name": "change",
+          "type": "\"morph\" | \"draw\"",
+          "default": "morph",
+          "description": "How one icon becomes the next.",
+          "control": {
+            "kind": "switch",
+            "label": "Change by",
+            "options": [
+              {
+                "value": "morph",
+                "label": "Morph"
+              },
+              {
+                "value": "draw",
+                "label": "Draw"
+              }
+            ],
+            "group": "effects"
+          }
+        },
+        {
+          "name": "trails",
+          "type": "false | true",
+          "default": false,
+          "description": "Echoes behind moving strokes.",
+          "control": {
+            "kind": "switch",
+            "label": "Trails",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ],
+            "group": "effects"
+          }
+        },
+        {
+          "name": "flow",
+          "type": "false | true",
+          "default": false,
+          "description": "Keep the gradient moving.",
+          "control": {
+            "kind": "switch",
+            "label": "Flow",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ],
+            "group": "effects"
+          }
+        },
+        {
+          "name": "march",
+          "type": "false | true",
+          "default": false,
+          "description": "Needs a dashed or dotted style.",
+          "control": {
+            "kind": "switch",
+            "label": "Move dashes",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ],
+            "group": "effects"
+          }
+        },
+        {
+          "name": "glow",
+          "type": "number",
+          "default": 0,
+          "description": "Soft light around the lines.",
+          "control": {
+            "kind": "level",
+            "label": "Glow",
+            "min": 0,
+            "max": 100,
+            "unit": "%",
+            "group": "effects"
           }
         }
       ],

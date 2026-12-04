@@ -6,8 +6,9 @@ import changelogData from "./changelog.json";
 export type PropValue = string | number | boolean;
 
 export type Control =
-  | { kind: "switch"; label: string; options: { value: PropValue; label: string }[] }
-  | { kind: "level"; label: string; min: number; max: number; unit: string };
+  | { kind: "switch"; label: string; group?: "effects"; options: { value: PropValue; label: string }[] }
+  | { kind: "level"; label: string; group?: "effects"; min: number; max: number; unit: string; step?: number }
+  | { kind: "color"; label: string; group?: "effects" };
 
 export interface BlockProp {
   name: string;
@@ -128,8 +129,10 @@ function decode(prop: BlockProp & { control: Control }, raw: string): PropValue 
   if (c.kind === "level") {
     const n = Number(raw);
     if (raw.trim() === "" || !Number.isFinite(n)) return undefined;
-    return Math.round(Math.min(c.max, Math.max(c.min, n)));
+    const step = c.step ?? 1;
+    return +(Math.round(Math.min(c.max, Math.max(c.min, n)) / step) * step).toFixed(2);
   }
+  if (c.kind === "color") return /^#[0-9a-f]{6}$/i.test(raw) ? raw : undefined;
   const match = c.options.find((o) => encode(o.value) === raw.toLowerCase() || String(o.value) === raw);
   return match?.value;
 }
