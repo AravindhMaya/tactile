@@ -60,8 +60,10 @@ export default function ControlsPanel({
           {switches.map((prop) => {
             if (prop.control.kind !== "switch") return null;
             const options = prop.control.options.map((o) => ({ value: String(o.value), label: o.label }));
+            // Long option lists go under their label, so they never widen the panel.
+            const stacked = options.length >= 3 && options.reduce((n, o) => n + String(o.label).length, 0) > 14;
             return (
-              <div key={prop.name} className="flex items-center justify-between gap-3">
+              <div key={prop.name} className={stacked ? "flex flex-col items-start gap-2" : "flex items-center justify-between gap-3"}>
                 <span className="text-sm font-medium text-tactile-ink">{prop.control.label}</span>
                 <Segmented
                   label={prop.control.label}

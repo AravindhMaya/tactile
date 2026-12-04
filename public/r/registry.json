@@ -214,6 +214,119 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "icon-morph",
+      "type": "registry:block",
+      "title": "Icon Morph",
+      "description": "Line icons that flow into one another, from three strokes to six.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/icon-morph/IconMorphBlock.tsx",
+          "type": "registry:component",
+          "target": "components/icon-morph/IconMorphBlock.tsx"
+        },
+        {
+          "path": "registry/icon-morph/IconMorph.tsx",
+          "type": "registry:component",
+          "target": "components/icon-morph/IconMorph.tsx"
+        },
+        {
+          "path": "registry/icon-morph/engine.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/engine.ts"
+        },
+        {
+          "path": "registry/icon-morph/geometry.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/geometry.ts"
+        },
+        {
+          "path": "registry/icon-morph/types.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/types.ts"
+        },
+        {
+          "path": "registry/icon-morph/apps.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/apps.ts"
+        },
+        {
+          "path": "registry/icon-morph/build-log.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/build-log.ts"
+        },
+        {
+          "path": "registry/icon-morph/calendar.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/calendar.ts"
+        },
+        {
+          "path": "registry/icon-morph/chart.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/chart.ts"
+        },
+        {
+          "path": "registry/icon-morph/document.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/document.ts"
+        },
+        {
+          "path": "registry/icon-morph/done.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/done.ts"
+        },
+        {
+          "path": "registry/icon-morph/image.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/image.ts"
+        },
+        {
+          "path": "registry/icon-morph/index.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/index.ts"
+        },
+        {
+          "path": "registry/icon-morph/levels.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/levels.ts"
+        },
+        {
+          "path": "registry/icon-morph/message.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/message.ts"
+        },
+        {
+          "path": "registry/icon-morph/reading.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/reading.ts"
+        },
+        {
+          "path": "registry/icon-morph/report.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/report.ts"
+        },
+        {
+          "path": "registry/icon-morph/search.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/search.ts"
+        },
+        {
+          "path": "registry/icon-morph/terminal.ts",
+          "type": "registry:lib",
+          "target": "components/icon-morph/icons/terminal.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Thinking",
+        "gesture": "Press",
+        "added": "2026-12-04",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

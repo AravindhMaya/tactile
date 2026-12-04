@@ -5,6 +5,7 @@ import AiRunningStatus from "./ai-running-status/AiRunningStatus";
 import TimeKiller from "./time-killer/TimeKiller";
 import Rewind from "./rewind/Rewind";
 import AgentGlyph from "./agent-glyph/AgentGlyph";
+import IconMorphBlock from "./icon-morph/IconMorphBlock";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const blockComponents: Record<string, ComponentType<any>> = {
@@ -13,4 +14,5 @@ export const blockComponents: Record<string, ComponentType<any>> = {
   "time-killer": TimeKiller,
   rewind: Rewind,
   "agent-glyph": AgentGlyph,
+  "icon-morph": IconMorphBlock,
 };

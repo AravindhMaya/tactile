@@ -1,0 +1,16 @@
+# IconMorph
+
+Icons that morph into each other, within the same stroke count (3 to 6).
+
+```tsx
+import IconMorph from "./IconMorph";
+import { search } from "./icons/search";
+
+<IconMorph icon={search} size={48} />
+```
+
+- `engine.ts`: matching and spring motion, no UI.
+- `geometry.ts`: shape helpers on a 24x24 grid.
+- `icons/`: one file per icon, so you ship only what you import.
+- Respects reduced motion and pauses off screen.
+- Not yet ported from the prototype: gradient, dashes, draw-on, trails, glow.

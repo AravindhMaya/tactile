@@ -1,0 +1,170 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-morph",
+  "type": "registry:block",
+  "title": "Icon Morph",
+  "description": "Line icons that flow into one another, from three strokes to six.",
+  "author": "Aravindh Nagarajan",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "registry/icon-morph/IconMorphBlock.tsx",
+      "type": "registry:component",
+      "target": "components/icon-morph/IconMorphBlock.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\nimport IconMorph from \"./IconMorph\";\nimport type { Lead, Preset } from \"./engine\";\nimport * as I from \"./icons\";\nimport type { Icon } from \"./types\";\n\nexport interface IconMorphBlockProps {\n  effect?: \"mono\" | \"gradient\";\n  preset?: Preset;\n  lead?: Lead;\n  loop?: boolean;\n  size?: number;\n  fill?: \"light\" | \"dark\";\n  /** Hide the pickers. */\n  compact?: boolean;\n  className?: string;\n}\n\nconst SETS: Record<number, Icon[]> = {\n  3: [I.search, I.terminal, I.done, I.message],\n  4: [I.document, I.image, I.calendar],\n  5: [I.buildLog, I.reading, I.chart],\n  6: [I.apps, I.levels, I.report],\n};\n\nexport default function IconMorphBlock({\n  effect = \"mono\", preset = \"fluid\", lead = \"actor\", loop = true, size = 96, fill = \"light\", compact = false, className = \"\",\n}: IconMorphBlockProps) {\n  const [count, setCount] = useState(3);\n  const [index, setIndex] = useState(0);\n  const [held, setHeld] = useState(false);\n  const set = SETS[count]!;\n  const icon = set[index % set.length]!;\n\n  useEffect(() => {\n    if (held) return;\n    const id = window.setInterval(() => setIndex((i) => i + 1), 2600);\n    return () => window.clearInterval(id);\n  }, [held]);\n\n  const track = \"flex w-fit max-w-full flex-wrap justify-center gap-0.5 rounded-[18px] bg-tactile-soft p-0.5\";\n  const chip = (on: boolean) =>\n    `h-8 cursor-pointer rounded-full px-3.5 text-[13px] font-medium outline-offset-2 outline-tactile-ink transition-colors focus-visible:outline-2 ${on ? \"bg-tactile-card text-tactile-ink\" : \"text-tactile-muted hover:text-tactile-ink\"}`;\n\n  return (\n    <div data-theme={fill} className={`flex w-full flex-col items-center text-tactile-ink ${compact ? \"\" : \"self-stretch\"} ${className}`}>\n      <div className={compact ? \"\" : \"flex flex-1 items-center\"}>\n        <div className=\"grid place-items-center rounded-[32px] border border-tactile-line bg-tactile-card p-8\">\n          <IconMorph icon={icon} size={size} effect={effect} preset={preset} lead={lead} loop={loop} label={icon.name} />\n        </div>\n      </div>\n      {!compact && (\n        <div className=\"mt-auto flex flex-col items-center gap-2 pt-14\">\n          <div role=\"group\" aria-label=\"Stroke count\" className={track}>\n            {Object.keys(SETS).map(Number).map((n) => (\n              <button key={n} type=\"button\" aria-pressed={n === count} className={chip(n === count)} onClick={() => { setCount(n); setIndex(0); }}>\n                {n} strokes\n              </button>\n            ))}\n          </div>\n          <div role=\"group\" aria-label=\"Icon\" className={track}>\n            <button type=\"button\" aria-pressed={!held} className={chip(!held)} onClick={() => setHeld(false)}>Auto</button>\n            {set.map((item, i) => (\n              <button key={item.name} type=\"button\" aria-pressed={held && item === icon} className={chip(held && item === icon)} onClick={() => { setIndex(i); setHeld(true); }}>\n                {item.name}\n              </button>\n            ))}\n          </div>\n        </div>\n      )}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "registry/icon-morph/IconMorph.tsx",
+      "type": "registry:component",
+      "target": "components/icon-morph/IconMorph.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useRef, useState } from \"react\";\nimport { createMorph, type Lead, type Preset } from \"./engine.ts\";\nimport type { Icon } from \"./types.ts\";\n\nexport interface IconMorphProps {\n  /** The icon to show. Changing it morphs when the stroke count matches, and swaps when it does not. */\n  icon: Icon;\n  size?: number;\n  strokeWidth?: number;\n  preset?: Preset;\n  /** Which stroke moves first. */\n  lead?: Lead;\n  /** Keep moving once settled. */\n  loop?: boolean;\n  /** \"gradient\" paints one wash across the whole icon. */\n  effect?: \"mono\" | \"gradient\";\n  /** Accessible name. Leave unset when the icon is decorative. */\n  label?: string;\n  className?: string;\n}\n\nexport default function IconMorph({\n  icon, size = 24, strokeWidth = 1.5, preset = \"fluid\", lead = \"actor\", loop = true, effect = \"mono\", label, className,\n}: IconMorphProps) {\n  const gradient = useId();\n  const svg = useRef<SVGSVGElement>(null);\n  const latest = useRef({ icon, preset, lead, loop });\n  const [morph] = useState(() => createMorph(icon, { preset, lead, loop }));\n  // Server render and first paint show the finished first icon.\n  const [first] = useState(() => morph.frame());\n  const [count, setCount] = useState(first.length);\n  if (count !== icon.strokes.length) setCount(icon.strokes.length);\n\n  useEffect(() => {\n    latest.current = { icon, preset, lead, loop };\n  }, [icon, preset, lead, loop]);\n\n  useEffect(() => {\n    const el = svg.current;\n    if (!el) return;\n    const still = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n    let raf = 0, last = 0, seen = true;\n    const watcher = new IntersectionObserver(([entry]) => (seen = entry?.isIntersecting ?? true));\n    watcher.observe(el);\n    const draw = (now: number) => {\n      raf = requestAnimationFrame(draw);\n      const dt = last ? (now - last) / 1000 : 0;\n      last = now;\n      if (!seen) return;\n      const { icon, preset, lead, loop } = latest.current;\n      morph.configure({ preset, lead, loop: loop && !still.matches });\n      if (still.matches) morph.snap(icon);\n      else {\n        morph.to(icon);\n        morph.tick(dt);\n      }\n      const paths = el.querySelectorAll(\"path\");\n      morph.frame().forEach((s, i) => {\n        paths[i]?.setAttribute(\"d\", s.d);\n        paths[i]?.setAttribute(\"opacity\", s.opacity.toFixed(2));\n      });\n    };\n    raf = requestAnimationFrame(draw);\n    return () => {\n      cancelAnimationFrame(raf);\n      watcher.disconnect();\n    };\n  }, [morph]);\n\n  return (\n    <svg\n      ref={svg} viewBox=\"0 0 24 24\" width={size} height={size} className={className}\n      fill=\"none\" stroke={effect === \"gradient\" ? `url(#${gradient})` : \"currentColor\"} strokeWidth={strokeWidth} strokeLinecap=\"round\" strokeLinejoin=\"round\"\n      role={label ? \"img\" : undefined} aria-label={label} aria-hidden={label ? undefined : true}\n    >\n      {effect === \"gradient\" && (\n        <defs>\n          <linearGradient id={gradient} gradientUnits=\"userSpaceOnUse\" x1=\"3\" y1=\"3\" x2=\"21\" y2=\"21\">\n            <stop offset=\"0\" stopColor=\"#8b7ff0\" />\n            <stop offset=\".5\" stopColor=\"#3aa0f0\" />\n            <stop offset=\"1\" stopColor=\"#2fc7a1\" />\n          </linearGradient>\n        </defs>\n      )}\n      {Array.from({ length: count }, (_, i) => <path key={i} d={first[i]?.d} opacity={first[i]?.opacity} />)}\n    </svg>\n  );\n}\n"
+    },
+    {
+      "path": "registry/icon-morph/engine.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/engine.ts",
+      "content": "// Turns one icon into another with the same stroke count. No UI and no shared state.\nimport { SAMPLES, bounds, distance, type Point, type Shape } from \"./geometry.ts\";\nimport type { Icon } from \"./types.ts\";\n\nexport const PRESETS = {\n  fluid: { soft: 5, firm: 34, damping: 0.82, gap: 0.07 },\n  snappy: { soft: 16, firm: 48, damping: 0.9, gap: 0.03 },\n  bouncy: { soft: 9, firm: 28, damping: 0.5, gap: 0.08 },\n  calm: { soft: 3, firm: 16, damping: 1, gap: 0.12 },\n};\nexport type Preset = keyof typeof PRESETS;\nexport type Lead = \"actor\" | \"body\" | \"together\";\nexport interface MotionOptions {\n  preset?: Preset;\n  lead?: Lead;\n  loop?: boolean;\n}\n\nconst OPACITY = [0.5, 1, 0.8, 0.68, 0.58, 0.5];\nconst STEP = 1 / 240;\nconst { min, max, abs } = Math;\n\n// ---- Which point goes where ----\n\nconst isClosed = (p: Shape) => distance(p[0]!, p[SAMPLES - 1]!) < 0.5 && p.some((q) => distance(q, p[0]!) > 2);\n\n/** The cheapest point orders: either direction, and any start point on closed shapes. */\nfunction orders(from: Shape, to: Shape) {\n  const ring = isClosed(from) && isClosed(to);\n  const list: { index: number[]; cost: number }[] = [];\n  for (const reversed of [false, true]) {\n    for (let k = 0; k < (ring ? SAMPLES - 1 : 1); k += 4) {\n      const index = Array.from({ length: SAMPLES }, (_, j) => {\n        const i = reversed ? SAMPLES - 1 - j : j;\n        return ring ? (i + k) % (SAMPLES - 1) : i;\n      });\n      let cost = 0;\n      for (let j = 0; j < SAMPLES; j += 4) cost += distance(from[index[j]!]!, to[j]!);\n      list.push({ index, cost: cost / (SAMPLES / 4) });\n    }\n  }\n  return list.sort((a, b) => a.cost - b.cost).slice(0, ring ? 4 : 2);\n}\n\nfunction crossings(x: Shape, y: Shape) {\n  const side = (a: Point, b: Point, c: Point) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);\n  let n = 0;\n  for (let i = 0; i < SAMPLES - 8; i += 8)\n    for (let j = 0; j < SAMPLES - 8; j += 8) {\n      const a = x[i]!, b = x[i + 8]!, c = y[j]!, d = y[j + 8]!;\n      if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) n++;\n    }\n  return n;\n}\n\n/** For each new stroke, the old stroke that should become it, with the lowest total cost. */\nexport function match(from: Shape[], to: Shape[]): number[] {\n  const cost = to.map((t, j) =>\n    from.map((f, i) => {\n      const a = bounds(f), b = bounds(t);\n      return orders(f, t)[0]!.cost + 0.3 * distance([a.x, a.y], [b.x, b.y]) + 1.5 * abs(i - j);\n    }),\n  );\n  let best: number[] = [], low = Infinity;\n  const used = new Set<number>(), chosen: number[] = [];\n  const search = (j: number, sum: number) => {\n    if (sum >= low) return;\n    if (j === to.length) {\n      low = sum;\n      best = [...chosen];\n      return;\n    }\n    for (let i = 0; i < from.length; i++) {\n      if (used.has(i)) continue;\n      used.add(i);\n      chosen.push(i);\n      search(j + 1, sum + cost[j]![i]!);\n      chosen.pop();\n      used.delete(i);\n    }\n  };\n  search(0, 0);\n  return best;\n}\n\n// ---- Motion: every point is a spring that keeps its velocity ----\n\ninterface Stroke {\n  points: Shape;\n  velocity: Point[];\n  opacity: number;\n  /** Seconds since the last change; negative while waiting its turn. */\n  age: number;\n}\n\nexport function createMorph(first: Icon, options: MotionOptions = {}) {\n  let icon = first, clock = 0;\n  let motion: Required<MotionOptions> = { preset: \"fluid\", lead: \"actor\", loop: true, ...options };\n\n  const pose = (t: number): Shape[] =>\n    icon.strokes.map((s, i) => (motion.loop && icon.loop ? icon.loop(s, i, t) : s));\n  const rest = (): Stroke[] =>\n    pose(0).map((shape, i) => ({\n      points: shape.map((q): Point => [q[0], q[1]]),\n      velocity: shape.map((): Point => [0, 0]),\n      opacity: OPACITY[i] ?? 0.5,\n      age: 9,\n    }));\n  let strokes = rest();\n\n  /** Jump straight to an icon, without animating. */\n  function snap(next: Icon) {\n    icon = next;\n    clock = 0;\n    strokes = rest();\n  }\n\n  function to(next: Icon) {\n    if (next === icon) return;\n    if (next.strokes.length !== strokes.length) return snap(next);\n    const old = strokes, from = match(old.map((s) => s.points), next.strokes);\n    const { gap } = PRESETS[motion.preset];\n    const halfway: Shape[] = [];\n    icon = next;\n    clock = 0;\n    strokes = next.strokes.map((target, j) => {\n      const s = old[from[j]!]!;\n      let best: number[] = [], bestMid: Shape = [], low = Infinity;\n      for (const order of orders(s.points, target)) {\n        const mid = target.map((q, k): Point => {\n          const p = s.points[order.index[k]!]!;\n          return [(q[0] + p[0]) / 2, (q[1] + p[1]) / 2];\n        });\n        const score = order.cost + 0.4 * halfway.reduce((sum, other) => sum + crossings(mid, other), 0);\n        if (score < low) [low, best, bestMid] = [score, order.index, mid];\n      }\n      halfway.push(bestMid);\n      const turn = motion.lead === \"together\" ? 0 : motion.lead === \"body\" ? j : j === 1 ? 0 : j + 1;\n      return {\n        points: best.map((i): Point => [...s.points[i]!]),\n        velocity: best.map((i): Point => [...s.velocity[i]!]),\n        opacity: s.opacity,\n        age: -turn * gap,\n      };\n    });\n  }\n\n  function tick(seconds: number) {\n    const { soft, firm, damping } = PRESETS[motion.preset];\n    for (let left = min(seconds, 0.05); left > 1e-6; left -= STEP) {\n      const h = min(STEP, left);\n      clock += h;\n      const goal = pose(clock), soon = pose(clock + 0.008);\n      strokes.forEach((s, n) => {\n        s.age += h;\n        s.opacity += ((OPACITY[n] ?? 0.5) - s.opacity) * min(1, h * 7);\n        for (let j = 0; j < SAMPLES; j++) {\n          // Soft just after a change, firm later. Later points follow a beat behind.\n          let f = min(1, max(0, (s.age - (j / SAMPLES) * 0.12) / 0.9));\n          f = f * f * (3 - 2 * f);\n          const w = soft + f * (firm - soft);\n          const p = s.points[j]!, v = s.velocity[j]!, q = goal[n]![j]!, next = soon[n]![j]!;\n          for (const d of [0, 1] as const) {\n            const target = ((next[d] - q[d]) / 0.008) * f;\n            v[d] += ((q[d] - p[d]) * w * w - 2 * damping * w * (v[d] - target)) * h;\n            p[d] += v[d] * h;\n          }\n        }\n      });\n    }\n  }\n\n  return {\n    to,\n    snap,\n    tick,\n    configure(next: MotionOptions) {\n      motion = { ...motion, ...next };\n    },\n    /** SVG path and opacity per stroke. */\n    frame: () =>\n      strokes.map((s) => ({\n        d: \"M\" + s.points.map((q) => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join(\"L\"),\n        opacity: s.opacity,\n      })),\n  };\n}\n"
+    },
+    {
+      "path": "registry/icon-morph/geometry.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/geometry.ts",
+      "content": "// Shapes as evenly spaced points on a 24x24 grid.\nexport type Point = [number, number];\nexport type Shape = Point[];\n\n/** Points per stroke. */\nexport const SAMPLES = 128;\nconst { cos, sin, hypot, min, max, PI } = Math;\n\nexport const distance = (a: Point, b: Point) => hypot(a[0] - b[0], a[1] - b[1]);\n\n/** A polyline, resampled evenly. */\nexport function path(...points: Point[]): Shape {\n  const lengths = points.slice(1).map((q, i) => distance(q, points[i]!));\n  const total = lengths.reduce((a, b) => a + b, 0);\n  return Array.from({ length: SAMPLES }, (_, j): Point => {\n    let s = (j / (SAMPLES - 1)) * total, i = 0;\n    while (i < lengths.length - 1 && s > lengths[i]!) s -= lengths[i++]!;\n    const k = lengths[i] ? min(1, max(0, s / lengths[i]!)) : 0;\n    const a = points[i]!, b = points[i + 1]!;\n    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];\n  });\n}\n\nexport const arc = (x: number, y: number, r: number, from = -PI / 2, sweep = PI * 2): Shape =>\n  Array.from({ length: SAMPLES }, (_, j): Point => {\n    const a = from + (sweep * j) / (SAMPLES - 1);\n    return [x + cos(a) * r, y + sin(a) * r];\n  });\n\n/** A polyline with rounded corners. For a closed shape, repeat the first point at the end. */\nexport function rounded(points: Point[], radius = 1.2, closed = false): Shape {\n  const corners = closed ? points.slice(0, -1) : points;\n  const n = corners.length;\n  const out: Point[] = [];\n  const toward = (a: Point, b: Point): Point => {\n    const length = distance(a, b), k = min(radius, length / 2) / length;\n    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];\n  };\n  const corner = (i: number) => {\n    const q = corners[i]!, a = toward(q, corners[(i - 1 + n) % n]!), b = toward(q, corners[(i + 1) % n]!);\n    for (let step = 0; step <= 12; step++) {\n      const t = step / 12, u = 1 - t;\n      out.push([u * u * a[0] + 2 * u * t * q[0] + t * t * b[0], u * u * a[1] + 2 * u * t * q[1] + t * t * b[1]]);\n    }\n  };\n  if (closed) {\n    for (let i = 0; i < n; i++) corner(i);\n    out.push([...out[0]!]);\n  } else {\n    out.push(corners[0]!);\n    for (let i = 1; i < n - 1; i++) corner(i);\n    out.push(corners[n - 1]!);\n  }\n  return path(...out);\n}\n\nexport function box(x: number, y: number, right: number, bottom: number, radius: number): Shape {\n  const m = (x + right) / 2;\n  return rounded([[m, y], [right, y], [right, bottom], [x, bottom], [x, y], [m, y]], radius, true);\n}\n\n// ---- Transforms for idle loops ----\n\nexport function bounds(p: Shape) {\n  const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);\n  const left = min(...xs), right = max(...xs), top = min(...ys), bottom = max(...ys);\n  return { left, right, top, bottom, x: (left + right) / 2, y: (top + bottom) / 2 };\n}\nexport const scale = (p: Shape, cx: number, cy: number, sx: number, sy = sx): Shape =>\n  p.map((q) => [cx + (q[0] - cx) * sx, cy + (q[1] - cy) * sy]);\nexport const move = (p: Shape, x: number, y: number): Shape => p.map((q) => [q[0] + x, q[1] + y]);\nexport const rotate = (p: Shape, a: number, c = 12): Shape =>\n  p.map((q) => [c + (q[0] - c) * cos(a) - (q[1] - c) * sin(a), c + (q[0] - c) * sin(a) + (q[1] - c) * cos(a)]);\n/** 0 to 1 and back, once per period. */\nexport const wave = (t: number, period: number, phase = 0) => 0.5 - 0.5 * cos(PI * 2 * (t / period - phase));\n/** Shrink from the left, like a line being typed. */\nexport function typing(p: Shape, t: number, order: number, amount = 0.45): Shape {\n  const b = bounds(p);\n  return scale(p, b.left, b.y, 1 - amount * wave(t, 2, order * 0.14), 1);\n}\nexport function pulse(p: Shape, t: number, order: number, amount: number, period = 1.8): Shape {\n  const b = bounds(p);\n  return scale(p, b.x, b.y, 1 - amount * wave(t, period, order * 0.14));\n}\n"
+    },
+    {
+      "path": "registry/icon-morph/types.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/types.ts",
+      "content": "import type { Shape } from \"./geometry.ts\";\n\nexport interface Icon {\n  name: string;\n  /** Strokes ordered by importance: body, actor, detail, then extras. */\n  strokes: Shape[];\n  /** Idle motion for one stroke at time t, in seconds. */\n  loop?: (stroke: Shape, index: number, t: number) => Shape;\n}\n"
+    },
+    {
+      "path": "registry/icon-morph/apps.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/apps.ts",
+      "content": "import { box, pulse } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const apps: Icon = {\n  name: \"Apps\",\n  strokes: [5, 14].flatMap((y) => [1.5, 10, 18.5].map((x) => box(x, y, x + 4, y + 5, 1.5))),\n  loop: (s, i, t) => pulse(s, t, i, 0.25),\n};\n"
+    },
+    {
+      "path": "registry/icon-morph/build-log.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/build-log.ts",
+      "content": "import { box, rounded, typing } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const buildLog: Icon = {\n  name: \"Build log\",\n  strokes: [\n    box(2.5, 2.5, 21.5, 21.5, 4),\n    rounded([[6, 7], [18, 7]]),\n    rounded([[6, 11], [16, 11]]),\n    rounded([[6, 14.5], [13, 14.5]]),\n    rounded([[6, 18], [10, 18]]),\n  ],\n  loop: (s, i, t) => (i ? typing(s, t, i) : s),\n};\n"
+    },
+    {
+      "path": "registry/icon-morph/calendar.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/calendar.ts",
+      "content": "import { box, rounded, typing } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const calendar: Icon = {\n  name: \"Calendar\",\n  strokes: [\n    box(2.5, 3.5, 21.5, 21.5, 4),\n    rounded([[6.5, 8.5], [17.5, 8.5]]),\n    rounded([[6.5, 13], [10, 13]]),\n    rounded([[14, 16.5], [17.5, 16.5]]),\n  ],\n  loop: (s, i, t) => (i ? typing(s, t, i) : s),\n};\n"
+    },
+    {
+      "path": "registry/icon-morph/chart.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/chart.ts",
+      "content": "import { bounds, rounded, scale, wave } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const chart: Icon = {\n  name: \"Chart\",\n  strokes: [\n    rounded([[3, 3], [3, 21], [21, 21]], 3),\n    rounded([[7.5, 17.5], [7.5, 12]]),\n    rounded([[11.5, 17.5], [11.5, 7]]),\n    rounded([[15.5, 17.5], [15.5, 10]]),\n    rounded([[19.5, 17.5], [19.5, 4]]),\n  ],\n  loop: (s, i, t) => (i ? scale(s, bounds(s).x, 17.5, 1, 1 - 0.4 * wave(t, 1.8, i * 0.17)) : s),\n};\n"
+    },
+    {
+      "path": "registry/icon-morph/document.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/document.ts",
+      "content": "import { box, rounded, typing } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const document: Icon = {\n  name: \"Document\",\n  strokes: [\n    box(4, 2, 20, 22, 3.5),\n    rounded([[8, 7], [16, 7]]),\n    rounded([[8, 12], [16, 12]]),\n    rounded([[8, 17], [13, 17]]),\n  ],\n  loop: (s, i, t) => (i ? typing(s, t, i) : s),\n};\n"
+    },
+    {
+      "path": "registry/icon-morph/done.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/done.ts",
+      "content": "import { arc, pulse, rotate, rounded } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const done: Icon = {\n  name: \"Done\",\n  strokes: [\n    arc(12, 12, 9.5),\n    rounded([[8, 12.5], [11, 15.5], [16.5, 9.5]]),\n    arc(12, 12, 6, Math.PI * 1.13, Math.PI * 0.28),\n  ],\n  loop: (s, i, t) => (i === 1 ? pulse(s, t, 0, 0.1) : i === 2 ? rotate(s, 0.18 * Math.sin(t * Math.PI)) : s),\n};\n"
+    },
+    {
+      "path": "registry/icon-morph/image.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/image.ts",
+      "content": "import { arc, box, pulse, rounded, typing } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const image: Icon = {\n  name: \"Image\",\n  strokes: [\n    box(2.5, 2.5, 21.5, 21.5, 4),\n    rounded([[6, 17.5], [10.5, 12.5], [13.5, 15.5], [15.5, 13.5], [18, 16.5]]),\n    arc(8, 8, 2),\n    rounded([[13.5, 7.5], [17.5, 7.5]]),\n  ],\n  loop: (s, i, t) => (i === 1 ? pulse(s, t, 0, 0.08, 2.4) : i === 2 ? pulse(s, t, 0, 0.3) : i === 3 ? typing(s, t, 0) : s),\n};\n"
+    },
+    {
+      "path": "registry/icon-morph/index.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/index.ts",
+      "content": "// Convenience list for demos and tests. In an app, import single icons from their own files.\nexport { search } from \"./search.ts\";\nexport { terminal } from \"./terminal.ts\";\nexport { done } from \"./done.ts\";\nexport { message } from \"./message.ts\";\nexport { document } from \"./document.ts\";\nexport { image } from \"./image.ts\";\nexport { calendar } from \"./calendar.ts\";\nexport { buildLog } from \"./build-log.ts\";\nexport { reading } from \"./reading.ts\";\nexport { chart } from \"./chart.ts\";\nexport { apps } from \"./apps.ts\";\nexport { levels } from \"./levels.ts\";\nexport { report } from \"./report.ts\";\n"
+    },
+    {
+      "path": "registry/icon-morph/levels.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/levels.ts",
+      "content": "import { pulse, rounded } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const levels: Icon = {\n  name: \"Levels\",\n  strokes: ([[9, 15], [5, 19], [8, 16], [3, 21], [7, 17], [10, 14]] as const).map(([a, b], i) => rounded([[3 + i * 3.6, a], [3 + i * 3.6, b]])),\n  loop: (s, i, t) => pulse(s, t, i, 0.45, 1.2),\n};\n"
+    },
+    {
+      "path": "registry/icon-morph/message.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/message.ts",
+      "content": "import { rounded, typing } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const message: Icon = {\n  name: \"Message\",\n  strokes: [\n    rounded([[12, 3], [21.5, 3], [21.5, 17], [10, 17], [5, 21.5], [5, 17], [2.5, 17], [2.5, 3], [12, 3]], 2, true),\n    rounded([[7, 8], [17, 8]]),\n    rounded([[7, 12], [13, 12]]),\n  ],\n  loop: (s, i, t) => (i ? typing(s, t, i) : s),\n};\n"
+    },
+    {
+      "path": "registry/icon-morph/reading.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/reading.ts",
+      "content": "import { pulse, rounded } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const reading: Icon = {\n  name: \"Reading\",\n  strokes: [\n    rounded([[6, 4], [10.5, 6], [10.5, 18], [6, 16], [1.5, 17], [1.5, 5], [6, 4]], 2, true),\n    rounded([[18, 4], [22.5, 5], [22.5, 17], [18, 16], [13.5, 18], [13.5, 6], [18, 4]], 2, true),\n    rounded([[4.8, 10.5], [7.2, 10.5]]),\n    rounded([[16.8, 10.5], [19.2, 10.5]]),\n    rounded([[6, 21.5], [18, 21.5]]),\n  ],\n  loop: (s, i, t) => (i === 2 || i === 3 ? pulse(s, t, i, 0.6) : i === 4 ? pulse(s, t, 0, 0.35, 2.4) : s),\n};\n"
+    },
+    {
+      "path": "registry/icon-morph/report.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/report.ts",
+      "content": "import { box, rounded, typing } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const report: Icon = {\n  name: \"Report\",\n  strokes: [\n    box(3, 1.5, 21, 22.5, 4),\n    ...([[6, 17], [9.25, 15], [12.5, 17], [15.75, 13], [19, 11]] as const).map(([y, x]) => rounded([[7, y], [x, y]])),\n  ],\n  loop: (s, i, t) => (i ? typing(s, t, i) : s),\n};\n"
+    },
+    {
+      "path": "registry/icon-morph/search.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/search.ts",
+      "content": "import { arc, move, rounded } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const search: Icon = {\n  name: \"Search\",\n  strokes: [\n    arc(10, 10, 7),\n    rounded([[17.2, 17.2], [21.5, 21.5]]),\n    arc(10, 10, 3.5, Math.PI, Math.PI / 2),\n  ],\n  loop: (s, _, t) => move(s, 0.9 * Math.sin(t * Math.PI), (0.9 * (Math.cos(t * Math.PI) - 1)) / 2),\n};\n"
+    },
+    {
+      "path": "registry/icon-morph/terminal.ts",
+      "type": "registry:lib",
+      "target": "components/icon-morph/icons/terminal.ts",
+      "content": "import { box, move, rounded, typing, wave } from \"../geometry.ts\";\nimport type { Icon } from \"../types.ts\";\n\nexport const terminal: Icon = {\n  name: \"Terminal\",\n  strokes: [\n    box(2.5, 3.5, 21.5, 20.5, 4),\n    rounded([[7, 8.5], [10.5, 12], [7, 15.5]]),\n    rounded([[13.5, 15.5], [17, 15.5]]),\n  ],\n  loop: (s, i, t) => (i === 1 ? move(s, 0.9 * wave(t, 1.4), 0) : i === 2 ? typing(s, t, 0, 0.7) : s),\n};\n"
+    }
+  ],
+  "meta": {
+    "agentState": "Thinking",
+    "gesture": "Press",
+    "added": "2026-12-04",
+    "free": true,
+    "license": "MIT"
+  },
+  "cssVars": {
+    "theme": {
+      "color-tactile-page": "var(--tactile-page)",
+      "color-tactile-bg": "var(--tactile-bg)",
+      "color-tactile-ink": "var(--tactile-ink)",
+      "color-tactile-muted": "var(--tactile-muted)",
+      "color-tactile-card": "var(--tactile-card)",
+      "color-tactile-line": "var(--tactile-line)",
+      "color-tactile-soft": "var(--tactile-soft)"
+    }
+  },
+  "css": {
+    ":root, [data-theme=\"light\"]": {
+      "--tactile-bg": "#f4f4f4",
+      "--tactile-ink": "#111111",
+      "--tactile-muted": "#8a8b8f",
+      "--tactile-card": "#ffffff",
+      "--tactile-line": "#e3e3e5",
+      "--tactile-soft": "#f0f0f1",
+      "--tactile-hover": "rgba(17, 17, 17, 0.04)",
+      "--tactile-focus": "#111111",
+      "--tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "--tactile-page": "#ffffff",
+      "color-scheme": "light"
+    },
+    "[data-theme=\"dark\"]": {
+      "--tactile-bg": "#17181a",
+      "--tactile-ink": "#ffffff",
+      "--tactile-muted": "#808287",
+      "--tactile-card": "#202124",
+      "--tactile-line": "#34363a",
+      "--tactile-soft": "#2a2b2f",
+      "--tactile-hover": "rgba(255, 255, 255, 0.05)",
+      "--tactile-focus": "#ffffff",
+      "--tactile-page": "#0f1011",
+      "color-scheme": "dark"
+    }
+  }
+}

@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { blockComponents } from "@/blocks";
 import Anatomy from "@/components/Anatomy";
+import IconMorphAnatomy from "@/components/IconMorphAnatomy";
 import CodeView from "@/components/CodeView";
 import ContextScenes from "@/components/ContextScenes";
 import { Segmented } from "@/components/Controls";
@@ -137,8 +138,8 @@ export default function BlockView({ slug }: { slug: string }) {
             onChange={setView}
             options={[
               { value: "preview", label: "Preview" },
-              { value: "context", label: "In context" },
-              ...(slug === "agent-glyph" ? [{ value: "anatomy" as const, label: "Anatomy" }] : []),
+              ...(block.contexts.length ? [{ value: "context" as const, label: "In context" }] : []),
+              ...(slug === "agent-glyph" || slug === "icon-morph" ? [{ value: "anatomy" as const, label: "Anatomy" }] : []),
               { value: "code", label: "Code" },
             ]}
           />
@@ -154,7 +155,7 @@ export default function BlockView({ slug }: { slug: string }) {
       </div>
 
       {view === "anatomy" ? (
-        <Anatomy />
+        slug === "icon-morph" ? <IconMorphAnatomy /> : <Anatomy />
       ) : view === "context" ? (
         <section aria-label={`${block.name} in context`} className="mt-5">
           <p className="mb-4 max-w-2xl text-[15px] text-tactile-muted">
