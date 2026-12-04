@@ -5,7 +5,7 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import BlockCard, { ComingSoonCard } from "@/components/BlockCard";
 import { AGENT_STATES, blocks, type AgentState } from "@/lib/blocks";
 
-const GAP = 20;
+const GAP = 12;
 /** Heights for placeholder tiles, so a short wall still reads as uneven. */
 const PLACEHOLDER_HEIGHTS = [360, 420];
 
@@ -95,9 +95,9 @@ export default function Wall() {
       </p>
 
       {shown.length > 0 ? (
-        <div className="mt-5 grid items-start gap-5" style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}>
+        <div className="mt-5 grid items-start gap-3" style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}>
           {columns.map((col, i) => (
-            <div key={i} className="flex flex-col gap-5">
+            <div key={i} className="flex flex-col gap-3">
               {col.items}
             </div>
           ))}

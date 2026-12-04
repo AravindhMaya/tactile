@@ -15,7 +15,7 @@ const NAV = [
 export function HeaderShell({ children }: { children?: ReactNode }) {
   return (
     <header className="sticky top-0 z-20 border-b border-tactile-line bg-tactile-page/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-2 px-4 sm:gap-4 sm:px-6">{children}</div>
+      <div data-frame className="mx-auto flex h-16 max-w-[1240px] items-center gap-2 px-4 sm:gap-4 sm:px-6">{children}</div>
     </header>
   );
 }

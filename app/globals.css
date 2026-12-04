@@ -153,3 +153,14 @@ body {
     padding-inline: 18px;
   }
 }
+
+/* The homepage wall is full width; the header and footer line up with its edges. */
+body:has([data-wide]) [data-frame] {
+  max-width: none;
+}
+
+@media (min-width: 640px) {
+  body:has([data-wide]) [data-frame] {
+    padding-inline: 20px;
+  }
+}
