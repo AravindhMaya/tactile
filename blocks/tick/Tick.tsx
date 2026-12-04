@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import DigitalCounter from "@/components/DigitalCounter";
 import { ModeTabs, Presets, Transport, type Mode } from "@/components/Controls";
 import { TIMER_MAX, clamp, secondsOfDay } from "@/lib/time";
@@ -108,7 +108,7 @@ export default function Tick({
 
   const [mode, setMode] = useState<Mode>(defaultMode);
   const [flashKey, setFlashKey] = useState(0);
-  const hintId = `tick-hint`;
+  const hintId = useId();
 
   // Clock: local time, re-read on every second boundary.
   const [clockSeconds, setClockSeconds] = useState<number | null>(null);
@@ -313,6 +313,7 @@ export default function Tick({
           onAdjust={adjustTimer}
           flashKey={flashKey}
           label={label}
+          describedBy={showHint ? hintId : undefined}
         />
 
         {mode === "clock" ? (

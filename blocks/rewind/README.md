@@ -16,7 +16,7 @@ With shadcn:
 npx shadcn@latest add https://tactile-beta.vercel.app/r/rewind.json
 ```
 
-By hand: `npm install motion lucide-react`, copy `Rewind.tsx` into your project. Needs Tailwind CSS v4. Add the `--tactile-*` tokens to your global CSS (or pass `fill`, which has them built in).
+By hand: `npm install motion lucide-react`, copy every `.ts` and `.tsx` file in this folder into one folder in your project. Needs Tailwind CSS v4. Add the `--tactile-*` tokens to your global CSS (or pass `fill`, which has them built in).
 
 ## Usage
 

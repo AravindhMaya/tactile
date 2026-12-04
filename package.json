@@ -2,7 +2,7 @@
   "name": "tactile",
   "version": "1.0.0",
   "private": true,
-  "description": "Tactile \u2014 interactive components for AI products.",
+  "description": "Tactile — interactive components for AI products.",
   "author": "Aravindh Nagarajan",
   "license": "MIT",
   "scripts": {
@@ -13,7 +13,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test blocks/time-killer/game.test.ts"
+    "test": "node --experimental-strip-types --test \"blocks/**/*.test.ts\" \"lib/**/*.test.ts\"",
+    "lint": "eslint ."
   },
   "dependencies": {
     "lucide-react": "^1.84.0",
@@ -27,7 +28,10 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
   }
 }

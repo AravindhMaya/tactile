@@ -57,6 +57,8 @@ export interface DigitalCounterProps {
   flashKey: number;
   /** Accessible name, e.g. "Timer". */
   label: string;
+  /** Id of the text that explains how to edit, when it is on screen. */
+  describedBy?: string;
 }
 
 export default function DigitalCounter({
@@ -69,6 +71,7 @@ export default function DigitalCounter({
   onAdjust,
   flashKey,
   label,
+  describedBy,
 }: DigitalCounterProps) {
   const columns = toColumns(value);
 
@@ -170,7 +173,7 @@ export default function DigitalCounter({
       className="tick-display"
       role="timer"
       aria-label={`${label}: ${formatTime(value)}`}
-      aria-describedby="tick-hint"
+      aria-describedby={describedBy}
       tabIndex={0}
       data-editable={editable}
       onKeyDown={handleKeyDown}

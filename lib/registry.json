@@ -756,6 +756,36 @@
           "source": "blocks/ai-running-status/AiRunningStatus.tsx",
           "target": "components/ai-running-status/AiRunningStatus.tsx",
           "type": "registry:component"
+        },
+        {
+          "source": "blocks/ai-running-status/types.ts",
+          "target": "components/ai-running-status/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/ai-running-status/useRun.ts",
+          "target": "components/ai-running-status/useRun.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/ai-running-status/shared.tsx",
+          "target": "components/ai-running-status/shared.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/ai-running-status/Pile.tsx",
+          "target": "components/ai-running-status/Pile.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/ai-running-status/Timeline.tsx",
+          "target": "components/ai-running-status/Timeline.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/ai-running-status/Ticker.tsx",
+          "target": "components/ai-running-status/Ticker.tsx",
+          "type": "registry:component"
         }
       ],
       "props": [
@@ -1136,6 +1166,16 @@
         {
           "source": "blocks/rewind/Rewind.tsx",
           "target": "components/rewind/Rewind.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/rewind/data.ts",
+          "target": "components/rewind/data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/rewind/parts.tsx",
+          "target": "components/rewind/parts.tsx",
           "type": "registry:component"
         }
       ],
