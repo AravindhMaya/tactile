@@ -42,7 +42,9 @@ export interface RewindProps {
   composer?: boolean;
   /** Show the All prompts / Key moments / Both switch under the card. Off in compact mode. */
   showViews?: boolean;
-  /** Start with the ruler open. */
+  /** Name tooltips on Undo and Reset. Never shown in compact mode. */
+  tooltips?: boolean;
+  /** Start with the ruler open. Defaults to off; on where there is no reply box to switch it on from. */
   defaultOpen?: boolean;
   /** Demo loop: rewind, show the ghost branch, jump back. Stops on first touch. Defaults to on in compact mode. */
   autoplay?: boolean;
@@ -169,21 +171,23 @@ function cannedReply(text: string, n: number) {
     : `Got it. Continuing from message ${n}.`;
 }
 
-function IconButton({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: ReactNode }) {
+function IconButton({ label, tip, disabled, onClick, children }: { label: string; tip: boolean; disabled: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
       aria-label={label}
       aria-disabled={disabled}
       onClick={() => !disabled && onClick()}
-      className={`group relative grid size-8 place-items-center rounded-full bg-(--s-soft) outline-offset-2 outline-(--s-ink) transition-[color,scale] focus-visible:outline-2 ${
+      className={`group/tip relative grid size-8 place-items-center rounded-full bg-(--s-soft) outline-offset-2 outline-(--s-ink) transition-[color,scale] focus-visible:outline-2 ${
         disabled ? "cursor-default text-(--s-muted) opacity-55" : "cursor-pointer text-(--s-ink) active:scale-90"
       }`}
     >
       {children}
-      <span aria-hidden className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 translate-y-1 rounded-full bg-(--s-ink) px-2.5 py-1 text-xs whitespace-nowrap text-(--s-card) opacity-0 transition-[opacity,translate] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+      {tip && (
+      <span aria-hidden className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 translate-y-1 rounded-full bg-(--s-ink) px-2.5 py-1 text-xs whitespace-nowrap text-(--s-card) opacity-0 transition-[opacity,translate] group-hover/tip:translate-y-0 group-hover/tip:opacity-100 group-focus-visible/tip:translate-y-0 group-focus-visible/tip:opacity-100">
         {label}
       </span>
+      )}
     </button>
   );
 }
@@ -198,7 +202,8 @@ export default function Rewind({
   glide = 60,
   composer: composerProp,
   showViews: showViewsProp,
-  defaultOpen = true,
+  tooltips = true,
+  defaultOpen,
   autoplay: autoplayProp,
   compact = false,
   suggestion = "Actually, let's try Japan instead.",
@@ -219,7 +224,7 @@ export default function Rewind({
   const [drag, setDrag] = useState<number | null>(null); // message under the handle while dragging
   const [hover, setHover] = useState<number | null>(null);
   const [view, setView] = useState<RewindMode>(mode);
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(defaultOpen ?? !composer);
   const [text, setText] = useState("");
 
   const [seen, setSeen] = useState(signature);
@@ -446,7 +451,7 @@ export default function Rewind({
   const message = all[focus - 1];
   const moment = shown !== "messages" ? message?.checkpoint : undefined;
   const label = !message ? "" : moment ? [message.time, moment.label].filter(Boolean).join(" · ") : snippet(message);
-  const count = shown === "checkpoints" ? `${keys.filter((k) => k <= at).length}/${keys.length}` : `${at}/${len}`;
+  const count = `${at}/${len}`;
   const t = (duration: number, delay = 0) => (reduced ? { duration: 0 } : { duration, delay, ease: EASE });
 
   return (
@@ -495,10 +500,10 @@ export default function Rewind({
                 {label}
               </motion.span>
               <div className="flex justify-end gap-2">
-                <IconButton label="Undo" disabled={!history.length} onClick={undo}>
+                <IconButton tip={tooltips && !compact} label="Undo" disabled={!history.length} onClick={undo}>
                   <Undo2 size={15} aria-hidden />
                 </IconButton>
-                <IconButton label="Reset" disabled={!changed} onClick={reset}>
+                <IconButton tip={tooltips && !compact} label="Reset" disabled={!changed} onClick={reset}>
                   <RotateCcw size={15} aria-hidden />
                 </IconButton>
               </div>
@@ -540,9 +545,15 @@ export default function Rewind({
                         ref={(el) => {
                           tickRefs.current[n] = el;
                         }}
-                        className={`absolute top-1/2 left-0 w-px rounded-full transition-[height,margin,opacity,background-color] duration-200 ${
-                          lit ? "-mt-2.5 h-5 bg-(--s-ink)" : key ? "-mt-[7px] h-3.5 bg-(--s-ink)" : "-mt-1 h-2 bg-(--s-muted)"
-                        } ${!visible ? "opacity-0" : n > at ? "opacity-30" : lit ? "opacity-100" : key ? "opacity-70" : "opacity-80"}`}
+                        className={`absolute top-1/2 left-0 rounded-full transition-[width,height,margin,opacity,background-color] duration-200 ${
+                          n > at
+                            ? `-mt-[1.5px] -ml-px size-[3px] bg-(--s-muted) ${lit ? "opacity-100" : "opacity-50"}`
+                            : lit
+                              ? "-mt-2.5 h-5 w-px bg-(--s-ink)"
+                              : key
+                                ? "-mt-[7px] h-3.5 w-px bg-(--s-ink)"
+                                : "-mt-[5px] h-2.5 w-px bg-(--s-ink) opacity-55"
+                        } ${visible ? "" : "opacity-0!"}`}
                       />
                     </motion.span>
                   );
@@ -568,14 +579,14 @@ export default function Rewind({
           </AnimatePresence>
 
           {composer && (
-            <form onSubmit={onSubmit} className={`mt-2.5 rounded-3xl border border-(--s-line) bg-(--s-card) pt-2 pr-2.5 pb-1.5 pl-4 ${SHADOW}`}>
+            <form onSubmit={onSubmit} className={`mt-2.5 rounded-3xl border border-(--s-line) bg-(--s-card) transition-colors focus-within:border-(--s-muted) pt-2 pr-2.5 pb-1.5 pl-4 ${SHADOW}`}>
               <input
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 autoComplete="off"
                 aria-label="Message"
                 placeholder={pos < len ? `Continue from message ${pos}…` : "Message the agent…"}
-                className="h-9 w-full border-0 bg-transparent text-sm text-(--s-ink) outline-none placeholder:text-(--s-muted)"
+                className="h-9 w-full border-0 bg-transparent text-sm text-(--s-ink) outline-none! placeholder:text-(--s-muted)"
               />
               <div className="mt-0.5 flex items-center justify-between">
                 <button

@@ -1001,6 +1001,26 @@
           }
         },
         {
+          "name": "tooltips",
+          "type": "boolean",
+          "default": true,
+          "description": "Name tooltips on Undo and Reset. Never shown in compact mode.",
+          "control": {
+            "kind": "switch",
+            "label": "Tooltips",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ]
+          }
+        },
+        {
           "name": "glide",
           "type": "number",
           "default": 60,
@@ -1034,8 +1054,8 @@
         {
           "name": "defaultOpen",
           "type": "boolean",
-          "default": true,
-          "description": "Start with the timeline open."
+          "default": false,
+          "description": "Start with the ruler open. Otherwise the clock button switches it on."
         },
         {
           "name": "autoplay",

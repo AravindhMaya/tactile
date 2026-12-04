@@ -52,7 +52,8 @@ import Rewind from "@/components/rewind/Rewind";
 | `fill` | `"light" \| "dark"` | inherit | Colour scheme. |
 | `composer` | `boolean` | `true` | Reply box with the history button. Off in compact mode. |
 | `showViews` | `boolean` | `true` | The view switch under the card. Off in compact mode. |
-| `defaultOpen` | `boolean` | `true` | Start with the ruler open. |
+| `tooltips` | `boolean` | `true` | Names on Undo and Reset. Never shown in compact mode. |
+| `defaultOpen` | `boolean` | `false` | Start with the ruler open. The clock button switches it on. |
 | `autoplay` | `boolean` | `false` | Demo loop: rewind, then undo. Stops on first touch. On in compact mode. |
 | `suggestion` | `string` | a sample line | One-tap new direction offered after going back. Empty hides it. |
 | `reply` | `(text, path) => string` | canned | Returns the assistant's reply to a message you send. |
