@@ -880,42 +880,116 @@
       ],
       "contexts": [
         {
-          "scene": "chat",
-          "title": "Long chat, in the reply box",
-          "description": "The timeline above the reply box, opened from the clock button.",
+          "scene": "app",
+          "title": "A planning chat",
+          "description": "The full chat. Tap the clock to switch the ruler on, then drag back.",
           "props": {
-            "compact": true,
-            "composer": true,
-            "autoplay": false
+            "screen": true
           },
-          "lead": "Plan a five-day trip to Lisbon.",
-          "caption": "Rewind a long conversation"
+          "heading": "Trip planner",
+          "caption": "Lisbon, five days in May"
         },
         {
-          "scene": "dialog",
-          "title": "Checkpoints only",
-          "description": "A short bar for a long chat, in a dark dialog.",
+          "scene": "app",
+          "title": "A coding session",
+          "description": "Go back to an earlier step, like returning to a commit, and try another approach.",
           "props": {
-            "fill": "dark",
-            "compact": true,
+            "screen": true,
             "mode": "checkpoints",
-            "autoplay": false
+            "defaultOpen": true
           },
-          "heading": "Go back to a decision",
-          "caption": "Pick a checkpoint to continue from",
-          "action": "Done"
+          "heading": "Coding agent",
+          "caption": "Speed up search results",
+          "demo": {
+            "messages": [
+              {
+                "role": "user",
+                "text": "The search results page is slow. Can you look?",
+                "time": "2:10"
+              },
+              {
+                "role": "assistant",
+                "text": "It loads every row at once. I'd paginate the query and add an index on created_at.",
+                "time": "2:10"
+              },
+              {
+                "role": "user",
+                "text": "Okay, add the index first.",
+                "time": "2:14"
+              },
+              {
+                "role": "assistant",
+                "text": "Added a migration with an index on created_at. Tests pass.",
+                "time": "2:14",
+                "checkpoint": {
+                  "label": "Index added"
+                }
+              },
+              {
+                "role": "user",
+                "text": "Now paginate with page numbers.",
+                "time": "2:18"
+              },
+              {
+                "role": "assistant",
+                "text": "Done. The endpoint takes page and limit, and the table has a pager.",
+                "time": "2:18",
+                "checkpoint": {
+                  "label": "Offset pagination"
+                }
+              },
+              {
+                "role": "user",
+                "text": "Add a total count too.",
+                "time": "2:22"
+              },
+              {
+                "role": "assistant",
+                "text": "Added a count query and showed \"1–20 of 4,812\" above the table.",
+                "time": "2:22"
+              },
+              {
+                "role": "user",
+                "text": "Cache the count for a minute.",
+                "time": "2:26"
+              },
+              {
+                "role": "assistant",
+                "text": "The count is cached for 60 seconds.",
+                "time": "2:26",
+                "checkpoint": {
+                  "label": "Count cached"
+                }
+              },
+              {
+                "role": "user",
+                "text": "It's still slow on page 200.",
+                "time": "2:30"
+              },
+              {
+                "role": "assistant",
+                "text": "Large offsets scan every skipped row. Cursor pagination would avoid that.",
+                "time": "2:30",
+                "checkpoint": {
+                  "label": "Slow on page 200"
+                }
+              }
+            ],
+            "suggestion": "Try cursor pagination instead."
+          }
         },
         {
-          "scene": "phone",
-          "title": "Rewind on a phone",
-          "description": "Messages mode with no pull, sized for a thumb.",
+          "scene": "app-phone",
+          "title": "On a phone",
+          "description": "The Trim ruler keeps only what you kept, so ticks stay easy to reach with a thumb.",
           "props": {
-            "compact": true,
+            "screen": true,
+            "ruler": "trim",
             "mode": "messages",
-            "magnet": false,
-            "autoplay": false
+            "defaultOpen": true
           },
-          "caption": "Drag the bar to go back"
+          "heading": "Trip planner",
+          "caption": "Lisbon, five days in May"
         }
       ],
       "keyboard": "Full support: arrows move one stop, Home and End jump; every button is reachable",
@@ -1058,6 +1132,12 @@
           "type": "{ role, text, time?, preview?, checkpoint?: { label } }[]",
           "default": "a sample trip chat",
           "description": "The conversation. Mark turning points with checkpoint."
+        },
+        {
+          "name": "screen",
+          "type": "boolean",
+          "default": false,
+          "description": "Be the whole chat screen: fill the parent's height, with no card or switches."
         },
         {
           "name": "composer",

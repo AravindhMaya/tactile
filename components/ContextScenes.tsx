@@ -15,7 +15,26 @@ function Scene({ block, scene }: { block: Block; scene: ContextScene }) {
   const theme = useSiteTheme();
   if (!Live) return null;
   // Scenes follow the site mode unless the recipe sets its own fill (the dialog is always dark).
-  const live = <Live fill={theme} {...scene.props} keyboard="self" className="w-full" />;
+  const live = <Live fill={theme} {...scene.props} {...scene.demo} keyboard="self" className="w-full" />;
+
+  // A whole product screen: a title bar, then the block as the conversation itself.
+  if (scene.scene === "app" || scene.scene === "app-phone") {
+    const screen = (
+      <div className="flex h-full min-h-0 w-full flex-col bg-tactile-card">
+        <div className="border-b border-tactile-line px-4 py-3">
+          <p className="text-sm font-semibold text-tactile-ink">{scene.heading}</p>
+          {scene.caption && <p className="text-xs text-tactile-muted">{scene.caption}</p>}
+        </div>
+        <div className="min-h-0 flex-1">{live}</div>
+      </div>
+    );
+    if (scene.scene === "app") return screen;
+    return (
+      <div className="flex h-full justify-center bg-tactile-bg pt-4">
+        <div className="h-full w-full max-w-[320px] overflow-hidden rounded-t-[36px] border border-b-0 border-tactile-line bg-tactile-card pt-2">{screen}</div>
+      </div>
+    );
+  }
 
   if (scene.scene === "chat") {
     return (
@@ -69,7 +88,7 @@ export default function ContextScenes({ block }: { block: Block }) {
         const recipe = recipeFor(block, scene);
         return (
           <article key={scene.title} aria-label={scene.title} className="flex flex-col rounded-[28px] bg-tactile-bg p-2">
-            <div className="h-[480px] overflow-hidden rounded-[22px]">
+            <div className={`overflow-hidden rounded-[22px] ${scene.scene.startsWith("app") ? "h-[560px]" : "h-[480px]"}`}>
               <Scene block={block} scene={scene} />
             </div>
             <div className="flex flex-1 flex-col gap-2 p-3">

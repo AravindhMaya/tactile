@@ -30,7 +30,7 @@ export interface Preset {
 }
 
 export interface ContextScene {
-  scene: "chat" | "dialog" | "phone";
+  scene: "chat" | "dialog" | "phone" | "app" | "app-phone";
   title: string;
   description: string;
   props: Record<string, PropValue>;
@@ -39,6 +39,8 @@ export interface ContextScene {
   heading?: string;
   caption?: string;
   action?: string;
+  /** Sample content for the live scene only. Left out of the copied recipe. */
+  demo?: Record<string, unknown>;
 }
 
 export interface Block {

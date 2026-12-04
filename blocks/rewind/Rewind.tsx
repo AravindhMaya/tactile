@@ -53,6 +53,8 @@ export interface RewindProps {
   defaultOpen?: boolean;
   /** Demo loop: rewind, show the ghost branch, jump back. Stops on first touch. Defaults to on in compact mode. */
   autoplay?: boolean;
+  /** Be the whole chat screen: fill the parent's height, with no card around it and no switches. */
+  screen?: boolean;
   /** Shorter chat, for tiles and small panels. */
   compact?: boolean;
   /** A one-tap new direction offered right after a rewind. */
@@ -234,6 +236,7 @@ export default function Rewind({
   tooltips = true,
   defaultOpen,
   autoplay: autoplayProp,
+  screen = false,
   compact = false,
   suggestion = "Actually, let's try Japan instead.",
   reply,
@@ -244,7 +247,7 @@ export default function Rewind({
   const messages = messagesProp ?? (compact ? COMPACT_MESSAGES : DEMO_MESSAGES);
   const reduced = !!useReducedMotion();
   const composer = composerProp ?? !compact;
-  const showViews = showViewsProp ?? !compact;
+  const showViews = showViewsProp ?? (!compact && !screen);
   const autoplay = autoplayProp ?? compact;
   const signature = messages.map((m) => `${m.role}\u0001${m.text}\u0001${m.checkpoint?.label ?? ""}`).join("\u0000");
 
@@ -496,13 +499,13 @@ export default function Rewind({
     <div
       data-theme={fill}
       style={{ ...tokens(fill), ...(fill ? { colorScheme: fill } : null) } as CSSProperties}
-      className={`w-full min-w-0 text-(--s-ink) ${className}`}
+      className={`w-full min-w-0 text-(--s-ink) ${screen ? "flex h-full min-h-0 flex-col" : ""} ${className}`}
       onPointerDownCapture={touch}
       onKeyDownCapture={touch}
     >
-      <div className="w-full overflow-hidden rounded-[28px] border border-(--s-line) bg-(--s-card)">
+      <div className={`w-full overflow-hidden bg-(--s-card) ${screen ? "flex min-h-0 flex-1 flex-col" : "rounded-[28px] border border-(--s-line)"}`}>
         {/* the chat */}
-        <div ref={threadRef} role="log" aria-label="Conversation" className={`relative overflow-y-auto px-4 py-3 text-[13px] leading-[1.55] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${compact ? "h-[112px] [mask-image:linear-gradient(to_bottom,transparent,#000_40%)]" : "h-[300px]"}`}>
+        <div ref={threadRef} role="log" aria-label="Conversation" className={`relative overflow-y-auto px-4 py-3 text-[13px] leading-[1.55] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${screen ? "min-h-0 flex-1 [mask-image:linear-gradient(to_bottom,transparent,#000_32px)]" : compact ? "h-[112px] [mask-image:linear-gradient(to_bottom,transparent,#000_40%)]" : "h-[300px]"}`}>
           <AnimatePresence initial={false}>
             {all.map((m, i) => {
               const n = i + 1;
