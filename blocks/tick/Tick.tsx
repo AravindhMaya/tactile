@@ -21,6 +21,8 @@ export interface TickProps {
   volume?: number;
   /** Mode shown first. */
   defaultMode?: Mode;
+  /** Start the stopwatch or timer as soon as it appears. */
+  autoStart?: boolean;
   /** Smaller digits, for cards and tight spaces. */
   compact?: boolean;
   /** Show the Clock / Stopwatch / Timer tabs. */
@@ -95,6 +97,7 @@ export default function Tick({
   volume = 100,
   defaultMode = "clock",
   compact = false,
+  autoStart = false,
   showModes = true,
   keyboard = "page",
   showHint = false,
@@ -235,6 +238,15 @@ export default function Tick({
       setTimerTo(timerSetTo);
     }
   };
+
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoStart || autoStarted.current) return;
+    autoStarted.current = true;
+    toggle();
+    // Only on first mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Space toggles Start/Pause, R resets.
   const keys = useRef({ toggle, reset, mode });

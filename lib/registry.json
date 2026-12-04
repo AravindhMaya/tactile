@@ -47,40 +47,89 @@
       "contexts": [
         {
           "scene": "chat",
-          "title": "Agent run in a chat",
-          "description": "Stopwatch, compact, no mode tabs.",
+          "title": "An agent run",
+          "description": "A live stopwatch under the step the agent is on.",
           "props": {
             "defaultMode": "stopwatch",
             "compact": true,
-            "showModes": false
+            "showModes": false,
+            "autoStart": true
           },
           "lead": "Refactor billing and run the tests.",
-          "caption": "Running tests, step 3 of 5"
+          "app": {
+            "title": "Coding agent",
+            "subtitle": "billing-service"
+          },
+          "before": [
+            {
+              "role": "user",
+              "text": "The billing code is getting messy."
+            },
+            {
+              "role": "assistant",
+              "text": "Three files repeat the same tax logic. I can pull it into one helper."
+            }
+          ],
+          "reply": "Running tests, step 3 of 5."
         },
         {
           "scene": "dialog",
-          "title": "Rate-limit countdown",
-          "description": "Timer in a dark dialog, no mode tabs.",
+          "title": "A usage limit",
+          "description": "The countdown says exactly when you can continue.",
           "props": {
             "defaultMode": "timer",
             "fill": "dark",
             "compact": true,
-            "showModes": false
+            "showModes": false,
+            "autoStart": true
           },
           "heading": "You've reached the hourly limit",
           "caption": "New messages unlock in",
-          "action": "Remind me"
+          "action": "Remind me",
+          "app": {
+            "title": "Research assistant",
+            "subtitle": "Market scan"
+          },
+          "before": [
+            {
+              "role": "user",
+              "text": "Compare the five biggest vendors."
+            },
+            {
+              "role": "assistant",
+              "text": "Done. Pricing differs most at the team tier."
+            },
+            {
+              "role": "user",
+              "text": "Now dig into their security pages."
+            }
+          ]
         },
         {
           "scene": "phone",
-          "title": "Focus timer on a phone",
-          "description": "Timer with presets, sized for a thumb.",
+          "title": "A focus session",
+          "description": "Set a timer from the chat, sized for a thumb.",
           "props": {
             "defaultMode": "timer",
             "compact": true,
             "showModes": false
           },
-          "caption": "Focus session"
+          "app": {
+            "title": "Study buddy",
+            "subtitle": "Biology, chapter 4"
+          },
+          "before": [
+            {
+              "role": "user",
+              "text": "I keep getting distracted."
+            },
+            {
+              "role": "assistant",
+              "text": "Let's do one short block on cell division, then a quiz."
+            }
+          ],
+          "lead": "Start a focus timer.",
+          "reply": "Pick a length and press start."
         }
       ],
       "free": true,
@@ -225,6 +274,12 @@
           "description": "Mode shown first."
         },
         {
+          "name": "autoStart",
+          "type": "boolean",
+          "default": false,
+          "description": "Start the stopwatch or timer as soon as it appears."
+        },
+        {
           "name": "compact",
           "type": "boolean",
           "default": false,
@@ -331,22 +386,52 @@
       "contexts": [
         {
           "scene": "chat",
-          "title": "Long answer in a chat",
-          "description": "Opens after three seconds.",
+          "title": "A long answer",
+          "description": "The reply box turns into a game after three seconds. Type and it folds back.",
           "props": {
             "compact": true
           },
-          "lead": "Plan a three-week data migration."
+          "lead": "Plan a three-week data migration.",
+          "app": {
+            "title": "Data assistant",
+            "subtitle": "Warehouse move"
+          },
+          "before": [
+            {
+              "role": "user",
+              "text": "We're moving off the old warehouse."
+            },
+            {
+              "role": "assistant",
+              "text": "Got it. How long do you have, and what can't go down?"
+            }
+          ],
+          "composer": true
         },
         {
           "scene": "phone",
-          "title": "Phone",
-          "description": "Tap to play.",
+          "title": "On a phone",
+          "description": "Tap to play while you wait.",
           "props": {
             "compact": true,
             "defaultGame": "glide"
           },
-          "caption": "Working on it"
+          "app": {
+            "title": "Trip planner",
+            "subtitle": "Lisbon, five days in May"
+          },
+          "before": [
+            {
+              "role": "user",
+              "text": "Two of us, mid-range budget."
+            },
+            {
+              "role": "assistant",
+              "text": "Noted. I'll keep walking distances short."
+            }
+          ],
+          "lead": "Build the day-by-day plan.",
+          "composer": true
         }
       ],
       "keyboard": "Space plays, typing closes",
@@ -578,19 +663,32 @@
       "contexts": [
         {
           "scene": "chat",
-          "title": "Agent run in a chat",
-          "description": "Timeline, compact, loops by itself.",
+          "title": "An agent run",
+          "description": "Each step appears as it happens, with how long it took.",
           "props": {
             "variant": "timeline",
             "compact": true
           },
           "lead": "Refactor billing and run the tests.",
-          "caption": "Working on it"
+          "app": {
+            "title": "Coding agent",
+            "subtitle": "billing-service"
+          },
+          "before": [
+            {
+              "role": "user",
+              "text": "The billing code is getting messy."
+            },
+            {
+              "role": "assistant",
+              "text": "Three files repeat the same tax logic. I can pull it into one helper."
+            }
+          ]
         },
         {
           "scene": "dialog",
-          "title": "Long task in a dialog",
-          "description": "Ticker in a dark dialog, one line of status.",
+          "title": "A long task",
+          "description": "One line of status while the product waits.",
           "props": {
             "variant": "ticker",
             "fill": "dark",
@@ -598,17 +696,49 @@
           },
           "heading": "Applying your changes",
           "caption": "This can take a minute",
-          "action": "Run in background"
+          "action": "Run in background",
+          "app": {
+            "title": "Coding agent",
+            "subtitle": "billing-service"
+          },
+          "before": [
+            {
+              "role": "user",
+              "text": "The billing code is getting messy."
+            },
+            {
+              "role": "assistant",
+              "text": "Three files repeat the same tax logic. I can pull it into one helper."
+            },
+            {
+              "role": "user",
+              "text": "Apply it to all three files."
+            }
+          ]
         },
         {
           "scene": "phone",
-          "title": "Status on a phone",
-          "description": "Deck, tap to deal the cards out.",
+          "title": "On a phone",
+          "description": "Tap the stack to see every step.",
           "props": {
             "variant": "deck",
             "compact": true
           },
-          "caption": "Agent running"
+          "app": {
+            "title": "Coding agent",
+            "subtitle": "billing-service"
+          },
+          "before": [
+            {
+              "role": "user",
+              "text": "The billing code is getting messy."
+            },
+            {
+              "role": "assistant",
+              "text": "Three files repeat the same tax logic. I can pull it into one helper."
+            }
+          ],
+          "lead": "Ship the fix."
         }
       ],
       "keyboard": "Full support: focus opens, Esc closes, Enter toggles",

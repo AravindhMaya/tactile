@@ -36,6 +36,14 @@ export interface ContextScene {
   props: Record<string, PropValue>;
   /** Scene copy: the user's message (chat), heading and button (dialog), caption (all). */
   lead?: string;
+  /** Title and subtitle of the app screen. A dialog uses these for the screen behind it. */
+  app?: { title: string; subtitle: string };
+  /** Earlier turns, oldest first, so the screen reads as a real product. */
+  before?: { role: "user" | "assistant"; text: string }[];
+  /** What the assistant says just above the block. */
+  reply?: string;
+  /** The block replaces the reply box, so the screen draws none of its own. */
+  composer?: boolean;
   heading?: string;
   caption?: string;
   action?: string;
