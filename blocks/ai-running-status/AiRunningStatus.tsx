@@ -254,16 +254,17 @@ function StatusIcon({ phase, reduced, big = false }: { phase: Phase; reduced: bo
           <motion.span
             key="run"
             className={`absolute inset-0 grid place-items-center rounded-full ${big ? "bg-current/10" : ""}`}
-            initial={{ opacity: 0, rotate: 0 }}
-            animate={reduced ? { opacity: [0.4, 1, 0.4] } : { opacity: 1, rotate: 360 }}
+            initial={{ opacity: 0 }}
+            animate={reduced ? { opacity: [0.4, 1, 0.4] } : { opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={
               reduced
                 ? { opacity: { duration: 1.6, repeat: Infinity, ease: "easeInOut" } }
-                : { opacity: { duration: 0.15 }, rotate: { duration: 0.9, ease: "linear", repeat: Infinity } }
+                : { duration: 0.15 }
             }
           >
-            <LoaderCircle size={big ? 20 : 18} strokeWidth={2.25} />
+            {/* CSS spin: it keeps turning even when this mounts with its entrance animation skipped. */}
+            <LoaderCircle size={big ? 20 : 18} strokeWidth={2.25} className={reduced ? "" : "animate-spin [animation-duration:0.9s]"} />
           </motion.span>
         ) : (
           <motion.span
