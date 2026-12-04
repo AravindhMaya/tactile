@@ -85,13 +85,15 @@ export default function AgentGlyph({
   }, [engine]);
 
   const step = (by: number) => setHeld(ALL[(ALL.indexOf(current) + by + ALL.length) % ALL.length]!);
+  // Same switcher as the other blocks: soft track, raised active pill.
+  const track = "flex w-fit max-w-full flex-wrap justify-center gap-0.5 rounded-[18px] bg-tactile-soft p-0.5";
   const chip = (on: boolean) =>
-    `h-8 rounded-full px-3 text-xs font-medium ${on ? "bg-tactile-ink text-tactile-card" : "bg-tactile-soft text-tactile-ink"}`;
+    `h-8 cursor-pointer rounded-full px-3.5 text-[13px] font-medium outline-offset-2 outline-tactile-ink transition-colors focus-visible:outline-2 ${on ? "bg-tactile-card text-tactile-ink" : "text-tactile-muted hover:text-tactile-ink"}`;
 
   return (
     <div
       data-theme={fill}
-      className={`flex w-full flex-col items-center gap-28 text-tactile-ink ${className}`}
+      className={`flex w-full flex-col items-center text-tactile-ink ${compact ? "" : "self-stretch"} ${className}`}
       onKeyDown={(e) => {
         if (keyboard === "off" || state || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
         e.preventDefault();
@@ -99,50 +101,51 @@ export default function AgentGlyph({
       }}
     >
       <style>{`@keyframes agent-glyph-shimmer{from{background-position:100% 0}to{background-position:-50% 0}}`}</style>
-      <div className={`inline-flex items-center gap-3 rounded-full bg-tactile-card py-3 ${line ? "pr-6 pl-4" : "px-3"} ${stroke ? "border border-tactile-line" : ""}`}>
-        <svg ref={svg} viewBox="-28 -28 56 56" width={size} height={size} fill="none" strokeWidth={4.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <defs>
-            <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="-22" y1="-22" x2="22" y2="22">
-              <stop offset="0" stopColor="#8b7ff0" />
-              <stop offset=".5" stopColor="#3aa0f0" />
-              <stop offset="1" stopColor="#2fc7a1" />
-            </linearGradient>
-          </defs>
-          {first.map((s, i) => <path key={i} d={s.d} opacity={s.o} stroke="currentColor" />)}
-          {first.map((s, i) => <path key={i + 3} d={s.d} opacity={0} stroke={`url(#${gradient})`} />)}
-        </svg>
-        <span role="status" className="text-[15px] whitespace-nowrap">
-          {line && (
-            <span
-              key={line}
-              className={current === "done" || current === "error" ? "" : "bg-[linear-gradient(100deg,var(--tactile-muted)_40%,var(--tactile-ink)_50%,var(--tactile-muted)_60%)] bg-[length:250%_100%] bg-clip-text text-transparent motion-safe:animate-[agent-glyph-shimmer_1.8s_linear_infinite] motion-reduce:text-tactile-muted"}
-            >
-              {line}
-            </span>
-          )}
-        </span>
+      <div className={compact ? "" : "flex flex-1 items-center"}>
+        <div className={`inline-flex items-center gap-3 rounded-full bg-tactile-card py-3 ${line ? "pr-6 pl-4" : "px-3"} ${stroke ? "border border-tactile-line" : ""}`}>
+          <svg ref={svg} viewBox="-28 -28 56 56" width={size} height={size} fill="none" strokeWidth={4.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <defs>
+              <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="-22" y1="-22" x2="22" y2="22">
+                <stop offset="0" stopColor="#8b7ff0" />
+                <stop offset=".5" stopColor="#3aa0f0" />
+                <stop offset="1" stopColor="#2fc7a1" />
+              </linearGradient>
+            </defs>
+            {first.map((s, i) => <path key={i} d={s.d} opacity={s.o} stroke="currentColor" />)}
+            {first.map((s, i) => <path key={i + 3} d={s.d} opacity={0} stroke={`url(#${gradient})`} />)}
+          </svg>
+          <span role="status" className="text-[15px] whitespace-nowrap">
+            {line && (
+              <span
+                key={line}
+                className={current === "done" || current === "error" ? "" : "bg-[linear-gradient(100deg,var(--tactile-muted)_40%,var(--tactile-ink)_50%,var(--tactile-muted)_60%)] bg-[length:250%_100%] bg-clip-text text-transparent motion-safe:animate-[agent-glyph-shimmer_1.8s_linear_infinite] motion-reduce:text-tactile-muted"}
+              >
+                {line}
+              </span>
+            )}
+          </span>
+        </div>
       </div>
 
       {!compact && (
-        <div className="flex max-w-md flex-col items-center gap-6">
+        <div className="mt-auto flex flex-col items-center gap-2 pt-14">
           {!state && (
-            <div role="group" aria-label="Agent state" className="flex flex-wrap justify-center gap-1.5">
+            <div role="group" aria-label="Agent state" className="grid grid-cols-3 gap-0.5 rounded-[18px] bg-tactile-soft p-0.5 sm:grid-cols-5">
+              <button type="button" aria-pressed={!held} onClick={() => setHeld(null)} className={chip(!held)}>
+                Auto
+              </button>
               {ALL.map((s) => (
-                <button key={s} type="button" aria-pressed={s === current} onClick={() => setHeld(s)} className={chip(s === current)}>
+                <button key={s} type="button" aria-pressed={s === held} onClick={() => setHeld(s)} className={chip(s === held)}>
                   {STATES[s].label}
                 </button>
               ))}
-              {held && (
-                <button type="button" onClick={() => setHeld(null)} className="h-8 rounded-full px-3 text-xs font-medium text-tactile-muted">
-                  Play all
-                </button>
-              )}
             </div>
           )}
           {/* Fixed height so the page does not jump between states with one or two icons. */}
-          <div role="group" aria-label="Icon" className="flex h-8 justify-center gap-1.5">
-            {STATES[current].icons.length > 1 &&
-              STATES[current].icons.map((name) => (
+          <div className="flex h-9 justify-center">
+            {STATES[current].icons.length > 1 && (
+              <div role="group" aria-label="Icon" className={track}>
+              {STATES[current].icons.map((name) => (
                 <button
                   key={name}
                   type="button"
@@ -153,13 +156,15 @@ export default function AgentGlyph({
                     setPicked((p) => ({ ...p, [current]: name }));
                     if (!state) setHeld(current);
                   }}
-                  className={`grid size-8 place-items-center rounded-full border ${name === icon ? "border-tactile-ink" : "border-tactile-line"}`}
+                  className={`grid h-8 w-10 cursor-pointer place-items-center rounded-full outline-offset-2 outline-tactile-ink focus-visible:outline-2 ${name === icon ? "bg-tactile-card text-tactile-ink" : "text-tactile-muted"}`}
                 >
                   <svg viewBox="-28 -28 56 56" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     {ICONS[name].pose(0).map((s, i) => <path key={i} d={"M" + s.p.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L")} opacity={s.o} />)}
                   </svg>
                 </button>
               ))}
+              </div>
+            )}
           </div>
         </div>
       )}
