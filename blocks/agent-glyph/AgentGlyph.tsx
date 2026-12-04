@@ -91,7 +91,7 @@ export default function AgentGlyph({
   return (
     <div
       data-theme={fill}
-      className={`flex w-full flex-col items-center gap-4 text-tactile-ink ${className}`}
+      className={`flex w-full flex-col items-center gap-28 text-tactile-ink ${className}`}
       onKeyDown={(e) => {
         if (keyboard === "off" || state || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
         e.preventDefault();
@@ -124,7 +124,7 @@ export default function AgentGlyph({
       </div>
 
       {!compact && (
-        <div className="flex max-w-md flex-col items-center gap-2">
+        <div className="flex max-w-md flex-col items-center gap-6">
           {!state && (
             <div role="group" aria-label="Agent state" className="flex flex-wrap justify-center gap-1.5">
               {ALL.map((s) => (
