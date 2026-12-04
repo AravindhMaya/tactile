@@ -5,10 +5,14 @@ import changelogData from "./changelog.json";
 
 export type PropValue = string | number | boolean;
 
-export type Control =
+/** Optional layout hints: the folding section a control sits in, and values it needs to be shown. */
+type Placement = { section?: string; when?: Record<string, PropValue> };
+
+export type Control = Placement & (
   | { kind: "switch"; label: string; group?: "effects"; options: { value: PropValue; label: string }[] }
   | { kind: "level"; label: string; group?: "effects"; min: number; max: number; unit: string; step?: number }
-  | { kind: "color"; label: string; group?: "effects" };
+  | { kind: "color"; label: string; group?: "effects" }
+);
 
 export interface BlockProp {
   name: string;

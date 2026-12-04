@@ -172,7 +172,7 @@ export default function BlockView({ slug }: { slug: string }) {
                 data-theme={stageTheme}
                 aria-label={`${block.name} preview`}
                 role="region"
-                className="grid min-h-[560px] place-items-center rounded-[28px] bg-tactile-bg px-4 py-10 transition-colors"
+                className="grid min-h-[560px] place-items-center rounded-[28px] bg-tactile-bg px-4 py-10 transition-colors lg:sticky lg:top-24 lg:min-h-[min(560px,calc(100dvh-7rem))]"
               >
                 {Live ? <Live {...values} keyboard="page" showHint className="w-full max-w-xl" /> : null}
               </div>

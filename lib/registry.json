@@ -1802,6 +1802,99 @@
       ],
       "props": [
         {
+          "name": "size",
+          "type": "number",
+          "default": 96,
+          "description": "Icon size in px.",
+          "control": {
+            "kind": "level",
+            "label": "Size",
+            "min": 20,
+            "max": 160,
+            "unit": "px",
+            "section": "Shape"
+          }
+        },
+        {
+          "name": "strokeWidth",
+          "type": "number",
+          "default": 1.5,
+          "description": "Line thickness.",
+          "control": {
+            "kind": "level",
+            "label": "Weight",
+            "min": 1,
+            "max": 3,
+            "unit": "",
+            "step": 0.25,
+            "section": "Shape"
+          }
+        },
+        {
+          "name": "cap",
+          "type": "\"round\" | \"butt\" | \"square\"",
+          "default": "round",
+          "description": "Shape of line ends.",
+          "control": {
+            "kind": "switch",
+            "label": "Ends",
+            "options": [
+              {
+                "value": "round",
+                "label": "Round"
+              },
+              {
+                "value": "butt",
+                "label": "Flat"
+              },
+              {
+                "value": "square",
+                "label": "Square"
+              }
+            ],
+            "section": "Shape"
+          }
+        },
+        {
+          "name": "line",
+          "type": "\"solid\" | \"dashed\" | \"dotted\"",
+          "default": "solid",
+          "description": "Line style. Dashes and dots read poorly at small sizes.",
+          "control": {
+            "kind": "switch",
+            "label": "Style",
+            "options": [
+              {
+                "value": "solid",
+                "label": "Solid"
+              },
+              {
+                "value": "dashed",
+                "label": "Dashed"
+              },
+              {
+                "value": "dotted",
+                "label": "Dotted"
+              }
+            ],
+            "section": "Shape"
+          }
+        },
+        {
+          "name": "faded",
+          "type": "number",
+          "default": 50,
+          "description": "How solid the quieter strokes are.",
+          "control": {
+            "kind": "level",
+            "label": "Faded strokes",
+            "min": 20,
+            "max": 100,
+            "unit": "%",
+            "section": "Shape"
+          }
+        },
+        {
           "name": "fill",
           "type": "\"light\" | \"dark\"",
           "default": "light",
@@ -1818,7 +1911,8 @@
                 "value": "dark",
                 "label": "Dark"
               }
-            ]
+            ],
+            "section": "Colour"
           }
         },
         {
@@ -1838,7 +1932,67 @@
                 "value": "gradient",
                 "label": "Gradient"
               }
-            ]
+            ],
+            "section": "Colour"
+          }
+        },
+        {
+          "name": "color1",
+          "type": "string",
+          "default": "#8b7ff0",
+          "description": "First colour of the gradient.",
+          "control": {
+            "kind": "color",
+            "label": "First colour",
+            "section": "Colour",
+            "when": {
+              "effect": "gradient"
+            }
+          }
+        },
+        {
+          "name": "color2",
+          "type": "string",
+          "default": "#3aa0f0",
+          "description": "Middle colour of the gradient.",
+          "control": {
+            "kind": "color",
+            "label": "Middle colour",
+            "section": "Colour",
+            "when": {
+              "effect": "gradient"
+            }
+          }
+        },
+        {
+          "name": "color3",
+          "type": "string",
+          "default": "#2fc7a1",
+          "description": "Last colour of the gradient.",
+          "control": {
+            "kind": "color",
+            "label": "Last colour",
+            "section": "Colour",
+            "when": {
+              "effect": "gradient"
+            }
+          }
+        },
+        {
+          "name": "angle",
+          "type": "number",
+          "default": 45,
+          "description": "Direction of the gradient.",
+          "control": {
+            "kind": "level",
+            "label": "Gradient angle",
+            "min": 0,
+            "max": 360,
+            "unit": "°",
+            "section": "Colour",
+            "when": {
+              "effect": "gradient"
+            }
           }
         },
         {
@@ -1866,7 +2020,8 @@
                 "value": "calm",
                 "label": "Calm"
               }
-            ]
+            ],
+            "section": "Motion"
           }
         },
         {
@@ -1890,7 +2045,8 @@
                 "value": "together",
                 "label": "All"
               }
-            ]
+            ],
+            "section": "Motion"
           }
         },
         {
@@ -1910,125 +2066,8 @@
                 "value": true,
                 "label": "On"
               }
-            ]
-          }
-        },
-        {
-          "name": "cap",
-          "type": "\"round\" | \"butt\" | \"square\"",
-          "default": "round",
-          "description": "Shape of line ends.",
-          "control": {
-            "kind": "switch",
-            "label": "Ends",
-            "options": [
-              {
-                "value": "round",
-                "label": "Round"
-              },
-              {
-                "value": "butt",
-                "label": "Flat"
-              },
-              {
-                "value": "square",
-                "label": "Square"
-              }
-            ]
-          }
-        },
-        {
-          "name": "line",
-          "type": "\"solid\" | \"dashed\" | \"dotted\"",
-          "default": "solid",
-          "description": "Line style. Dashes and dots read poorly at small sizes.",
-          "control": {
-            "kind": "switch",
-            "label": "Style",
-            "options": [
-              {
-                "value": "solid",
-                "label": "Solid"
-              },
-              {
-                "value": "dashed",
-                "label": "Dashed"
-              },
-              {
-                "value": "dotted",
-                "label": "Dotted"
-              }
-            ]
-          }
-        },
-        {
-          "name": "color1",
-          "type": "string",
-          "default": "#8b7ff0",
-          "description": "First colour of the gradient.",
-          "control": {
-            "kind": "color",
-            "label": "First colour"
-          }
-        },
-        {
-          "name": "color2",
-          "type": "string",
-          "default": "#3aa0f0",
-          "description": "Middle colour of the gradient.",
-          "control": {
-            "kind": "color",
-            "label": "Middle colour"
-          }
-        },
-        {
-          "name": "color3",
-          "type": "string",
-          "default": "#2fc7a1",
-          "description": "Last colour of the gradient.",
-          "control": {
-            "kind": "color",
-            "label": "Last colour"
-          }
-        },
-        {
-          "name": "size",
-          "type": "number",
-          "default": 96,
-          "description": "Icon size in px.",
-          "control": {
-            "kind": "level",
-            "label": "Size",
-            "min": 20,
-            "max": 160,
-            "unit": "px"
-          }
-        },
-        {
-          "name": "strokeWidth",
-          "type": "number",
-          "default": 1.5,
-          "description": "Line thickness.",
-          "control": {
-            "kind": "level",
-            "label": "Weight",
-            "min": 1,
-            "max": 3,
-            "unit": "",
-            "step": 0.25
-          }
-        },
-        {
-          "name": "faded",
-          "type": "number",
-          "default": 50,
-          "description": "How solid the quieter strokes are.",
-          "control": {
-            "kind": "level",
-            "label": "Faded strokes",
-            "min": 20,
-            "max": 100,
-            "unit": "%"
+            ],
+            "section": "Motion"
           }
         },
         {
@@ -2041,20 +2080,8 @@
             "label": "Speed",
             "min": 20,
             "max": 150,
-            "unit": "%"
-          }
-        },
-        {
-          "name": "angle",
-          "type": "number",
-          "default": 45,
-          "description": "Direction of the gradient.",
-          "control": {
-            "kind": "level",
-            "label": "Gradient angle",
-            "min": 0,
-            "max": 360,
-            "unit": "°"
+            "unit": "%",
+            "section": "Motion"
           }
         },
         {

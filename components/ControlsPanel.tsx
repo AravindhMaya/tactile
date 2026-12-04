@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { Segmented } from "@/components/Controls";
 import { tunableProps, type Block, type Values } from "@/lib/blocks";
 
@@ -20,47 +21,22 @@ export default function ControlsPanel({
   /** Show only the controls of this group; ungrouped ones when unset. */
   group?: "effects";
 }) {
-  const props = tunableProps(block).filter((p) => p.control.group === group);
+  const props = tunableProps(block).filter(
+    (p) => p.control.group === group && Object.entries(p.control.when ?? {}).every(([k, v]) => values[k] === v),
+  );
+  const sections = [...new Set(props.flatMap((p) => p.control.section ?? []))];
   const activePreset = block.presets.find((preset) =>
     Object.entries(preset.values).every(([k, v]) => values[k] === v),
   );
-  const switches = props.filter((p) => p.control.kind === "switch");
-  const levels = props.filter((p) => p.control.kind === "level");
-  const colors = props.filter((p) => p.control.kind === "color");
-
-  return (
-    <div className="flex flex-col gap-6">
-      {!group && block.presets.length > 0 && (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-semibold text-tactile-ink">Feel</legend>
-          <div className="grid grid-cols-3 gap-1.5">
-            {block.presets.map((preset) => {
-              const active = preset === activePreset;
-              return (
-                <button
-                  key={preset.name}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onChange(preset.values)}
-                  className={`h-9 rounded-full border text-sm font-medium transition-colors ${
-                    active
-                      ? "border-tactile-ink bg-tactile-ink text-tactile-page"
-                      : "border-tactile-line text-tactile-ink hover:bg-tactile-soft"
-                  }`}
-                >
-                  {preset.name}
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-sm text-tactile-muted" aria-live="polite">
-            {activePreset ? activePreset.note : "Custom: tuned by hand."}
-          </p>
-        </fieldset>
-      )}
+  function fields(list: typeof props, headings: boolean) {
+    const switches = list.filter((p) => p.control.kind === "switch");
+    const levels = list.filter((p) => p.control.kind === "level");
+    const colors = list.filter((p) => p.control.kind === "color");
+    return (
+      <>
       {switches.length > 0 && (
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-sm font-semibold text-tactile-ink">Switches</legend>
+          <legend className={headings ? "mb-3 text-sm font-semibold text-tactile-ink" : "sr-only"}>Switches</legend>
           {switches.map((prop) => {
             if (prop.control.kind !== "switch") return null;
             const options = prop.control.options.map((o) => ({ value: String(o.value), label: o.label }));
@@ -116,7 +92,7 @@ export default function ControlsPanel({
 
       {levels.length > 0 && (
         <fieldset className="flex flex-col gap-4">
-          <legend className="mb-3 text-sm font-semibold text-tactile-ink">Levels</legend>
+          <legend className={headings ? "mb-3 text-sm font-semibold text-tactile-ink" : "sr-only"}>Levels</legend>
           {levels.map((prop) => {
             const c = prop.control;
             if (c.kind !== "level") return null;
@@ -153,6 +129,56 @@ export default function ControlsPanel({
             );
           })}
         </fieldset>
+      )}
+      </>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      {!group && block.presets.length > 0 && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-semibold text-tactile-ink">Feel</legend>
+          <div className="grid grid-cols-3 gap-1.5">
+            {block.presets.map((preset) => {
+              const active = preset === activePreset;
+              return (
+                <button
+                  key={preset.name}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onChange(preset.values)}
+                  className={`h-9 rounded-full border text-sm font-medium transition-colors ${
+                    active
+                      ? "border-tactile-ink bg-tactile-ink text-tactile-page"
+                      : "border-tactile-line text-tactile-ink hover:bg-tactile-soft"
+                  }`}
+                >
+                  {preset.name}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-sm text-tactile-muted" aria-live="polite">
+            {activePreset ? activePreset.note : "Custom: tuned by hand."}
+          </p>
+        </fieldset>
+      )}
+      {sections.length > 0 ? (
+        <div className="flex flex-col border-y border-tactile-line">
+          {sections.map((section, i) => (
+            // A shared name makes the browser keep one section open at a time.
+            <details key={section} name={`${block.slug}-controls`} open={i === 0} className="group border-tactile-line not-first:border-t">
+              <summary className="flex h-11 cursor-pointer list-none items-center justify-between text-sm font-semibold text-tactile-ink [&::-webkit-details-marker]:hidden">
+                {section}
+                <ChevronDown size={16} aria-hidden="true" className="text-tactile-muted transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="flex flex-col gap-5 pt-1 pb-4">{fields(props.filter((p) => p.control.section === section), false)}</div>
+            </details>
+          ))}
+        </div>
+      ) : (
+        fields(props, true)
       )}
     </div>
   );
