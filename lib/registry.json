@@ -885,7 +885,8 @@
           "description": "The timeline above the reply box, opened from the clock button.",
           "props": {
             "compact": true,
-            "composer": true
+            "composer": true,
+            "autoplay": false
           },
           "lead": "Plan a five-day trip to Lisbon.",
           "caption": "Rewind a long conversation"
@@ -897,7 +898,8 @@
           "props": {
             "fill": "dark",
             "compact": true,
-            "mode": "checkpoints"
+            "mode": "checkpoints",
+            "autoplay": false
           },
           "heading": "Go back to a decision",
           "caption": "Pick a checkpoint to continue from",
@@ -910,7 +912,8 @@
           "props": {
             "compact": true,
             "mode": "messages",
-            "magnet": false
+            "magnet": false,
+            "autoplay": false
           },
           "caption": "Drag the bar to go back"
         }

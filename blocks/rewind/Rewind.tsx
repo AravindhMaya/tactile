@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Fragment,
   useEffect,
   useId,
   useLayoutEffect,
@@ -149,6 +148,8 @@ export const DEMO_MESSAGES: RewindMessage[] = PAIRS.flatMap(([u, a]) => [
   { role: "assistant" as const, text: a },
 ]).map((m, i) => (DEMO_CP[i + 1] ? { ...m, checkpoint: DEMO_CP[i + 1] } : m));
 
+const COMPACT_MESSAGES = DEMO_MESSAGES.slice(0, 16);
+
 /* ───────────────────────── theme ───────────────────────── */
 
 const PALETTE = {
@@ -171,7 +172,7 @@ const SHADOW = "shadow-[0_10px_24px_-10px_light-dark(rgba(0,0,0,0.16),rgba(0,0,0
 
 const PAD = 28;
 const LANE0 = 38;
-const LANE_GAP = 14;
+const LANE_GAP = 18;
 
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 const isPrefix = (a: Msg[], b: Msg[]) => {
@@ -205,7 +206,7 @@ function cannedReply(text: string, n: number) {
 /* ───────────────────────── component ───────────────────────── */
 
 export default function Rewind({
-  messages = DEMO_MESSAGES,
+  messages: messagesProp,
   mode = "both",
   fill,
   magnet = true,
@@ -220,6 +221,8 @@ export default function Rewind({
   onJump,
   className = "",
 }: RewindProps) {
+  // Small previews get a shorter sample chat, so the bar has room to breathe.
+  const messages = messagesProp ?? (compact ? COMPACT_MESSAGES : DEMO_MESSAGES);
   const reduced = !!useReducedMotion();
   const composer = composerProp ?? !compact;
   const autoplay = autoplayProp ?? compact;
@@ -278,7 +281,7 @@ export default function Rewind({
   });
   const hasCp = cpIdx.length > 0;
   // With no checkpoints, "checkpoints" mode would be an empty bar: fall back to messages.
-  const effTicks = showTicks || !hasCp;
+  const effTicks = (showTicks && !(compact && mode === "both" && hasCp)) || !hasCp;
   const effNodes = showNodes && hasCp;
 
   const disp = useMotionValue(s.pos);
@@ -306,8 +309,8 @@ export default function Rewind({
       if (t) {
         const p = Math.max(0, 1 - Math.abs(i - v) / 5);
         const on = i <= st.pos;
-        t.style.transform = `scaleY(${1 + p * p * 1.9})`;
-        t.style.opacity = String((on ? 0.55 : 0.26) + p * 0.4);
+        t.style.transform = `scaleY(${1 + p * p * 0.6})`;
+        t.style.opacity = String((on ? 0.7 : 0.35) + p * 0.2);
         t.dataset.on = String(on);
       }
       const n = nodeRefs.current[i];
@@ -725,14 +728,14 @@ export default function Rewind({
   const statusKey = s.draft ? `d${s.pos}` : s.toast ?? "idle";
 
   const laneH = s.ghosts.length ? 20 + s.ghosts.length * LANE_GAP : 0;
-  const threadH = compact ? "h-[132px]" : "h-[300px]";
+  const threadH = compact ? "h-[112px] [mask-image:linear-gradient(to_bottom,transparent,#000_40%)]" : "h-[300px]";
   const showSuggestion = !!suggestion && s.justK != null && !!s.toast && len === s.justK;
 
   return (
     <div
       data-theme={fill}
       style={{ ...tokens(fill), ...(fill ? { colorScheme: fill } : null) }}
-      className={`w-full min-w-0 overflow-hidden rounded-[24px] border border-(--s-line) bg-(--s-card) text-(--s-ink) ${className}`}
+      className={`w-full min-w-0 overflow-hidden rounded-[28px] border border-(--s-line) bg-(--s-card) text-(--s-ink) ${className}`}
       onPointerDownCapture={touch}
       onKeyDownCapture={touch}
     >
@@ -744,8 +747,8 @@ export default function Rewind({
           const collapsed = s.collapse != null && n > s.collapse;
           const here = n === s.pos && s.pos < len;
           return (
-            <Fragment key={m.id}>
               <div
+                key={m.id}
                 data-i={n}
                 style={{ transitionDelay: reduced ? "0ms" : collapsed ? `${Math.min(240, (n - (s.collapse ?? 0)) * 6)}ms` : `${Math.min(140, Math.abs(n - s.pos) * 9)}ms` }}
                 className={`grid transition-[grid-template-rows,opacity,filter,translate] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] ${
@@ -764,26 +767,6 @@ export default function Rewind({
                   </div>
                 </div>
               </div>
-              {s.ghosts.map((g) =>
-                prefixLen(g.msgs) === n ? (
-                  <motion.div
-                    key={`g${g.id}`}
-                    initial={reduced ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="my-2 flex items-center justify-between gap-2.5 rounded-full border border-dashed border-(--s-muted) py-1.5 pr-1.5 pl-3.5 text-xs text-(--s-muted)"
-                  >
-                    <span>Ghost branch · {g.msgs.length - n} more messages</span>
-                    <button
-                      type="button"
-                      onClick={() => jumpTo(g, g.msgs.length)}
-                      className="h-7 cursor-pointer rounded-full bg-(--s-soft) px-3 text-xs font-semibold text-(--s-ink) outline-offset-2 outline-(--s-ink) focus-visible:outline-2"
-                    >
-                      Open
-                    </button>
-                  </motion.div>
-                ) : null,
-              )}
-            </Fragment>
           );
         })}
       </div>
@@ -796,7 +779,7 @@ export default function Rewind({
               key={statusKey}
               aria-hidden
               initial={reduced ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
+              animate={{ opacity: tip ? 0 : 1 }}
               transition={{ duration: 0.22 }}
               className="flex min-h-[30px] items-center justify-between gap-2.5 text-xs text-(--s-muted)"
             >
@@ -811,16 +794,16 @@ export default function Rewind({
                 ref={tipRef}
                 role="tooltip"
                 id={`${uid}-tip`}
-                className={`pointer-events-none absolute bottom-full z-20 mb-2.5 w-max max-w-[250px] min-w-[170px] -translate-x-1/2 rounded-[14px] border border-(--s-line) bg-(--s-card) px-3 pt-2.5 pb-3 text-xs leading-[1.45] transition-[opacity,translate] duration-[180ms] ${SHADOW} ${
+                className={`pointer-events-none absolute bottom-full z-20 mb-1 w-max max-w-[250px] min-w-[170px] -translate-x-1/2 rounded-2xl border border-(--s-muted)/50 bg-(--s-soft) px-3 pt-2.5 pb-3 text-xs leading-[1.45] transition-[opacity,translate] duration-[180ms] ${SHADOW} ${
                   tip ? "translate-y-0 opacity-100" : "translate-y-1.5 opacity-0"
                 }`}
               >
                 {tip && (
                   <>
-                    <span className="mb-[3px] block text-[11px] text-(--s-muted)">{tip.small}</span>
+                    <span className="mb-[3px] block text-xs text-(--s-muted)">{tip.small}</span>
                     <b className="mb-[3px] block text-[13px] font-semibold">{tip.title}</b>
                     {tip.body}
-                    {tip.hint && <span className="mt-1.5 block text-[11px] text-(--s-muted)">{tip.hint}</span>}
+                    {tip.hint && <span className="mt-1.5 block text-xs text-(--s-muted)">{tip.hint}</span>}
                   </>
                 )}
               </div>
@@ -863,7 +846,7 @@ export default function Rewind({
                           tickRefs.current[n] = el;
                         }}
                         style={{ left: X(n) }}
-                        className={`absolute top-1/2 w-[1.5px] origin-center rounded-full bg-(--s-muted) will-change-transform data-[on=true]:bg-(--s-ink) ${major ? "-mt-[7px] h-3.5" : "-mt-1 h-2"} -ml-[0.75px]`}
+                        className={`absolute top-1/2 w-[1.5px] origin-center rounded-full bg-(--s-muted) will-change-transform ${major ? "-mt-[5px] h-2.5" : "-mt-[3px] h-1.5"} -ml-[0.75px]`}
                       />
                     );
                   })}
@@ -889,7 +872,7 @@ export default function Rewind({
                   ref={handleRef}
                   data-grab={s.grab}
                   className={`pointer-events-none absolute top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center overflow-hidden bg-(--s-ink) text-xs font-semibold text-(--s-card) transition-[width,height,border-radius] duration-[240ms] ease-[cubic-bezier(.2,.8,.2,1)] ${SHADOW} ${
-                    s.grab ? "h-8 w-[52px] rounded-2xl" : "size-3.5 rounded-[7px]"
+                    s.grab ? "h-8 w-[52px] rounded-2xl" : "size-[18px] rounded-[9px] ring-[3px] ring-(--s-card)"
                   }`}
                 >
                   <span className={`transition-opacity duration-150 ${s.grab ? "opacity-100" : "opacity-0"}`}>{s.pos}</span>
@@ -915,19 +898,19 @@ export default function Rewind({
                       <motion.path
                         d={`M${x0} 0C${x0 + 10} 0 ${x0 + 14} ${ly} ${x0 + 32} ${ly}L${x1} ${ly}`}
                         fill="none"
-                        className="stroke-(--s-muted) opacity-55 transition-opacity duration-200 group-hover:opacity-100"
-                        strokeWidth={1.5}
+                        className="stroke-(--s-muted) opacity-90 transition-opacity duration-200 group-hover:opacity-100"
+                        strokeWidth={2}
                         initial={fresh && !reduced ? { pathLength: 0 } : false}
                         animate={{ pathLength: 1 }}
                         transition={{ duration: 0.9, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
                       />
                       {g.msgs.map((m, idx) => (m.cp && idx + 1 > k ? <circle key={idx} cx={xp(idx + 1)} cy={ly} r={2.5} className="fill-(--s-muted)" /> : null))}
                       <circle cx={x1} cy={ly} r={3.5} strokeWidth={1.5} className="fill-(--s-card) stroke-(--s-muted)" />
-                      <text x={x1 - 9} y={ly - 6} textAnchor="end" className="fill-(--s-muted) text-[10px]">
+                      <text x={x1 - 9} y={ly - 6} textAnchor="end" className="fill-(--s-muted) text-xs">
                         {L - k} msgs
                       </text>
                       <path
-                        d={`M${x0 + 32} ${ly}L${x1} ${ly}`}
+                        d={`M${x0 + 12} ${ly - 12}C${x0 + 16} ${ly} ${x0 + 22} ${ly} ${x0 + 32} ${ly}L${x1} ${ly}`}
                         fill="none"
                         stroke="transparent"
                         strokeWidth={18}
