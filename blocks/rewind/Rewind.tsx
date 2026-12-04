@@ -27,6 +27,9 @@ export interface RewindMessage {
   checkpoint?: RewindCheckpoint;
 }
 
+/** Scrub keeps the whole chat on the ruler. Trim resizes the ruler to what you kept. */
+export type RewindRuler = "scrub" | "trim";
+
 export interface RewindProps {
   /** The conversation. Omit it to see a sample trip-planning chat. */
   messages?: ReadonlyArray<RewindMessage>;
@@ -34,13 +37,15 @@ export interface RewindProps {
   mode?: RewindMode;
   /** Colour scheme. Omit to inherit Tactile's `data-theme` from a parent. */
   fill?: "light" | "dark";
+  /** How the ruler behaves when you let go. */
+  ruler?: RewindRuler;
   /** Pull the handle gently onto nearby checkpoints. Checkpoints mode always snaps. */
   magnet?: boolean;
   /** How softly the handle follows your finger, 0–100. 0 is instant. */
   glide?: number;
   /** Show the reply box with the rewind button under it. Defaults to on, except in compact mode. */
   composer?: boolean;
-  /** Show the All prompts / Key moments / Both switch under the card. Off in compact mode. */
+  /** Show the view and ruler switches under the card. Off in compact mode. */
   showViews?: boolean;
   /** Name tooltips on Undo and Reset. Never shown in compact mode. */
   tooltips?: boolean;
@@ -148,6 +153,11 @@ const VIEWS: { id: RewindMode; label: string }[] = [
   { id: "both", label: "Both" },
 ];
 
+const RULERS: { id: RewindRuler; label: string }[] = [
+  { id: "scrub", label: "Scrub" },
+  { id: "trim", label: "Trim" },
+];
+
 const start = (list: ReadonlyArray<RewindMessage>): Path => ({ all: list.map((m, i) => ({ ...m, id: i + 1 })), pos: list.length });
 
 /** Three to seven words of a message, without code, markdown or polite openers. */
@@ -169,6 +179,24 @@ function cannedReply(text: string, n: number) {
   return /japan|kyoto|osaka/i.test(text)
     ? "Japan works too. For food first, I would split it: 3 nights in Osaka, then 2 in Kyoto."
     : `Got it. Continuing from message ${n}.`;
+}
+
+function Segmented<T extends string>({ label, options, value, onChange }: { label: string; options: { id: T; label: string }[]; value: T; onChange: (id: T) => void }) {
+  return (
+    <div role="group" aria-label={label} className="flex w-fit gap-0.5 rounded-full bg-(--s-soft) p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          aria-pressed={value === o.id}
+          onClick={() => onChange(o.id)}
+          className={`h-8 cursor-pointer rounded-full px-3.5 text-[13px] font-medium outline-offset-2 outline-(--s-ink) transition-colors focus-visible:outline-2 ${value === o.id ? "bg-(--s-card) text-(--s-ink)" : "text-current/55 hover:text-(--s-ink)"}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 function IconButton({ label, tip, disabled, onClick, children }: { label: string; tip: boolean; disabled: boolean; onClick: () => void; children: ReactNode }) {
@@ -198,6 +226,7 @@ export default function Rewind({
   messages: messagesProp,
   mode = "both",
   fill,
+  ruler = "scrub",
   magnet = true,
   glide = 60,
   composer: composerProp,
@@ -224,6 +253,7 @@ export default function Rewind({
   const [drag, setDrag] = useState<number | null>(null); // message under the handle while dragging
   const [hover, setHover] = useState<number | null>(null);
   const [view, setView] = useState<RewindMode>(mode);
+  const [style, setStyle] = useState<RewindRuler>(ruler);
   const [open, setOpen] = useState(defaultOpen ?? !composer);
   const [text, setText] = useState("");
 
@@ -234,18 +264,23 @@ export default function Rewind({
     setHistory([]);
   }
   useEffect(() => setView(mode), [mode]);
+  useEffect(() => setStyle(ruler), [ruler]);
 
   const { all, pos } = path;
   const len = all.length;
-  const at = Math.min(len, drag ?? pos);
+  const trim = style === "trim";
+  // How many messages the ruler covers. Trimmed, it fits only what you kept; it holds still while you drag.
+  const span = trim ? pos : len;
+  const at = Math.min(span, drag ?? pos);
   const keys = all.flatMap((m, i) => (m.checkpoint ? [i + 1] : []));
   // Without key moments there is nothing to filter, so show every message.
   const shown: RewindMode = keys.length ? view : "messages";
 
   /** Where message n sits on the ruler, 0–1. Key moments are spread evenly in their own view. */
   const frac = (n: number) => {
-    if (shown !== "checkpoints") return len > 1 ? (n - 1) / (len - 1) : 1;
-    const stops = keys[keys.length - 1] === len ? keys : [...keys, len];
+    if (n >= span) return 1;
+    if (shown !== "checkpoints") return (n - 1) / (span - 1);
+    const stops = [...keys.filter((k) => k < span), span];
     if (stops.length < 2) return 1;
     const i = stops.findIndex((k) => k >= n);
     if (i <= 0) return 0;
@@ -256,6 +291,7 @@ export default function Rewind({
 
   const barRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const tickRefs = useRef<(HTMLElement | null)[]>([]);
   const dragRef = useRef<number | null>(null);
@@ -268,6 +304,8 @@ export default function Rewind({
   const controls = useRef<AnimationPlaybackControls | null>(null);
   const paint = (v: number) => {
     if (handleRef.current) handleRef.current.style.left = left(v);
+    // The trim frame ends where the handle ends.
+    if (frameRef.current) frameRef.current.style.width = `calc(${PAD + 13}px + ${v} * (100% - ${PAD * 2}px))`;
     for (let n = 1; n <= len; n++) {
       const tick = tickRefs.current[n];
       if (!tick) continue;
@@ -285,7 +323,7 @@ export default function Rewind({
       controls.current = animate(x, target, { type: "spring", stiffness, damping: 2 * Math.sqrt(stiffness), restDelta: 0.0005 });
     }
     paint(x.get());
-  }, [target, len, shown, open, reduced, glide]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [target, len, span, style, shown, open, reduced, glide]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* keep the current message in view, following the fold as it happens */
   useEffect(() => {
@@ -366,12 +404,12 @@ export default function Rewind({
   const nearest = (clientX: number) => {
     const r = barRef.current!.getBoundingClientRect();
     const f = (clientX - r.left - PAD) / (r.width - PAD * 2);
-    let best = len;
-    for (let n = 1; n <= len; n++) {
-      if (shown === "checkpoints" && !keys.includes(n) && n !== len) continue;
+    let best = span;
+    for (let n = 1; n <= span; n++) {
+      if (shown === "checkpoints" && !keys.includes(n) && n !== span) continue;
       if (Math.abs(frac(n) - f) < Math.abs(frac(best) - f)) best = n;
     }
-    if (shown === "both" && magnet) return keys.find((k) => Math.abs(frac(k) - f) < 0.022) ?? best;
+    if (shown === "both" && magnet) return keys.find((k) => k <= span && Math.abs(frac(k) - f) < 0.022) ?? best;
     return best;
   };
   const dragTo = (n: number | null) => {
@@ -396,14 +434,14 @@ export default function Rewind({
     const step = e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : 0;
     let n = pos;
     if (e.key === "Home") n = shown === "checkpoints" ? keys[0]! : 1;
-    else if (e.key === "End") n = len;
+    else if (e.key === "End") n = span;
     else if (step) {
       n = pos + step;
-      while (shown === "checkpoints" && n > 0 && n < len && !keys.includes(n)) n += step;
+      while (shown === "checkpoints" && n > 0 && n < span && !keys.includes(n)) n += step;
     } else return;
     e.preventDefault();
     setHover(null);
-    if (n >= 1 && n <= len) moveTo(n);
+    if (n >= 1 && n <= span) moveTo(n);
   };
 
   /* ── demo loop: rewind, let the later messages fold away, undo ── */
@@ -447,11 +485,11 @@ export default function Rewind({
   };
 
   /* ── what the top row says ── */
-  const focus = Math.min(len, drag ?? hover ?? pos);
+  const focus = Math.min(span, drag ?? hover ?? pos);
   const message = all[focus - 1];
   const moment = shown !== "messages" ? message?.checkpoint : undefined;
   const label = !message ? "" : moment ? [message.time, moment.label].filter(Boolean).join(" · ") : snippet(message);
-  const count = `${at}/${len}`;
+  const count = `${at}/${span}`;
   const t = (duration: number, delay = 0) => (reduced ? { duration: 0 } : { duration, delay, ease: EASE });
 
   return (
@@ -514,9 +552,9 @@ export default function Rewind({
               tabIndex={0}
               aria-label="Rewind conversation"
               aria-valuemin={1}
-              aria-valuemax={len}
+              aria-valuemax={span}
               aria-valuenow={at}
-              aria-valuetext={`Message ${at} of ${len}. ${label}`}
+              aria-valuetext={`Message ${at} of ${span}. ${label}`}
               onPointerDown={onDown}
               onPointerMove={onMove}
               onPointerUp={onUp}
@@ -525,11 +563,12 @@ export default function Rewind({
               onKeyDown={onKey}
               className={`relative mt-2.5 h-12 touch-none rounded-full bg-(--s-soft)/60 outline-offset-2 outline-(--s-ink) select-none focus-visible:outline-2 ${drag != null ? "cursor-grabbing" : "cursor-grab"}`}
             >
+              {trim && <div ref={frameRef} aria-hidden style={{ width: `calc(${PAD + 13}px + ${frac(at)} * (100% - ${PAD * 2}px))` }} className="pointer-events-none absolute inset-y-1.5 left-1.5 rounded-full border border-(--s-ink)/45" />}
               <AnimatePresence initial={false}>
                 {all.map((m, i) => {
                   const n = i + 1;
                   const key = shown !== "messages" && !!m.checkpoint;
-                  const visible = shown !== "checkpoints" || key;
+                  const visible = (shown !== "checkpoints" || key) && n <= span;
                   const lit = n === hover;
                   return (
                     <motion.span
@@ -608,18 +647,9 @@ export default function Rewind({
       </div>
 
       {showViews && (
-        <div role="group" aria-label="View" className="mx-auto mt-8 flex w-fit gap-0.5 rounded-full bg-(--s-soft) p-0.5">
-          {VIEWS.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              aria-pressed={view === v.id}
-              onClick={() => setView(v.id)}
-              className={`h-8 cursor-pointer rounded-full px-3.5 text-[13px] font-medium outline-offset-2 outline-(--s-ink) transition-colors focus-visible:outline-2 ${view === v.id ? "bg-(--s-card) text-(--s-ink)" : "text-current/55 hover:text-(--s-ink)"}`}
-            >
-              {v.label}
-            </button>
-          ))}
+        <div className="mt-8 flex flex-wrap justify-center gap-2">
+          <Segmented label="View" options={VIEWS} value={view} onChange={setView} />
+          <Segmented label="Ruler" options={RULERS} value={style} onChange={setStyle} />
         </div>
       )}
     </div>

@@ -981,6 +981,26 @@
           }
         },
         {
+          "name": "ruler",
+          "type": "\"scrub\" | \"trim\"",
+          "default": "scrub",
+          "description": "Scrub keeps the whole chat on the ruler. Trim resizes it to what you kept when you let go.",
+          "control": {
+            "kind": "switch",
+            "label": "Ruler",
+            "options": [
+              {
+                "value": "scrub",
+                "label": "Scrub"
+              },
+              {
+                "value": "trim",
+                "label": "Trim"
+              }
+            ]
+          }
+        },
+        {
           "name": "magnet",
           "type": "boolean",
           "default": true,
@@ -1049,7 +1069,7 @@
           "name": "showViews",
           "type": "boolean",
           "default": true,
-          "description": "The All prompts / Key moments / Both switch under the card. Off in compact mode."
+          "description": "The view and ruler switches under the card. Off in compact mode."
         },
         {
           "name": "defaultOpen",

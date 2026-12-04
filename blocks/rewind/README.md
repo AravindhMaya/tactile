@@ -47,6 +47,7 @@ import Rewind from "@/components/rewind/Rewind";
 | --- | --- | --- | --- |
 | `messages` | `RewindMessage[]` | sample chat | `{ role, text, time?, preview?, checkpoint?: { label } }`. A checkpoint is a key moment. |
 | `mode` | `"messages" \| "checkpoints" \| "both"` | `"both"` | All prompts, Key moments or Both. With no checkpoints it shows every message. |
+| `ruler` | `"scrub" \| "trim"` | `"scrub"` | Scrub keeps the whole chat on the ruler. Trim resizes it to what you kept when you let go. |
 | `magnet` | `boolean` | `true` | In Both, pull the handle onto nearby key moments. |
 | `glide` | `number` | `60` | 0–100. How softly the handle follows your finger. 0 is instant. |
 | `fill` | `"light" \| "dark"` | inherit | Colour scheme. |
