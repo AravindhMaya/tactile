@@ -58,6 +58,14 @@ export const ICONS = {
     dot(0, 0),
   ]),
   orbit: icon(1.8, (t) => [oval(0, 0, 19), oval(0, 0, 19, 19, -0.3 + turn(t, 1.8) * TAU, 1.5), oval(0, 0, 5 * swing(t, 0.9) + 0.02)]),
+  spokes: icon(1.2, (t) => {
+    const spin = (t / 1.2) * PI; // half a turn per period, constant speed
+    const spoke = (deg: number) => {
+      const a = (deg * PI) / 180 + spin, x = cos(a) * 20, y = sin(a) * 20;
+      return path([x, y], [-x, -y]);
+    };
+    return [spoke(-90), spoke(-30), spoke(-150)];
+  }),
   globe: icon(2.4, (t) => [oval(0, 0, 20), path([-20, 0], [20, 0]), oval(0, 0, 9 + 8 * swing(t, 2.4), 20)]),
   magnifier: icon(2, (t) => {
     const a = turn(t, 2) * TAU, x = -3 + sin(a) * 4, y = -3 + (1 - cos(a)) * 3;
@@ -76,7 +84,7 @@ export const ICONS = {
     return [curve((u) => [22 * sin(u * TAU), -14 * cos(u * TAU) * abs(cos(u * TAU)) ** 0.2]), oval(x, 0, 7), dot(x, 0)];
   }),
   pencil: icon(2, (t) => {
-    const k = swing(t, 2), x = -9 + k * 10, y = 11;
+    const k = swing(t, 2), x = -12 + k * 10, y = 11;
     return [
       path([x + 20, y - 30], [x + 28, y - 23], [x + 10, y - 3], [x, y], [x + 3, y - 10], [x + 20, y - 30]),
       path([-20, 19], [k * 20, 19]),
@@ -116,7 +124,7 @@ export type IconName = keyof typeof ICONS;
 
 /** What each agent state says, which icons it may use (first is the default) and which stroke moves first. */
 export const STATES: Record<GlyphState, { label: string; text: string; icons: IconName[]; lead: Trio<number> }> = {
-  thinking: { label: "Thinking", text: "Thinking it through", icons: ["loop", "orbit"], lead: [1, 0, 2] },
+  thinking: { label: "Thinking", text: "Thinking it through", icons: ["loop", "orbit", "spokes"], lead: [1, 0, 2] },
   searching: { label: "Searching", text: "Searching the web", icons: ["globe", "magnifier"], lead: [0, 1, 2] },
   reading: { label: "Reading", text: "Reading files", icons: ["page", "eye"], lead: [1, 0, 2] },
   writing: { label: "Writing", text: "Writing the reply", icons: ["pencil", "reply"], lead: [1, 2, 0] },
