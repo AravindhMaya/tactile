@@ -14,6 +14,8 @@ export interface AgentGlyphProps {
   effect?: "mono" | "gradient";
   fill?: "light" | "dark";
   stroke?: boolean;
+  /** No pill: icon and text sit left-aligned, in line with a chat answer. */
+  bare?: boolean;
   /** Icon size in px. */
   size?: number;
   /** Hide the state and icon pickers. */
@@ -27,7 +29,7 @@ const DEMO: GlyphState[] = ["thinking", "searching", "reading", "writing", "runn
 const ALL = Object.keys(STATES) as GlyphState[];
 
 export default function AgentGlyph({
-  state, icons, text, effect = "mono", fill = "light", stroke = true, size = 28, compact = false, keyboard = "self", className = "",
+  state, icons, text, effect = "mono", fill = "light", stroke = true, bare = false, size = 28, compact = false, keyboard = "self", className = "",
 }: AgentGlyphProps) {
   const [demo, setDemo] = useState(0);
   const [held, setHeld] = useState<GlyphState | null>(null);
@@ -93,7 +95,7 @@ export default function AgentGlyph({
   return (
     <div
       data-theme={fill}
-      className={`flex w-full flex-col items-center text-tactile-ink ${compact ? "" : "self-stretch"} ${className}`}
+      className={`flex w-full flex-col items-center text-tactile-ink ${compact ? "" : "self-stretch"} ${bare ? "!items-start" : ""} ${className}`}
       onKeyDown={(e) => {
         if (keyboard === "off" || state || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
         e.preventDefault();
@@ -102,7 +104,7 @@ export default function AgentGlyph({
     >
       <style>{`@keyframes agent-glyph-shimmer{from{background-position:100% 0}to{background-position:-50% 0}}`}</style>
       <div className={compact ? "" : "flex flex-1 items-center"}>
-        <div className={`inline-flex items-center gap-3 rounded-full bg-tactile-card py-3 ${line ? "pr-6 pl-4" : "px-3"} ${stroke ? "border border-tactile-line" : ""}`}>
+        <div className={`inline-flex items-center gap-3 ${bare ? "py-1" : `rounded-full bg-tactile-card py-3 ${line ? "pr-6 pl-4" : "px-3"} ${stroke ? "border border-tactile-line" : ""}`}`}>
           <svg ref={svg} viewBox="-28 -28 56 56" width={size} height={size} fill="none" strokeWidth={4.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <defs>
               <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="-22" y1="-22" x2="22" y2="22">

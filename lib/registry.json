@@ -1366,6 +1366,7 @@
           "title": "An agent run",
           "description": "The status line follows each step of the answer.",
           "props": {
+            "bare": true,
             "compact": true
           },
           "app": {
@@ -1389,6 +1390,7 @@
           "title": "Waiting for you",
           "description": "The same icon settles into a pause when it needs approval.",
           "props": {
+            "bare": true,
             "state": "approval",
             "compact": true
           },
@@ -1450,6 +1452,7 @@
             ]
           }
         },
+        {"name": "bare", "type": "boolean", "default": false, "description": "No pill; icon and text sit left-aligned, in line with a chat answer."},
         {
           "name": "stroke",
           "type": "boolean",
