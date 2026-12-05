@@ -8,9 +8,9 @@ import { useMarkerSpots } from "./useLayout";
 import type { Threads } from "./useThreads";
 
 /** Everything layered over the chat: markers, the open side window and Undo. */
-export function Notes({ rootRef, threads, layout, compact }: { rootRef: RefObject<HTMLElement | null>; threads: Threads; layout: Layout; compact: boolean }) {
+export function Notes({ rootRef, threads, layout, compact, version }: { version: number; rootRef: RefObject<HTMLElement | null>; threads: Threads; layout: Layout; compact: boolean }) {
   const { open, removed } = threads;
-  const spots = useMarkerSpots(rootRef, threads.threads);
+  const spots = useMarkerSpots(rootRef, threads.threads, version);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [focusUndo, setFocusUndo] = useState(false);
   const focused = useCallback(() => setFocusId(null), []);

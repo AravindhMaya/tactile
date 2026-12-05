@@ -346,6 +346,11 @@
       ],
       "files": [
         {
+          "path": "registry/lookup/LookupLayer.tsx",
+          "type": "registry:component",
+          "target": "components/lookup/LookupLayer.tsx"
+        },
+        {
           "path": "registry/lookup/Lookup.tsx",
           "type": "registry:component",
           "target": "components/lookup/Lookup.tsx"

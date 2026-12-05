@@ -2228,8 +2228,9 @@
         "height": 540
       },
       "description": "Select any words in an answer and ask about them on the side.",
-      "longDescription": "A side conversation anchored to the exact words you select. Ask, watch the reply stream, then minimize it to a small note on the text. The main chat never moves, and the side questions stay out of its context.",
+      "longDescription": "Add side conversations to your own chat. Wrap it in LookupLayer, and readers can select any words in an answer, ask about them, and keep the thread as a note. Your chat never moves, and side questions stay out of its context.",
       "howItWorks": [
+        "Wrap your chat's scroll area in LookupLayer and give each answer data-message-id. Your messages, Markdown and composer stay yours. Save notes with onThreadsChange and restore them with initialThreads. The preview is a small demo chat built on the same layer.",
         "Select words in an answer and press Ask about this. The excerpt is saved with a little text on each side, so it can be found again if the answer is re-rendered. It is painted with the CSS Custom Highlight API, which adds no elements, so nothing re-wraps and copying stays clean.",
         "The side window floats beside the excerpt, or opens as a bottom sheet on a phone. Your onAsk gets the question, the excerpt, the source message and this thread's history, and can return text or a stream. Stop and Retry are built in.",
         "Minimize, press Escape or click outside and the thread becomes a marker above the excerpt, with a count and a pulse while a reply is still coming. Reopen it with a click, or delete it and Undo within six seconds."
@@ -2318,6 +2319,11 @@
       ],
       "component": "Lookup",
       "files": [
+        {
+          "source": "blocks/lookup/LookupLayer.tsx",
+          "target": "components/lookup/LookupLayer.tsx",
+          "type": "registry:component"
+        },
         {
           "source": "blocks/lookup/Lookup.tsx",
           "target": "components/lookup/Lookup.tsx",

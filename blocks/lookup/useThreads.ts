@@ -23,9 +23,12 @@ const idOf = (a: Anchor) => `${a.messageId}:${a.start}-${a.end}`;
 
 export const isBusy = (t: SideThread) => ["thinking", "streaming"].includes(t.messages.at(-1)?.status ?? "");
 
+const asStopped = (t: SideThread): SideThread => ({ ...t, messages: t.messages.map((m) => (m.status === "thinking" || m.status === "streaming" ? { ...m, status: "stopped" } : m)) });
+
 /** One side thread per excerpt, kept apart from the main chat. Replies keep running while minimized. */
-export function useThreads(onAsk: OnAsk) {
-  const [threads, setThreads] = useState<SideThread[]>([]);
+export function useThreads(onAsk: OnAsk, initial: SideThread[] = []) {
+  // A reply cannot resume after a reload, so restored ones show as stopped, with Retry.
+  const [threads, setThreads] = useState<SideThread[]>(() => initial.map(asStopped));
   const [openId, setOpenId] = useState<string | null>(null);
   const [removed, setRemoved] = useState<SideThread | null>(null);
   // False for a preview note, which must not take focus or react to clicks elsewhere.

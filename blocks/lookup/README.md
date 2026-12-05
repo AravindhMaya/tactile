@@ -18,16 +18,17 @@ npx shadcn@latest add https://tactile-beta.vercel.app/r/lookup.json
 
 By hand: `npm install motion lucide-react`, then copy every `.ts` and `.tsx` file in this folder except the tests. Needs Tailwind CSS v4. Add the `--tactile-*` tokens to your global CSS (or pass `fill`).
 
-## Usage
+## Add it to your chat
+
+Wrap the chat's scroll area and mark each answer with `data-message-id`. Everything else stays yours.
 
 ```tsx
-import Lookup from "@/components/lookup/Lookup";
+import LookupLayer from "@/components/lookup/LookupLayer";
 
-<Lookup
-  messages={[
-    { id: "1", role: "user", text: "How do I make this feel instant?" },
-    { id: "2", role: "assistant", text: "Start with optimistic updates." },
-  ]}
+<LookupLayer
+  className="h-full"
+  initialThreads={saved}
+  onThreadsChange={save}
   onAsk={async function* (prompt, { anchor, messageText, history, signal }) {
     const res = await fetch("/api/ask", {
       method: "POST",
@@ -37,12 +38,41 @@ import Lookup from "@/components/lookup/Lookup";
     if (!res.ok || !res.body) throw new Error("Request failed");
     yield* res.body.pipeThrough(new TextDecoderStream());
   }}
-/>
+>
+  <YourScrollingChat>
+    {messages.map((m) => (
+      <div key={m.id} data-message-id={m.role === "assistant" ? m.id : undefined}>
+        <YourMarkdown text={m.text} />
+      </div>
+    ))}
+  </YourScrollingChat>
+</LookupLayer>
 ```
 
-Without `onAsk`, a canned demo reply plays. `messages` are plain text; blank lines separate paragraphs.
+- Give the layer a bounded height, with scrolling inside it.
+- Leave 64px free to the right of answers for margin notes. Without it, notes become dots on the text.
+- Message ids must be stable. For keyboard users, put `tabIndex={0}` on paragraphs: Enter selects one.
+- `onThreadsChange` fires on every streamed chunk, so debounce slow storage.
+- Without `onAsk`, a canned demo reply plays.
 
-## Props
+| Layer prop | Description |
+| --- | --- |
+| `onAsk`, `onPick`, `speed`, `layout`, `fill` | As in the table below. |
+| `initialThreads` | Saved notes, read once on mount. |
+| `onThreadsChange` | `(threads) => void`, to save them. |
+| `compact`, `className` | Hide the quick chips; style the wrapper. |
+
+## Demo chat
+
+`Lookup` is a small plain-text chat built on the layer, used for the preview:
+
+```tsx
+import Lookup from "@/components/lookup/Lookup";
+
+<Lookup />
+```
+
+## Demo chat props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

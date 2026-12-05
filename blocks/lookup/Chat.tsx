@@ -1,16 +1,6 @@
 import { ArrowUp } from "lucide-react";
-import { type KeyboardEvent, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { LookupMessage } from "./data";
-import { selectContents } from "./useSelection";
-
-/** Enter selects the focused paragraph; Enter again presses the pill. */
-function onParagraphKey(e: KeyboardEvent<HTMLParagraphElement>) {
-  if (e.key !== "Enter") return;
-  e.preventDefault();
-  const root = e.currentTarget.closest("[data-lookup]");
-  if (window.getSelection()?.containsNode(e.currentTarget.firstChild!, true)) root?.querySelector<HTMLButtonElement>("[data-lookup-pill] button")?.focus();
-  else selectContents(e.currentTarget);
-}
 
 /** The main conversation. Assistant text is what people will select from. */
 export function Thread({ messages }: { messages: ReadonlyArray<LookupMessage> }) {
@@ -22,7 +12,7 @@ export function Thread({ messages }: { messages: ReadonlyArray<LookupMessage> })
             <span className="sr-only">{m.role === "user" ? "You: " : "Assistant: "}</span>
             <div data-message-id={m.role === "assistant" ? m.id : undefined} className="flex flex-col gap-3">
               {m.text.split("\n\n").map((p, i) => (
-                <p key={i} {...(m.role === "assistant" && { tabIndex: 0, onKeyDown: onParagraphKey, "aria-keyshortcuts": "Enter" })} className="rounded-sm outline-offset-4 outline-(--s-ink) focus-visible:outline-2">
+                <p key={i} {...(m.role === "assistant" && { tabIndex: 0, "aria-keyshortcuts": "Enter" })} className="rounded-sm outline-offset-4 outline-(--s-ink) focus-visible:outline-2">
                   {p}
                 </p>
               ))}

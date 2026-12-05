@@ -61,14 +61,15 @@ export function useSelection(rootRef: RefObject<HTMLElement | null>) {
       update();
     };
     root.addEventListener("pointerdown", down);
-    root.addEventListener("scroll", update, true);
+    // Capture on window: the chat, or the page around it, may be what scrolls.
+    window.addEventListener("scroll", update, true);
     document.addEventListener("pointerup", up);
     document.addEventListener("pointercancel", up);
     document.addEventListener("selectionchange", update);
     window.addEventListener("resize", update);
     return () => {
       root.removeEventListener("pointerdown", down);
-      root.removeEventListener("scroll", update, true);
+      window.removeEventListener("scroll", update, true);
       document.removeEventListener("pointerup", up);
       document.removeEventListener("pointercancel", up);
       document.removeEventListener("selectionchange", update);
@@ -82,6 +83,26 @@ export function useSelection(rootRef: RefObject<HTMLElement | null>) {
 /** Keyboard route: select a whole paragraph. */
 export function selectContents(el: Element) {
   window.getSelection()?.selectAllChildren(el);
+}
+
+/** Bumps when answer text changes (streaming, re-rendered Markdown), so notes can re-find it. */
+export function useContentVersion(rootRef: RefObject<HTMLElement | null>) {
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const answer = (node: Node) => {
+      const el = node instanceof Element ? node : node.parentElement;
+      return !!el?.closest("[data-message-id]") || !!el?.querySelector("[data-message-id]");
+    };
+    // Our own overlays sit outside answers, so they never trigger this.
+    const observer = new MutationObserver((records) => {
+      if (records.some((r) => (r.target !== root && !!(r.target instanceof Element ? r.target : r.target.parentElement)?.closest("[data-message-id]")) || [...r.addedNodes].some(answer))) setVersion((v) => v + 1);
+    });
+    observer.observe(root, { subtree: true, childList: true, characterData: true });
+    return () => observer.disconnect();
+  }, [rootRef]);
+  return version;
 }
 
 const NAME = "tactile-lookup";
