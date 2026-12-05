@@ -113,7 +113,7 @@ function Screen({ scene, children }: { scene: ContextScene; children?: ReactNode
 /** The block inside real AI-product moments, each with the exact props to copy. */
 export default function ContextScenes({ block }: { block: Block }) {
   return (
-    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 xl:grid-cols-3">
       {block.contexts.map((scene) => {
         const recipe = recipeFor(block, scene);
         return (

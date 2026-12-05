@@ -85,26 +85,28 @@ export function Transport({
   onReset: () => void;
 }) {
   return (
-    <div className="flex items-center justify-center gap-3">
-      <button
-        type="button"
-        onClick={onToggle}
-        disabled={!running && !canStart}
-        aria-keyshortcuts="Space"
-        className="inline-flex h-14 min-w-36 items-center justify-center gap-2 rounded-full bg-tick-ink px-7 text-base font-medium text-tick-card transition-opacity hover:opacity-90 disabled:opacity-35"
-      >
-        {running ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
-        {running ? "Pause" : "Start"}
-      </button>
-      <button
-        type="button"
-        onClick={onReset}
-        aria-keyshortcuts="R"
-        className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-tick-soft px-6 text-base font-medium text-tick-ink transition-colors hover:bg-tick-line"
-      >
-        <RotateCcw size={18} aria-hidden="true" />
-        Reset
-      </button>
+    <div className="@container w-full">
+      <div className="flex items-center justify-center gap-3 @max-[270px]:gap-2">
+        <button
+          type="button"
+          onClick={onToggle}
+          disabled={!running && !canStart}
+          aria-keyshortcuts="Space"
+          className="inline-flex h-14 min-w-36 items-center justify-center gap-2 rounded-full bg-tick-ink px-7 @max-[270px]:min-w-0 @max-[270px]:px-3.5 text-base font-medium text-tick-card transition-opacity hover:opacity-90 disabled:opacity-35"
+        >
+          {running ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
+          {running ? "Pause" : "Start"}
+        </button>
+        <button
+          type="button"
+          onClick={onReset}
+          aria-keyshortcuts="R"
+          className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-tick-soft px-6 @max-[270px]:px-3.5 text-base font-medium text-tick-ink transition-colors hover:bg-tick-line"
+        >
+          <RotateCcw size={18} aria-hidden="true" />
+          Reset
+        </button>
+      </div>
     </div>
   );
 }
