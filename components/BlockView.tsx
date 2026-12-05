@@ -162,7 +162,7 @@ export default function BlockView({ slug }: { slug: string }) {
       ) : view === "context" ? (
         <section aria-label={`${block.name} in context`} className="mt-5">
           <p className="mb-4 max-w-2xl text-[15px] text-tactile-muted">
-            {block.name} inside real moments from AI products. Each scene is live, with the exact props to copy.
+            See where {block.name} belongs in a real AI product, on desktop and on a phone. Each scene is live, with the exact props to copy.
           </p>
           <ContextScenes block={block} />
         </section>

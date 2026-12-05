@@ -24,7 +24,7 @@ function Scene({ block, scene }: { block: Block; scene: ContextScene }) {
     const screen = (
       <div className="flex h-full min-h-0 w-full flex-col bg-tactile-card">
         <TitleBar title={scene.heading} subtitle={scene.caption} />
-        <div className="min-h-0 flex-1">{live}</div>
+        <div className="mx-auto min-h-0 w-full max-w-[640px] flex-1">{live}</div>
       </div>
     );
     return scene.scene === "app" ? screen : <Phone>{screen}</Phone>;
@@ -87,7 +87,7 @@ function Screen({ scene, children }: { scene: ContextScene; children?: ReactNode
   return (
     <div className="flex h-full min-h-0 w-full flex-col bg-tactile-card text-[13px] leading-[1.55] text-tactile-ink">
       <TitleBar title={scene.app?.title} subtitle={scene.app?.subtitle} />
-      <div className="flex min-h-0 flex-1 flex-col justify-end gap-3 overflow-hidden px-4 py-3">
+      <div className="mx-auto flex min-h-0 w-full max-w-[560px] flex-1 flex-col justify-end gap-3 overflow-hidden px-4 py-3">
         {/* Older turns are quieter, so the eye lands on the block. */}
         {scene.before && (
           <div className="flex min-h-0 flex-col justify-end gap-3 overflow-hidden opacity-45 [mask-image:linear-gradient(to_bottom,transparent,#000_40px)]">
@@ -99,7 +99,7 @@ function Screen({ scene, children }: { scene: ContextScene; children?: ReactNode
         {children && <div className="shrink-0">{children}</div>}
       </div>
       {!scene.composer && (
-        <div aria-hidden="true" className="mx-3 mb-3 flex h-12 shrink-0 items-center justify-between rounded-full border border-tactile-line pr-1.5 pl-4 text-tactile-muted">
+        <div aria-hidden="true" className="mx-auto mb-3 flex h-12 w-[calc(100%-1.5rem)] max-w-[536px] shrink-0 items-center justify-between rounded-full border border-tactile-line pr-1.5 pl-4 text-tactile-muted">
           <span>Reply</span>
           <span className="grid size-9 place-items-center rounded-full bg-tactile-ink text-tactile-card opacity-25">
             <ArrowUp size={17} />
@@ -110,19 +110,44 @@ function Screen({ scene, children }: { scene: ContextScene; children?: ReactNode
   );
 }
 
+const isPhone = (scene: ContextScene) => scene.scene === "phone" || scene.scene === "app-phone";
+
+/** A desktop window around the scene. Below 640px the bar is dropped: a phone has no window. */
+function Window({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-full flex-col overflow-hidden rounded-[22px] border border-tactile-line bg-tactile-card">
+      <div aria-hidden="true" className="flex h-9 shrink-0 items-center gap-1.5 border-b border-tactile-line px-4 max-sm:hidden">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="size-2.5 rounded-full bg-tactile-line" />
+        ))}
+      </div>
+      <div className="min-h-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
 /** The block inside real AI-product moments, each with the exact props to copy. */
 export default function ContextScenes({ block }: { block: Block }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-3">
       {block.contexts.map((scene) => {
         const recipe = recipeFor(block, scene);
         return (
-          <article key={scene.title} aria-label={scene.title} className="flex flex-col rounded-[28px] bg-tactile-bg p-2">
-            <div className={`overflow-hidden rounded-[22px] h-[560px]`}>
-              <Scene block={block} scene={scene} />
+          <article key={scene.title} aria-label={scene.title} className={`flex min-w-0 flex-col rounded-[28px] bg-tactile-bg p-2 ${isPhone(scene) ? "" : "lg:col-span-2"}`}>
+            <div className="h-[560px] overflow-hidden rounded-[22px]">
+              {isPhone(scene) ? (
+                <Scene block={block} scene={scene} />
+              ) : (
+                <Window>
+                  <Scene block={block} scene={scene} />
+                </Window>
+              )}
             </div>
             <div className="flex flex-1 flex-col gap-2 p-3">
-              <h3 className="text-base font-semibold text-tactile-ink">{scene.title}</h3>
+              <h3 className="text-base font-semibold text-tactile-ink">
+                <span className="font-medium text-tactile-muted">{isPhone(scene) ? "Phone" : "Desktop"} · </span>
+                {scene.title === "On a phone" ? "On the go" : scene.title}
+              </h3>
               <p className="text-sm text-tactile-muted">{scene.description}</p>
               <pre data-recipe className="tactile-code rounded-2xl bg-tactile-card p-3 break-words whitespace-pre-wrap text-tactile-ink">
                 <code>{recipe}</code>

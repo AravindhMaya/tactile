@@ -46,33 +46,6 @@
       ],
       "contexts": [
         {
-          "scene": "chat",
-          "title": "An agent run",
-          "description": "A live stopwatch under the step the agent is on.",
-          "props": {
-            "defaultMode": "stopwatch",
-            "compact": true,
-            "showModes": false,
-            "autoStart": true
-          },
-          "lead": "Refactor billing and run the tests.",
-          "app": {
-            "title": "Coding agent",
-            "subtitle": "billing-service"
-          },
-          "before": [
-            {
-              "role": "user",
-              "text": "The billing code is getting messy."
-            },
-            {
-              "role": "assistant",
-              "text": "Three files repeat the same tax logic. I can pull it into one helper."
-            }
-          ],
-          "reply": "Running tests, step 3 of 5."
-        },
-        {
           "scene": "dialog",
           "title": "A usage limit",
           "description": "The countdown says exactly when you can continue.",
@@ -686,37 +659,6 @@
           ]
         },
         {
-          "scene": "dialog",
-          "title": "A long task",
-          "description": "One line of status while the product waits.",
-          "props": {
-            "variant": "ticker",
-            "fill": "dark",
-            "compact": true
-          },
-          "heading": "Applying your changes",
-          "caption": "This can take a minute",
-          "action": "Run in background",
-          "app": {
-            "title": "Coding agent",
-            "subtitle": "billing-service"
-          },
-          "before": [
-            {
-              "role": "user",
-              "text": "The billing code is getting messy."
-            },
-            {
-              "role": "assistant",
-              "text": "Three files repeat the same tax logic. I can pull it into one helper."
-            },
-            {
-              "role": "user",
-              "text": "Apply it to all three files."
-            }
-          ]
-        },
-        {
           "scene": "phone",
           "title": "On a phone",
           "description": "Tap the stack to see every step.",
@@ -1039,16 +981,6 @@
         }
       ],
       "contexts": [
-        {
-          "scene": "app",
-          "title": "A planning chat",
-          "description": "The full chat. Tap the clock to switch the ruler on, then drag back.",
-          "props": {
-            "screen": true
-          },
-          "heading": "Trip planner",
-          "caption": "Lisbon, five days in May"
-        },
         {
           "scene": "app",
           "title": "A coding session",
@@ -1451,33 +1383,6 @@
             }
           ],
           "lead": "Find out why and fix it."
-        },
-        {
-          "scene": "dialog",
-          "title": "A long task",
-          "description": "Colour marks the moment each step changes.",
-          "props": {
-            "fill": "dark",
-            "effect": "gradient",
-            "compact": true
-          },
-          "heading": "Applying your changes",
-          "caption": "This can take a minute",
-          "action": "Run in background",
-          "app": {
-            "title": "Coding agent",
-            "subtitle": "search-service"
-          },
-          "before": [
-            {
-              "role": "user",
-              "text": "Search results are slow."
-            },
-            {
-              "role": "assistant",
-              "text": "I'll check how the query is built."
-            }
-          ]
         },
         {
           "scene": "phone",
@@ -2268,32 +2173,6 @@
           },
           "heading": "Assistant",
           "caption": "Interface advice"
-        },
-        {
-          "scene": "app",
-          "title": "A coding answer",
-          "description": "Check one term without derailing the fix.",
-          "props": {
-            "screen": true,
-            "view": "minimized",
-            "demoQuote": "debounce"
-          },
-          "heading": "Coding agent",
-          "caption": "search-box",
-          "demo": {
-            "messages": [
-              {
-                "id": "q",
-                "role": "user",
-                "text": "Why does my search box fire so many requests?"
-              },
-              {
-                "id": "a",
-                "role": "assistant",
-                "text": "Every keystroke starts a new request. Add a debounce so it waits until typing pauses.\n\nAlso cancel the previous request, so a slow reply cannot overwrite a newer one."
-              }
-            ]
-          }
         },
         {
           "scene": "app-phone",
