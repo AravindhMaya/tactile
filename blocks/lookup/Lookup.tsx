@@ -40,7 +40,7 @@ export interface LookupProps {
   compact?: boolean;
   /** Play the whole flow on a loop until the reader steps in. On by default in compact tiles. */
   autoplay?: boolean;
-  /** Show a sample pick and a line of help, for first-time readers. */
+  /** Animate the first move, for first-time readers. */
   showHint?: boolean;
   className?: string;
 }
@@ -65,16 +65,10 @@ export default function Lookup({ messages = DEMO_MESSAGES, fill, onSend, onPick,
   const frame = screen ? "h-full min-h-0" : `rounded-[28px] border border-(--s-line) ${compact ? "h-[470px]" : "h-[520px]"}`;
   return (
     <div data-theme={fill} style={tokens(fill)} className={`flex w-full min-w-0 flex-col self-stretch text-(--s-ink) ${screen ? "h-full" : ""} ${className}`}>
-      <LayerView rootRef={rootRef} threads={threads} demoPick={demoPick ?? startPick} onPick={onPick} layout={layout} compact={compact} className={`flex w-full flex-col overflow-hidden bg-(--s-card) text-[15px] leading-[1.65] ${frame} ${screen || compact ? "" : showHint ? "mt-auto" : "my-auto"}`}>
+      <LayerView rootRef={rootRef} threads={threads} demoPick={demoPick ?? (startPick?.sweeping ? null : startPick)} sweep={startPick?.sweeping ? startPick.anchor : undefined} onPick={onPick} layout={layout} compact={compact} className={`flex w-full flex-col overflow-hidden bg-(--s-card) text-[15px] leading-[1.65] ${frame} ${screen || compact ? "" : "my-auto"}`}>
         <Thread messages={[...messages, ...sent]} />
         {!compact && <Composer onSend={send} />}
       </LayerView>
-      {showHint && (
-        <p className="mt-3 mb-auto text-center text-sm text-(--s-muted)">
-          <span className="pointer-coarse:hidden">Select any words in the answer to ask about them.</span>
-          <span className="hidden pointer-coarse:inline">Press and hold a word to ask about it.</span>
-        </p>
-      )}
       {(showViews ?? !(compact || screen)) && <Views view={threads.open ? "open" : threads.threads.length ? "minimized" : "select"} onView={show} />}
     </div>
   );

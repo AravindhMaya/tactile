@@ -43,8 +43,9 @@ export default function Rewind({
   const [hover, setHover] = useState<number | null>(null);
   const [view, setView] = useState<RewindMode>(mode);
   const [style, setStyle] = useState<RewindRuler>(ruler);
-  const [open, setOpen] = useState(defaultOpen ?? (showHint || !composer));
+  const [open, setOpen] = useState(defaultOpen ?? !composer);
   const [text, setText] = useState("");
+  const [found, setFound] = useState(false); // the history button has been used
 
   const [seen, setSeen] = useState(signature);
   if (seen !== signature) {
@@ -421,9 +422,13 @@ export default function Rewind({
                   type="button"
                   aria-pressed={open}
                   aria-label={open ? "Hide history" : "Show history"}
-                  onClick={() => setOpen((o) => !o)}
-                  className={`grid size-9 cursor-pointer place-items-center rounded-full outline-offset-2 outline-(--s-ink) transition-colors focus-visible:outline-2 ${open ? "bg-(--s-ink) text-(--s-card)" : "text-(--s-muted) hover:bg-(--s-soft) hover:text-(--s-ink)"}`}
+                  onClick={() => {
+                    setOpen((o) => !o);
+                    setFound(true);
+                  }}
+                  className={`relative grid size-9 cursor-pointer place-items-center rounded-full outline-offset-2 outline-(--s-ink) transition-colors focus-visible:outline-2 ${open ? "bg-(--s-ink) text-(--s-card)" : "text-(--s-muted) hover:bg-(--s-soft) hover:text-(--s-ink)"}`}
                 >
+                  {showHint && !found && !open && <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full border-2 border-(--s-ink) motion-safe:animate-ping" />}
                   <History size={18} aria-hidden />
                 </button>
                 <button type="submit" aria-label="Send" className="grid size-9 cursor-pointer place-items-center rounded-full bg-(--s-ink) text-(--s-card) outline-offset-2 outline-(--s-ink) focus-visible:outline-2">
@@ -434,13 +439,6 @@ export default function Rewind({
           )}
         </div>
       </div>
-
-      {showHint && (
-        <p className="mt-3 text-center text-sm text-(--s-muted)">
-          {open ? "Drag the number left to go back to an earlier message." : "Press the clock button to show the history."}
-          {open && <span className="pointer-coarse:hidden"> Arrow keys work too.</span>}
-        </p>
-      )}
 
       {showViews && (
         <div className="mt-8 flex flex-wrap justify-center gap-2">

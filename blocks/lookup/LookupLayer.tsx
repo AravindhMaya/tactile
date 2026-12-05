@@ -49,10 +49,13 @@ function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
 }
 
 /** The layer itself, for callers that own the thread state. */
-export function LayerView({ rootRef, threads, demoPick = null, children, fill, onPick, layout = "auto", compact = false, className = "" }: ViewProps & { rootRef: RefObject<HTMLDivElement | null>; threads: Threads; demoPick?: Picked | null }) {
+export function LayerView({ rootRef, threads, demoPick = null, sweep, children, fill, onPick, layout = "auto", compact = false, className = "" }: ViewProps & { rootRef: RefObject<HTMLDivElement | null>; threads: Threads; demoPick?: Picked | null; sweep?: Anchor }) {
   const { picked, clear } = useSelection(rootRef);
   const version = useContentVersion(rootRef);
-  const anchors = useMemo(() => (demoPick ? [...threads.anchors, demoPick.anchor] : threads.anchors), [threads.anchors, demoPick]);
+  const anchors = useMemo(() => {
+    const extra = demoPick?.anchor ?? sweep;
+    return extra ? [...threads.anchors, extra] : threads.anchors;
+  }, [threads.anchors, demoPick, sweep]);
   useHighlights(rootRef, anchors, version);
 
   const ask = ({ anchor }: Picked) => {

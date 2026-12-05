@@ -43,7 +43,7 @@ export interface RewindProps {
   showViews?: boolean;
   /** Name tooltips on Undo and Reset. Never shown in compact mode. */
   tooltips?: boolean;
-  /** Show a line of help and start with the ruler open, for first-time readers. */
+  /** Pulse the history button until it is first used. */
   showHint?: boolean;
   /** Start with the ruler open. Defaults to off; on where there is no reply box to switch it on from. */
   defaultOpen?: boolean;
