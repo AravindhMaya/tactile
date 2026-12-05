@@ -319,12 +319,12 @@ export default function Rewind({
           </AnimatePresence>
         </div>
 
-        <div className="border-t border-(--s-line) px-3.5 pt-2.5 pb-3.5">
+        <div className="@container border-t border-(--s-line) px-3.5 pt-2.5 pb-3.5">
           {/* the ruler */}
           <motion.div initial={false} animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0, y: open ? 0 : 10 }} transition={t(0.38)} inert={!open} className={open ? "" : "overflow-hidden"}>
-            <div className="grid grid-cols-[72px_minmax(0,1fr)_72px] items-center gap-2">
+            <div className="grid grid-cols-[72px_minmax(0,1fr)_72px] items-center gap-2 @max-[340px]:grid-cols-[1fr_auto] @max-[340px]:gap-y-1">
               <span className="pl-1 text-xs text-(--s-muted) tabular-nums">{count}</span>
-              <motion.span key={label} aria-hidden initial={reduced ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={t(0.18)} className="truncate text-center text-xs text-(--s-muted)">
+              <motion.span key={label} aria-hidden initial={reduced ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={t(0.18)} className="truncate text-center text-xs text-(--s-muted) @max-[340px]:order-last @max-[340px]:col-span-2">
                 {label}
               </motion.span>
               <div className="flex justify-end gap-2">
