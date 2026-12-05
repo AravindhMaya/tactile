@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { AskPill } from "./Controls";
 import { Notes } from "./Notes";
 import type { Layout } from "./SideWindow";
@@ -49,10 +49,11 @@ function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
 }
 
 /** The layer itself, for callers that own the thread state. */
-export function LayerView({ rootRef, threads, children, fill, onPick, layout = "auto", compact = false, className = "" }: ViewProps & { rootRef: RefObject<HTMLDivElement | null>; threads: Threads }) {
+export function LayerView({ rootRef, threads, demoPick = null, children, fill, onPick, layout = "auto", compact = false, className = "" }: ViewProps & { rootRef: RefObject<HTMLDivElement | null>; threads: Threads; demoPick?: Picked | null }) {
   const { picked, clear } = useSelection(rootRef);
   const version = useContentVersion(rootRef);
-  useHighlights(rootRef, threads.anchors, version);
+  const anchors = useMemo(() => (demoPick ? [...threads.anchors, demoPick.anchor] : threads.anchors), [threads.anchors, demoPick]);
+  useHighlights(rootRef, anchors, version);
 
   const ask = ({ anchor }: Picked) => {
     const message = rootRef.current?.querySelector(`[data-message-id="${CSS.escape(anchor.messageId)}"]`);
@@ -68,7 +69,7 @@ export function LayerView({ rootRef, threads, children, fill, onPick, layout = "
       {/* No box of its own: only gives the overlays their text colour. */}
       <div className="contents text-(--s-ink)">
         <Notes rootRef={rootRef} threads={threads} layout={layout} compact={compact} version={version} />
-        <AskPill picked={picked} onAsk={ask} />
+        <AskPill picked={picked ?? demoPick} onAsk={ask} />
       </div>
     </div>
   );

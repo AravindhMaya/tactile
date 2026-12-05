@@ -47,10 +47,12 @@ interface Props {
   scroll?: number;
   onScroll: (scroll: number | undefined) => void;
   onRetry: () => void;
+  /** Do not announce, for a preview that plays by itself. */
+  quiet?: boolean;
 }
 
 /** The side thread's messages. Follows new text unless the reader has scrolled up. */
-export function SideLog({ messages, scroll, onScroll, onRetry }: Props) {
+export function SideLog({ messages, scroll, onScroll, onRetry, quiet }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const follow = useRef(scroll === undefined);
   const count = useRef(messages.length);
@@ -69,6 +71,7 @@ export function SideLog({ messages, scroll, onScroll, onRetry }: Props) {
     <div
       ref={ref}
       role="log"
+      aria-live={quiet ? "off" : undefined}
       aria-label="Side thread"
       // Announce each reply once it has finished, not word by word.
       aria-busy={last?.status === "thinking" || last?.status === "streaming"}

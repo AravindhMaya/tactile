@@ -10,7 +10,8 @@ export interface Picked {
 
 const PILL = { half: 68, height: 36, gap: 8 };
 
-function read(root: HTMLElement, range: Range): Picked | null {
+/** The excerpt a range covers and where its button goes, if it is a valid, visible pick. */
+export function pickRange(root: HTMLElement, range: Range): Picked | null {
   const start = range.startContainer.parentElement?.closest<HTMLElement>("[data-message-id]");
   // Only a selection inside a single assistant message counts.
   if (!start || !root.contains(start) || !start.contains(range.endContainer)) return null;
@@ -49,7 +50,7 @@ export function useSelection(rootRef: RefObject<HTMLElement | null>) {
     let dragging = false;
     const update = () => {
       const s = window.getSelection();
-      setPicked(!dragging && s && s.rangeCount && !s.isCollapsed ? read(root, s.getRangeAt(0)) : null);
+      setPicked(!dragging && s && s.rangeCount && !s.isCollapsed ? pickRange(root, s.getRangeAt(0)) : null);
     };
     // Wait for the pointer to lift, so the pill does not chase the drag.
     const down = (e: PointerEvent) => {

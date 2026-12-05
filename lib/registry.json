@@ -2398,6 +2398,11 @@
           "source": "blocks/lookup/data.ts",
           "target": "components/lookup/data.ts",
           "type": "registry:lib"
+        },
+        {
+          "source": "blocks/lookup/useDemoLoop.ts",
+          "target": "components/lookup/useDemoLoop.ts",
+          "type": "registry:hook"
         }
       ],
       "props": [

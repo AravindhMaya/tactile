@@ -57,7 +57,7 @@ export function SideWindow({ layout, byReader, compact, rootRef, thread, onDraft
         </button>
       </div>
       <blockquote className="mx-2 line-clamp-2 shrink-0 border-l-2 border-(--s-line) pl-2.5 text-[13px] text-(--s-muted)">{thread.anchor.quote}</blockquote>
-      {thread.messages.length > 0 && <SideLog messages={thread.messages} scroll={thread.scroll} onScroll={onScroll} onRetry={onRetry} />}
+      {thread.messages.length > 0 && <SideLog quiet={!byReader} messages={thread.messages} scroll={thread.scroll} onScroll={onScroll} onRetry={onRetry} />}
       <div className="flex shrink-0 flex-wrap gap-1.5">
         {!compact && CHIPS.map((chip) => (
           <button key={chip} type="button" disabled={busy} onClick={() => onAsk(chip)} className="h-8 cursor-pointer in-data-sheet:h-10 disabled:cursor-default disabled:opacity-40 rounded-full bg-(--s-soft) px-3 text-[13px] font-medium outline-offset-2 outline-(--s-ink) focus-visible:outline-2">

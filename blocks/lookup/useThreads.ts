@@ -72,11 +72,11 @@ export function useThreads(onAsk: OnAsk, initial: SideThread[] = []) {
     anchors: useMemo(() => threads.map((t) => t.anchor), [threads]),
     open: threads.find((t) => t.id === openId) ?? null,
     /** Asking about the same excerpt again reopens its thread. */
-    start(anchor: Anchor, messageText: string) {
+    start(anchor: Anchor, messageText: string, reader = true) {
       const id = idOf(anchor);
       setThreads((all) => (all.some((t) => t.id === id) ? all : [...all, { id, anchor, messageText, messages: [], draft: "" }]));
       setOpenId(id);
-      setByReader(true);
+      setByReader(reader);
     },
     /** The last deleted thread, while it can still be undone. */
     removed,

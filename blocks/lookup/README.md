@@ -87,6 +87,7 @@ import Lookup from "@/components/lookup/Lookup";
 | `fill` | `"light" \| "dark"` | inherit | Colour scheme. |
 | `screen` | `boolean` | `false` | Fill the parent's height, with no card. |
 | `compact` | `boolean` | `false` | Shorter, with no main composer or chips. |
+| `autoplay` | `boolean` | `compact` | Play the flow on a loop until the reader steps in. |
 | `showViews` | `boolean` | `true` | State switch under the chat. Off for `screen` and `compact`. |
 
 ## Accessibility

@@ -424,6 +424,11 @@
           "path": "registry/lookup/data.ts",
           "type": "registry:lib",
           "target": "components/lookup/data.ts"
+        },
+        {
+          "path": "registry/lookup/useDemoLoop.ts",
+          "type": "registry:hook",
+          "target": "components/lookup/useDemoLoop.ts"
         }
       ],
       "meta": {
