@@ -126,7 +126,7 @@ export default function BlockView({ slug }: { slug: string }) {
       <div className="grid grid-cols-[1fr_auto] items-center gap-3 md:grid-cols-[1fr_auto_1fr]">
         <Link
           href="/"
-          className="inline-flex h-10 w-fit items-center gap-2 rounded-full pr-3 pl-2 text-sm font-medium text-tactile-ink hover:bg-tactile-soft"
+          className="inline-flex h-10 w-fit items-center gap-2 whitespace-nowrap rounded-full pr-3 pl-2 text-sm font-medium text-tactile-ink hover:bg-tactile-soft"
         >
           <ArrowLeft size={18} aria-hidden="true" />
           All blocks
@@ -146,7 +146,8 @@ export default function BlockView({ slug }: { slug: string }) {
           />
         </div>
         <div className="flex flex-wrap items-center justify-end gap-1">
-          <CopyButton text={() => window.location.href} label="Copy link" />
+          {/* On phones only the icon shows; the name stays for screen readers. */}
+          <CopyButton text={() => window.location.href} label="Copy link" className="max-[420px]:w-9 max-[420px]:px-0 max-[420px]:[&>span]:sr-only" />
           <CopyButton
             text={() => (item ? buildPrompt(block, item, values, `${registry.homepage}/r/${slug}.json`) : "")}
             label="Copy prompt"

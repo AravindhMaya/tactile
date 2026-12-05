@@ -26,7 +26,7 @@ export function Segmented<T extends string>({
   size?: "sm" | "lg";
 }) {
   const height = size === "lg" ? "h-14" : "h-9";
-  const pad = size === "lg" ? "px-4 sm:px-5" : "px-3";
+  const pad = size === "lg" ? "px-4 sm:px-5" : "px-3 max-[380px]:px-2.5";
   return (
     <div
       role="group"
@@ -41,7 +41,7 @@ export function Segmented<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={`inline-flex h-full items-center gap-2 rounded-full ${pad} text-sm font-medium transition-colors ${
+            className={`inline-flex h-full items-center gap-2 whitespace-nowrap rounded-full ${pad} text-sm font-medium transition-colors ${
               active ? "bg-tick-card text-tick-ink shadow-sm" : "text-tick-muted hover:text-tick-ink"
             }`}
           >
