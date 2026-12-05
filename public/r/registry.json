@@ -332,6 +332,102 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "lookup",
+      "type": "registry:block",
+      "title": "Lookup",
+      "description": "Select any words in an answer and ask about them on the side.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/lookup/Lookup.tsx",
+          "type": "registry:component",
+          "target": "components/lookup/Lookup.tsx"
+        },
+        {
+          "path": "registry/lookup/Chat.tsx",
+          "type": "registry:component",
+          "target": "components/lookup/Chat.tsx"
+        },
+        {
+          "path": "registry/lookup/Notes.tsx",
+          "type": "registry:component",
+          "target": "components/lookup/Notes.tsx"
+        },
+        {
+          "path": "registry/lookup/Marker.tsx",
+          "type": "registry:component",
+          "target": "components/lookup/Marker.tsx"
+        },
+        {
+          "path": "registry/lookup/SideWindow.tsx",
+          "type": "registry:component",
+          "target": "components/lookup/SideWindow.tsx"
+        },
+        {
+          "path": "registry/lookup/SideLog.tsx",
+          "type": "registry:component",
+          "target": "components/lookup/SideLog.tsx"
+        },
+        {
+          "path": "registry/lookup/Frames.tsx",
+          "type": "registry:component",
+          "target": "components/lookup/Frames.tsx"
+        },
+        {
+          "path": "registry/lookup/Controls.tsx",
+          "type": "registry:component",
+          "target": "components/lookup/Controls.tsx"
+        },
+        {
+          "path": "registry/lookup/useThreads.ts",
+          "type": "registry:lib",
+          "target": "components/lookup/useThreads.ts"
+        },
+        {
+          "path": "registry/lookup/useSelection.ts",
+          "type": "registry:lib",
+          "target": "components/lookup/useSelection.ts"
+        },
+        {
+          "path": "registry/lookup/useLayout.ts",
+          "type": "registry:lib",
+          "target": "components/lookup/useLayout.ts"
+        },
+        {
+          "path": "registry/lookup/text.ts",
+          "type": "registry:lib",
+          "target": "components/lookup/text.ts"
+        },
+        {
+          "path": "registry/lookup/geometry.ts",
+          "type": "registry:lib",
+          "target": "components/lookup/geometry.ts"
+        },
+        {
+          "path": "registry/lookup/reply.ts",
+          "type": "registry:lib",
+          "target": "components/lookup/reply.ts"
+        },
+        {
+          "path": "registry/lookup/data.ts",
+          "type": "registry:lib",
+          "target": "components/lookup/data.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Streaming",
+        "gesture": "Press",
+        "added": "2026-12-04",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

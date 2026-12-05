@@ -2217,6 +2217,297 @@
           "color-tactile-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "Lookup",
+      "slug": "lookup",
+      "gesture": "Press",
+      "agentState": "Streaming",
+      "added": "2026-12-04",
+      "tile": {
+        "height": 540
+      },
+      "description": "Select any words in an answer and ask about them on the side.",
+      "longDescription": "A side conversation anchored to the exact words you select. Ask, watch the reply stream, then minimize it to a small note on the text. The main chat never moves, and the side questions stay out of its context.",
+      "howItWorks": [
+        "Select words in an answer and press Ask about this. The excerpt is saved with a little text on each side, so it can be found again if the answer is re-rendered. It is painted with the CSS Custom Highlight API, which adds no elements, so nothing re-wraps and copying stays clean.",
+        "The side window floats beside the excerpt, or opens as a bottom sheet on a phone. Your onAsk gets the question, the excerpt, the source message and this thread's history, and can return text or a stream. Stop and Retry are built in.",
+        "Minimize, press Escape or click outside and the thread becomes a marker above the excerpt, with a count and a pulse while a reply is still coming. Reopen it with a click, or delete it and Undo within six seconds."
+      ],
+      "presets": [
+        {
+          "name": "Slow",
+          "note": "Watch it think and stream.",
+          "values": {
+            "speed": 6
+          }
+        },
+        {
+          "name": "Natural",
+          "note": "Reads along comfortably.",
+          "values": {
+            "speed": 14
+          }
+        },
+        {
+          "name": "Fast",
+          "note": "Close to instant.",
+          "values": {
+            "speed": 40
+          }
+        }
+      ],
+      "contexts": [
+        {
+          "scene": "app",
+          "title": "A product chat",
+          "description": "Select any words in the answer, then ask. The main chat stays where it is.",
+          "props": {
+            "screen": true
+          },
+          "heading": "Assistant",
+          "caption": "Interface advice"
+        },
+        {
+          "scene": "app",
+          "title": "A coding answer",
+          "description": "Check one term without derailing the fix.",
+          "props": {
+            "screen": true,
+            "view": "minimized",
+            "demoQuote": "debounce"
+          },
+          "heading": "Coding agent",
+          "caption": "search-box",
+          "demo": {
+            "messages": [
+              {
+                "id": "q",
+                "role": "user",
+                "text": "Why does my search box fire so many requests?"
+              },
+              {
+                "id": "a",
+                "role": "assistant",
+                "text": "Every keystroke starts a new request. Add a debounce so it waits until typing pauses.\n\nAlso cancel the previous request, so a slow reply cannot overwrite a newer one."
+              }
+            ]
+          }
+        },
+        {
+          "scene": "app-phone",
+          "title": "On a phone",
+          "description": "The side thread becomes a bottom sheet. Swipe it down to keep it as a note.",
+          "props": {
+            "screen": true,
+            "view": "open",
+            "layout": "sheet"
+          },
+          "heading": "Assistant",
+          "caption": "Interface advice"
+        }
+      ],
+      "keyboard": "Full support: Enter selects a paragraph and reaches Ask; Escape minimizes; Delete removes a note",
+      "reducedMotion": "Respected: windows fade instead of springing, and dots hold still",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "component": "Lookup",
+      "files": [
+        {
+          "source": "blocks/lookup/Lookup.tsx",
+          "target": "components/lookup/Lookup.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/lookup/Chat.tsx",
+          "target": "components/lookup/Chat.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/lookup/Notes.tsx",
+          "target": "components/lookup/Notes.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/lookup/Marker.tsx",
+          "target": "components/lookup/Marker.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/lookup/SideWindow.tsx",
+          "target": "components/lookup/SideWindow.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/lookup/SideLog.tsx",
+          "target": "components/lookup/SideLog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/lookup/Frames.tsx",
+          "target": "components/lookup/Frames.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/lookup/Controls.tsx",
+          "target": "components/lookup/Controls.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/lookup/useThreads.ts",
+          "target": "components/lookup/useThreads.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/lookup/useSelection.ts",
+          "target": "components/lookup/useSelection.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/lookup/useLayout.ts",
+          "target": "components/lookup/useLayout.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/lookup/text.ts",
+          "target": "components/lookup/text.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/lookup/geometry.ts",
+          "target": "components/lookup/geometry.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/lookup/reply.ts",
+          "target": "components/lookup/reply.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/lookup/data.ts",
+          "target": "components/lookup/data.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "view",
+          "type": "\"select\" | \"open\" | \"minimized\"",
+          "default": "select",
+          "description": "Start state. Open and Minimized add a sample note."
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "default": 14,
+          "description": "Demo reply speed in words per second.",
+          "control": {
+            "kind": "level",
+            "label": "Reply speed",
+            "min": 4,
+            "max": 40,
+            "unit": ""
+          }
+        },
+        {
+          "name": "onAsk",
+          "type": "(prompt, context) => string | Promise<string> | AsyncIterable<string>",
+          "default": "demo reply",
+          "description": "Answers a side question. context has the excerpt, source message, history and a stop signal."
+        },
+        {
+          "name": "messages",
+          "type": "{ id, role, text }[]",
+          "default": "a sample chat",
+          "description": "The main conversation."
+        },
+        {
+          "name": "layout",
+          "type": "\"auto\" | \"floating\" | \"sheet\"",
+          "default": "auto",
+          "description": "Auto uses a bottom sheet below 640px."
+        },
+        {
+          "name": "onPick",
+          "type": "(anchor) => void",
+          "default": "–",
+          "description": "After the reader asks about an excerpt."
+        },
+        {
+          "name": "onSend",
+          "type": "(text) => void",
+          "default": "–",
+          "description": "When the main composer sends."
+        },
+        {
+          "name": "screen",
+          "type": "boolean",
+          "default": false,
+          "description": "Fill the parent's height, with no card."
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": false,
+          "description": "Shorter, with no main composer."
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

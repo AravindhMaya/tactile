@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-04",
+    "slug": "lookup",
+    "title": "Lookup",
+    "note": "Select words in an answer and ask about them in a side thread that keeps the main chat clean."
+  },
+  {
+    "date": "2026-12-04",
     "slug": "icon-morph",
     "title": "Icon Morph",
     "note": "Icons of 3 to 6 strokes that reshape into each other, with line, colour and effect controls, still SVG copy and an animated anatomy. The preview now stays in view while you tune any block."
