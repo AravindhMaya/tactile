@@ -43,6 +43,8 @@ export interface RewindProps {
   showViews?: boolean;
   /** Name tooltips on Undo and Reset. Never shown in compact mode. */
   tooltips?: boolean;
+  /** Show a line of help and start with the ruler open, for first-time readers. */
+  showHint?: boolean;
   /** Start with the ruler open. Defaults to off; on where there is no reply box to switch it on from. */
   defaultOpen?: boolean;
   /** Demo loop: rewind, show the ghost branch, jump back. Stops on first touch. Defaults to on in compact mode. */

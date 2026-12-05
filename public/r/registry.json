@@ -429,6 +429,11 @@
           "path": "registry/lookup/useDemoLoop.ts",
           "type": "registry:hook",
           "target": "components/lookup/useDemoLoop.ts"
+        },
+        {
+          "path": "registry/lookup/useStartHint.ts",
+          "type": "registry:hook",
+          "target": "components/lookup/useStartHint.ts"
         }
       ],
       "meta": {

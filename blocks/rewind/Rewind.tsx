@@ -21,6 +21,7 @@ export default function Rewind({
   tooltips = true,
   defaultOpen,
   autoplay: autoplayProp,
+  showHint = false,
   screen = false,
   compact = false,
   suggestion = "Actually, let's try Japan instead.",
@@ -42,7 +43,7 @@ export default function Rewind({
   const [hover, setHover] = useState<number | null>(null);
   const [view, setView] = useState<RewindMode>(mode);
   const [style, setStyle] = useState<RewindRuler>(ruler);
-  const [open, setOpen] = useState(defaultOpen ?? !composer);
+  const [open, setOpen] = useState(defaultOpen ?? (showHint || !composer));
   const [text, setText] = useState("");
 
   const [seen, setSeen] = useState(signature);
@@ -433,6 +434,13 @@ export default function Rewind({
           )}
         </div>
       </div>
+
+      {showHint && (
+        <p className="mt-3 text-center text-sm text-(--s-muted)">
+          {open ? "Drag the number left to go back to an earlier message." : "Press the clock button to show the history."}
+          {open && <span className="pointer-coarse:hidden"> Arrow keys work too.</span>}
+        </p>
+      )}
 
       {showViews && (
         <div className="mt-8 flex flex-wrap justify-center gap-2">
