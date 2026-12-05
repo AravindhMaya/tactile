@@ -36,9 +36,9 @@ export interface TimeKillerProps {
 }
 
 const CLOSED = 56;
-const GAMES: { id: Kind; label: string; hint: string }[] = [
-  { id: "runner", label: "Runner", hint: "hold longer to jump higher" },
-  { id: "glide", label: "Glider", hint: "hold space to fly" },
+const GAMES: { id: Kind; label: string; hint: string; short: string }[] = [
+  { id: "runner", label: "Runner", hint: "hold longer to jump higher", short: "hold to jump" },
+  { id: "glide", label: "Glider", hint: "hold space to fly", short: "hold to fly" },
 ];
 const BEST_KEY = "tactile:time-killer:best";
 const pad = (n: number) => String(n).padStart(5, "0");
@@ -228,12 +228,17 @@ export default function TimeKiller({
         {open ? (
           <motion.div initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}
             className="absolute inset-x-0 top-1 select-none">
-            <div className="flex items-center justify-between gap-3 pr-2 pl-5 text-xs text-tactile-muted" style={{ height: HEADER }}>
-              <span className="truncate">{g.phase === "over" ? "space to restart" : meta.hint}</span>
+            <div className="@container flex items-center justify-between gap-3 pr-2 pl-5 text-xs text-tactile-muted" style={{ height: HEADER }}>
+              <span className="truncate @max-[370px]:hidden">{g.phase === "over" ? "space to restart" : meta.hint}</span>
+              {/* Narrow boxes are mostly phones: shorter, and no mention of a space bar. */}
+              <span className="hidden truncate @max-[370px]:block">{g.phase === "over" ? "tap to restart" : meta.short}</span>
               <span className="flex shrink-0 items-center gap-1">
                 <span role="img" aria-label={`Score ${g.score}, best ${Math.max(best[kind], g.score)}`} className="mr-2 flex items-center gap-3">
-                  <PixelDigits text={`HI ${pad(Math.max(best[kind], g.score))}`} />
-                  <span aria-hidden="true" className="h-3.5 w-px bg-tactile-line" />
+                  {/* The best score gives up its room to the hint when space is tight. */}
+                  <span className="flex items-center gap-3 @max-[370px]:hidden">
+                    <PixelDigits text={`HI ${pad(Math.max(best[kind], g.score))}`} />
+                    <span aria-hidden="true" className="h-3.5 w-px bg-tactile-line" />
+                  </span>
                   <PixelDigits text={pad(g.score)} className={`${flashing ? "text-[#d46b51]" : "text-tactile-ink"} ${blinkOff ? "opacity-0" : ""}`} />
                 </span>
                 {!preview && (
