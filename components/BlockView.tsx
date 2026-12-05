@@ -134,6 +134,7 @@ export default function BlockView({ slug }: { slug: string }) {
         <div className="max-md:order-last max-md:col-span-2 max-md:justify-self-center">
           <Segmented
             label="View"
+            touch
             value={view}
             onChange={setView}
             options={[

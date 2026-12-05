@@ -18,14 +18,17 @@ export function Segmented<T extends string>({
   options,
   onChange,
   size = "sm",
+  touch = false,
 }: {
   label: string;
   value: T;
   options: { value: T; label: ReactNode }[];
   onChange: (value: T) => void;
   size?: "sm" | "lg";
+  /** Taller on phones, for main navigation such as page tabs. */
+  touch?: boolean;
 }) {
-  const height = size === "lg" ? "h-14" : "h-9";
+  const height = size === "lg" ? "h-14" : touch ? "h-9 max-sm:h-[52px]" : "h-9";
   const pad = size === "lg" ? "px-4 sm:px-5" : "px-3 max-[380px]:px-2.5";
   return (
     <div
