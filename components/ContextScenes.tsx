@@ -38,7 +38,7 @@ function Scene({ block, scene }: { block: Block; scene: ContextScene }) {
           <Screen scene={scene} />
         </div>
         <div data-theme="dark" className="absolute inset-0 grid grid-cols-[minmax(0,1fr)] place-items-center justify-items-center bg-black/55 p-4">
-          <div role="dialog" aria-label={scene.heading} className="w-full max-w-[360px] rounded-[24px] border border-tactile-line bg-tactile-card p-4 text-tactile-ink">
+          <div role="dialog" aria-label={scene.heading} className="w-full max-w-[360px] rounded-[24px] border border-tactile-line bg-tactile-card p-4 text-tactile-ink sm:max-w-[400px]">
             {scene.heading && <p className="text-base font-semibold">{scene.heading}</p>}
             {scene.caption && <p className="mt-1 text-sm text-tactile-muted">{scene.caption}</p>}
             <div className="mt-2">{live}</div>
