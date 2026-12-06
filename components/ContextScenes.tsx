@@ -138,9 +138,12 @@ export default function ContextScenes({ block }: { block: Block }) {
               {isPhone(scene) ? (
                 <Scene block={block} scene={scene} />
               ) : (
-                <Window>
-                  <Scene block={block} scene={scene} />
-                </Window>
+                // Inset, so the window reads as a window and not as the whole card.
+                <div className="h-full sm:px-6 sm:py-8 lg:px-12 lg:py-10">
+                  <Window>
+                    <Scene block={block} scene={scene} />
+                  </Window>
+                </div>
               )}
             </div>
             <div className="flex flex-1 flex-col gap-2 p-3">
