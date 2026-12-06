@@ -32,6 +32,8 @@ export interface LookupProps {
   demoQuote?: string;
   /** Floating card or bottom sheet. "auto" picks by viewport width. */
   layout?: Layout;
+  /** Quick question chips in the side thread. */
+  chips?: boolean;
   /** Show the state switch under the chat. */
   showViews?: boolean;
   /** Be the whole chat screen: fill the parent's height, with no card. */
@@ -45,7 +47,7 @@ export interface LookupProps {
   className?: string;
 }
 
-export default function Lookup({ messages = DEMO_MESSAGES, fill, onSend, onPick, onAsk, speed = 14, view = "select", demoQuote = "optimistic updates", layout = "auto", showViews, screen = false, compact = false, autoplay = compact, showHint = false, className = "" }: LookupProps) {
+export default function Lookup({ messages = DEMO_MESSAGES, fill, onSend, onPick, onAsk, speed = 14, view = "select", demoQuote = "optimistic updates", layout = "auto", chips = true, showViews, screen = false, compact = false, autoplay = compact, showHint = false, className = "" }: LookupProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [sent, setSent] = useState<LookupMessage[]>([]);
 
@@ -65,7 +67,7 @@ export default function Lookup({ messages = DEMO_MESSAGES, fill, onSend, onPick,
   const frame = screen ? "h-full min-h-0" : `rounded-[28px] border border-(--s-line) ${compact ? "h-[470px]" : "h-[520px]"}`;
   return (
     <div data-theme={fill} style={tokens(fill)} className={`flex w-full min-w-0 flex-col self-stretch text-(--s-ink) ${screen ? "h-full" : ""} ${className}`}>
-      <LayerView rootRef={rootRef} threads={threads} demoPick={demoPick ?? (startPick?.sweeping ? null : startPick)} sweep={startPick?.sweeping ? startPick.anchor : undefined} onPick={onPick} layout={layout} compact={compact} className={`flex w-full flex-col overflow-hidden bg-(--s-card) text-[15px] leading-[1.65] ${frame} ${screen || compact ? "" : "my-auto"}`}>
+      <LayerView rootRef={rootRef} threads={threads} demoPick={demoPick ?? (startPick?.sweeping ? null : startPick)} sweep={startPick?.sweeping ? startPick.anchor : undefined} onPick={onPick} layout={layout} compact={compact || !chips} className={`flex w-full flex-col overflow-hidden bg-(--s-card) text-[15px] leading-[1.65] ${frame} ${screen || compact ? "" : "my-auto"}`}>
         <Thread messages={[...messages, ...sent]} />
         {!compact && <Composer onSend={send} />}
       </LayerView>

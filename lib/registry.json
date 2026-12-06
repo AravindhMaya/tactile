@@ -2185,7 +2185,8 @@
           "props": {
             "screen": true,
             "view": "open",
-            "layout": "sheet"
+            "layout": "sheet",
+            "chips": false
           },
           "heading": "Assistant",
           "caption": "Interface advice"
@@ -2345,6 +2346,7 @@
           "default": "a sample chat",
           "description": "The main conversation."
         },
+        {"name": "chips", "type": "boolean", "default": true, "description": "Quick question chips in the side thread."},
         {
           "name": "layout",
           "type": "\"auto\" | \"floating\" | \"sheet\"",
