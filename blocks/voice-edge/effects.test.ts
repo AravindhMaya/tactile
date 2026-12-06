@@ -1,28 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { STATES } from "./edge.ts";
-import { BAR_COUNT, BAR_MAX, DEFAULT_TUNING, EFFECTS, barHeight, layersFor, pillFrame, react, roomAmount, roomBackground, wordGlow, wordsLit } from "./effects.ts";
+import { BAR_COUNT, BAR_MAX, DEFAULT_LAYERS, DEFAULT_TUNING, SHOWCASE, barHeight, endingLevel, pillFrame, react, roomAmount, roomBackground, wordGlow, wordsLit } from "./effects.ts";
 
 const times = Array.from({ length: 200 }, (_, i) => i * 53);
 
-test("calm is the pill and the edge light; every other preset turns the edge light off", () => {
-  assert.deepEqual(layersFor("calm"), { pill: true, edge: true, field: "none", room: "none" });
-  for (const e of EFFECTS) if (e !== "calm" && e !== "custom") assert.equal(layersFor(e).edge, false, e);
+test("the board starts with the pill, voice bars and a horizon, and no edge light", () => {
+  assert.deepEqual(DEFAULT_LAYERS, { pill: true, edge: false, field: "bars", room: "horizon" });
 });
 
-test("a preset fills the box with at most one thing, and lights at most one room", () => {
-  assert.equal(layersFor("bars").field, "bars");
-  assert.equal(layersFor("words").field, "words");
-  assert.equal(layersFor("bars").room, "none");
-  assert.equal(layersFor("horizon").room, "horizon");
-  assert.equal(layersFor("room-light").room, "light");
-  assert.equal(layersFor("room-edge").room, "edge");
-  assert.equal(layersFor("horizon").field, "none");
-});
-
-test("custom mixes the layers, and starts from calm", () => {
-  assert.deepEqual(layersFor("custom"), { pill: true, edge: true, field: "none", room: "none" });
-  assert.deepEqual(layersFor("custom", { pill: false, edgeLight: false, field: "words", room: "light" }), { pill: false, edge: false, field: "words", room: "light" });
+test("a playing preview shows every effect at least once, one combination per pass", () => {
+  assert.ok(SHOWCASE.length >= 4);
+  assert.ok(SHOWCASE.some((s) => s.layers.field === "bars"));
+  assert.ok(SHOWCASE.some((s) => s.layers.field === "words"));
+  for (const room of ["horizon", "light", "edge"] as const) assert.ok(SHOWCASE.some((s) => s.layers.room === room), room);
+  assert.ok(SHOWCASE.some((s) => s.layers.edge));
+  assert.equal(new Set(SHOWCASE.map((s) => s.label)).size, SHOWCASE.length);
 });
 
 test("reactivity scales the level and stays between 0 and 1", () => {
@@ -32,12 +25,29 @@ test("reactivity scales the level and stays between 0 and 1", () => {
   assert.equal(react(-1, 100), 0);
 });
 
-test("the pill swells with the voice, and swell 0 keeps it still", () => {
+test("typing softens the voice a little, and the turn ending fades the level from half to nothing", () => {
+  assert.ok(react(0.5, 100, true) < react(0.5, 100));
+  assert.equal(endingLevel(0, 1000), 0.5);
+  assert.equal(endingLevel(500, 1000), 0.25);
+  assert.equal(endingLevel(2000, 1000), 0);
+});
+
+test("the pill is a breathing mic when idle, and swells with the voice while listening", () => {
+  const idle = [0, 900, 1800, 2700].map((t) => pillFrame("idle", 0, t, 100, 100));
+  assert.ok(idle.every((f) => f.icon === "mic" && f.tone === "ink"));
+  assert.ok(Math.max(...idle.map((f) => f.scale)) > 1.05 && Math.min(...idle.map((f) => f.scale)) === 1);
   assert.ok(pillFrame("listening", 1, 0, 100, 100).scale > pillFrame("listening", 0, 0, 100, 100).scale);
   assert.equal(pillFrame("listening", 1, 0, 0, 100).scale, 1);
-  assert.equal(pillFrame("thinking", 1, 0, 100, 0).scale, 1);
+  assert.equal(pillFrame("idle", 0, 1800, 100, 0).scale, 1);
+});
+
+test("the pill icon and colour follow the state", () => {
+  assert.deepEqual(pillFrame("listening", 0, 0, 100, 100).icon, "bars");
   assert.equal(pillFrame("ending", 1, 0, 100, 100).scale, 0.94);
-  assert.equal(pillFrame("thinking", 0, 0, 100, 100).filled, false);
+  assert.equal(pillFrame("thinking", 0, 0, 100, 100).icon, "dots");
+  assert.equal(pillFrame("thinking", 0, 0, 100, 100).tone, "soft");
+  assert.equal(pillFrame("speaking", 0, 0, 100, 100).icon, "speaker");
+  assert.equal(pillFrame("speaking", 0, 0, 100, 100).tone, "second");
 });
 
 test("bars stay in range, swell in the middle, and follow height", () => {
@@ -45,7 +55,7 @@ test("bars stay in range, swell in the middle, and follow height", () => {
     for (const t of times)
       for (let i = 0; i < BAR_COUNT; i += 5) {
         const h = barHeight(i, state, 1, t, 200);
-        assert.ok(h >= 3 - 1e-9 && h <= BAR_MAX, `${state} ${i} ${t}: ${h}`);
+        assert.ok(h >= 2 - 1e-9 && h <= BAR_MAX, `${state} ${i} ${t}: ${h}`);
       }
   const mid = (BAR_COUNT - 1) / 2;
   const sum = (i: number, h: number) => times.reduce((n, t) => n + barHeight(i, "listening", 1, t, h), 0);
@@ -54,8 +64,8 @@ test("bars stay in range, swell in the middle, and follow height", () => {
   assert.equal(barHeight(10, "idle", 1, 0, 100), 3);
 });
 
-test("words land one at a time, faster with more pace, and all stay lit after listening", () => {
-  assert.equal(wordsLit(6, "idle", 5000, 100), 0);
+test("words land one at a time while heard, faster with more pace, and all stay lit otherwise", () => {
+  assert.equal(wordsLit(6, "idle", 5000, 100), 6);
   assert.equal(wordsLit(6, "listening", 0, 100), 1);
   assert.equal(wordsLit(6, "listening", 330, 100), 2);
   assert.equal(wordsLit(6, "listening", 99999, 100), 6);

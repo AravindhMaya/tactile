@@ -26,11 +26,12 @@ export default function VoiceBars({ state, level, colors, height, width }: Props
       const s = (el as HTMLElement).style;
       s.height = `${barHeight(i, state, level.current, now, height).toFixed(1)}px`;
       s.background = tone;
+      s.opacity = state === "idle" ? "0.5" : "1";
     });
   });
   return (
-    <div ref={root} aria-hidden="true" className="flex h-9 items-center justify-center" style={{ gap: Math.max(2, width) }}>
-      {Array.from({ length: BAR_COUNT }, (_, i) => <i key={i} className="block shrink-0 rounded-full opacity-90" style={{ width, height: 3 }} />)}
+    <div ref={root} aria-hidden="true" className="flex h-10 w-full items-center justify-center overflow-hidden" style={{ gap: 4 }}>
+      {Array.from({ length: BAR_COUNT }, (_, i) => <i key={i} className="block shrink-0 rounded-full" style={{ width, height: 3 }} />)}
     </div>
   );
 }

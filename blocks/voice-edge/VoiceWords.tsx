@@ -30,13 +30,14 @@ export default function VoiceWords({ state, text, level, colors, glow, pace, sin
       const s = (el as HTMLElement).style;
       const live = (state === "listening" || state === "speaking") && i === lit - 1;
       s.opacity = i < lit ? (state === "thinking" ? "0.55" : "1") : "0";
+      s.transform = live ? `scale(${(1 + level.current * 0.08).toFixed(3)})` : "none";
       s.color = live ? "var(--s-ink)" : "var(--s-muted)";
       s.textShadow = live ? `0 0 ${wordGlow(level.current, glow).toFixed(0)}px ${tone}` : "none";
     });
   });
   return (
     <div ref={root} aria-hidden="true" className="flex min-w-0 flex-1 gap-1.5 overflow-hidden whitespace-nowrap text-base">
-      {words.map((w, i) => <span key={`${i}-${w}`} className="transition-opacity duration-150">{w}</span>)}
+      {words.map((w, i) => <span key={`${i}-${w}`} className="inline-block origin-left transition-[color,opacity] duration-300">{w}</span>)}
     </div>
   );
 }

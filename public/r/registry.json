@@ -449,7 +449,7 @@
       "name": "voice-edge",
       "type": "registry:block",
       "title": "Voice Edge",
-      "description": "A light on your reply box that shows what voice is doing.",
+      "description": "One composer, three layers: a breathing mic pill, voice bars or living words, and light across the stage.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "lucide-react"
@@ -464,11 +464,6 @@
           "path": "registry/voice-edge/VoiceEdge.tsx",
           "type": "registry:component",
           "target": "components/voice-edge/VoiceEdge.tsx"
-        },
-        {
-          "path": "registry/voice-edge/Composer.tsx",
-          "type": "registry:component",
-          "target": "components/voice-edge/Composer.tsx"
         },
         {
           "path": "registry/voice-edge/edge.ts",
@@ -524,6 +519,16 @@
           "path": "registry/voice-edge/VoiceRoom.tsx",
           "type": "registry:component",
           "target": "components/voice-edge/VoiceRoom.tsx"
+        },
+        {
+          "path": "registry/voice-edge/Composer.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/Composer.tsx"
+        },
+        {
+          "path": "registry/voice-edge/Chips.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/Chips.tsx"
         }
       ],
       "meta": {

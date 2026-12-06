@@ -2422,56 +2422,56 @@
       "tile": {
         "height": 400
       },
-      "description": "A light on your reply box that shows what voice is doing.",
-      "longDescription": "Press the voice button and the reply box keeps its shape while voice shows up around it. Pick an effect: a calm edge light with a breathing pill, voice bars or living words in the field, or a light across the room (horizon, room light, room edge). Every effect has its own sliders for spread, strength and reach.",
+      "description": "One composer, three layers: a breathing mic pill, voice bars or living words, and light across the stage.",
+      "longDescription": "Press the mic pill and the composer stays one bar while voice shows up around it. Three layers you can mix: the breathing pill (its icon follows mic, listening, thinking and speaking), the field (voice bars or words as they are heard), and the room (a horizon, a room light, or light closing in from the edges). An optional edge light rides on the bar itself. Typing never ends voice, and every effect has sliders for spread, strength and reach.",
       "howItWorks": [
-        "Voice Edge wraps your own composer. It never changes the box or touches the microphone. The edge light draws a thin ring and a soft glow outside it. The pill, bars and words draw inside the toolbar and the field, and the room light sits behind the chat.",
-        "You pass a state (idle, listening, ending, thinking, speaking) and a voice level from 0 to 1. The light spreads from the middle by the level, rising fast and falling slowly so it never flickers.",
-        "Typing never ends voice: the light keeps following your voice, a little softer, while your text appears in the field. The ending state pulls the light in toward the centre for one second, so the end of your turn is visible before the reply."
+        "Voice Edge wraps your own composer and never touches the microphone, permissions, audio or transcript. You pass a state (idle, listening, ending, thinking, speaking) and a voice level from 0 to 1.",
+        "The pill breathes while idle, swells with the voice, and swaps its icon: mic, level bars, dots, speaker. The field shows voice bars or the words as they are heard. The room paints light across the whole stage that follows the level, and the colour changes from listening to the assistant's turn.",
+        "Typing while voice is on does not stop it: the pill and the room keep following your voice, a little softer, and the field shows what you type. Turn on the turn cue for a short pull-in before the reply."
       ],
       "presets": [
         {
-          "name": "Default",
-          "note": "Blue light, violet when speaking.",
+          "name": "Quiet",
+          "note": "Pill and a soft horizon.",
           "values": {
-            "fill": "light",
-            "turnCue": true,
-            "glow": 100,
-            "color1": "#2f6bff",
-            "color2": "#9a4dff"
+            "pill": true,
+            "field": "none",
+            "room": "horizon",
+            "edgeLight": false,
+            "turnCue": true
           }
         },
         {
-          "name": "Dusk",
-          "note": "Warm light for a calmer product.",
+          "name": "Bars",
+          "note": "Voice bars and a horizon.",
           "values": {
-            "fill": "light",
-            "turnCue": true,
-            "glow": 100,
-            "color1": "#ff8a5b",
-            "color2": "#e8548f"
+            "pill": true,
+            "field": "bars",
+            "room": "horizon",
+            "edgeLight": false,
+            "turnCue": true
           }
         },
         {
-          "name": "Mint",
-          "note": "Cool green, easy on dark screens.",
+          "name": "Words",
+          "note": "Words light up as heard.",
           "values": {
-            "fill": "light",
-            "turnCue": true,
-            "glow": 100,
-            "color1": "#1d9e75",
-            "color2": "#2f9bd8"
+            "pill": true,
+            "field": "words",
+            "room": "light",
+            "edgeLight": false,
+            "turnCue": true
           }
         },
         {
-          "name": "No cue",
-          "note": "Skips the pull-in before the reply.",
+          "name": "Closing in",
+          "note": "Room edge, edge light and a turn cue.",
           "values": {
-            "fill": "light",
-            "turnCue": false,
-            "glow": 100,
-            "color1": "#2f6bff",
-            "color2": "#9a4dff"
+            "pill": true,
+            "field": "bars",
+            "room": "edge",
+            "edgeLight": true,
+            "turnCue": true
           }
         }
       ],
@@ -2499,7 +2499,7 @@
           "caption": "Moving a dentist visit"
         }
       ],
-      "keyboard": "Tab to the voice button; Enter or Space starts and ends voice; Esc ends it",
+      "keyboard": "Tab to the mic pill; Enter or Space starts and ends voice; Esc ends it",
       "reducedMotion": "Respected: one still frame per state, no pull-in, no breathing",
       "free": true,
       "license": "MIT",
@@ -2517,11 +2517,6 @@
         {
           "source": "blocks/voice-edge/VoiceEdge.tsx",
           "target": "components/voice-edge/VoiceEdge.tsx",
-          "type": "registry:component"
-        },
-        {
-          "source": "blocks/voice-edge/Composer.tsx",
-          "target": "components/voice-edge/Composer.tsx",
           "type": "registry:component"
         },
         {
@@ -2578,49 +2573,35 @@
           "source": "blocks/voice-edge/VoiceRoom.tsx",
           "target": "components/voice-edge/VoiceRoom.tsx",
           "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/Composer.tsx",
+          "target": "components/voice-edge/Composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/Chips.tsx",
+          "target": "components/voice-edge/Chips.tsx",
+          "type": "registry:component"
         }
       ],
       "props": [
         {
-          "name": "effect",
-          "type": "\"all\" | \"calm\" | \"bars\" | \"words\" | \"horizon\" | \"room-light\" | \"room-edge\" | \"custom\"",
-          "default": "all",
-          "description": "Which effect plays. Calm is the pill and the edge light. All in turn shows each one in a playing preview. Custom mixes the layers.",
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
           "control": {
             "kind": "switch",
-            "label": "Effect",
+            "label": "Fill",
             "options": [
               {
-                "value": "all",
-                "label": "All in turn"
+                "value": "light",
+                "label": "Light"
               },
               {
-                "value": "calm",
-                "label": "Calm"
-              },
-              {
-                "value": "bars",
-                "label": "Voice bars"
-              },
-              {
-                "value": "words",
-                "label": "Living words"
-              },
-              {
-                "value": "horizon",
-                "label": "Horizon"
-              },
-              {
-                "value": "room-light",
-                "label": "Room light"
-              },
-              {
-                "value": "room-edge",
-                "label": "Room edge"
-              },
-              {
-                "value": "custom",
-                "label": "Custom"
+                "value": "dark",
+                "label": "Dark"
               }
             ]
           }
@@ -2629,7 +2610,7 @@
           "name": "pill",
           "type": "boolean",
           "default": true,
-          "description": "Custom: the breathing pill in place of the voice button while voice is on.",
+          "description": "The breathing mic pill. It breathes when idle, swells with your voice, and its icon follows the state. Off: a plain mic button.",
           "control": {
             "kind": "switch",
             "label": "Pill",
@@ -2642,40 +2623,14 @@
                 "value": false,
                 "label": "Off"
               }
-            ],
-            "when": {
-              "effect": "custom"
-            }
-          }
-        },
-        {
-          "name": "edgeLight",
-          "type": "boolean",
-          "default": true,
-          "description": "Custom: the light on the edge of the reply box.",
-          "control": {
-            "kind": "switch",
-            "label": "Edge light",
-            "options": [
-              {
-                "value": true,
-                "label": "On"
-              },
-              {
-                "value": false,
-                "label": "Off"
-              }
-            ],
-            "when": {
-              "effect": "custom"
-            }
+            ]
           }
         },
         {
           "name": "field",
           "type": "\"none\" | \"bars\" | \"words\"",
-          "default": "none",
-          "description": "Custom: what fills the reply box while voice is on.",
+          "default": "bars",
+          "description": "What fills the reply box while voice is on.",
           "control": {
             "kind": "switch",
             "label": "Field",
@@ -2692,17 +2647,14 @@
                 "value": "words",
                 "label": "Living words"
               }
-            ],
-            "when": {
-              "effect": "custom"
-            }
+            ]
           }
         },
         {
           "name": "room",
           "type": "\"none\" | \"horizon\" | \"light\" | \"edge\"",
-          "default": "none",
-          "description": "Custom: light behind the whole chat.",
+          "default": "horizon",
+          "description": "Light across the whole stage.",
           "control": {
             "kind": "switch",
             "label": "Room",
@@ -2723,28 +2675,25 @@
                 "value": "edge",
                 "label": "Room edge"
               }
-            ],
-            "when": {
-              "effect": "custom"
-            }
+            ]
           }
         },
         {
-          "name": "fill",
-          "type": "\"light\" | \"dark\"",
-          "default": "light",
-          "description": "Colour scheme.",
+          "name": "edgeLight",
+          "type": "boolean",
+          "default": false,
+          "description": "A light on the edge of the reply box, on top of the other layers.",
           "control": {
             "kind": "switch",
-            "label": "Fill",
+            "label": "Edge light",
             "options": [
               {
-                "value": "light",
-                "label": "Light"
+                "value": true,
+                "label": "On"
               },
               {
-                "value": "dark",
-                "label": "Dark"
+                "value": false,
+                "label": "Off"
               }
             ]
           }
@@ -2781,7 +2730,32 @@
             "max": 100,
             "unit": "%",
             "step": 5,
-            "group": "effects"
+            "group": "effects",
+            "when": {
+              "edgeLight": true
+            }
+          }
+        },
+        {
+          "name": "color1",
+          "type": "string",
+          "default": "#2f6bff",
+          "description": "Light colour while listening and typing.",
+          "control": {
+            "kind": "color",
+            "label": "Listening colour",
+            "section": "Colour"
+          }
+        },
+        {
+          "name": "color2",
+          "type": "string",
+          "default": "#9a4dff",
+          "description": "Light colour while speaking, and the thinking flow.",
+          "control": {
+            "kind": "color",
+            "label": "Speaking colour",
+            "section": "Colour"
           }
         },
         {
@@ -2797,7 +2771,10 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Edge light"
+            "section": "Edge light",
+            "when": {
+              "edgeLight": true
+            }
           }
         },
         {
@@ -2813,7 +2790,10 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Edge light"
+            "section": "Edge light",
+            "when": {
+              "edgeLight": true
+            }
           }
         },
         {
@@ -2829,7 +2809,10 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Edge light"
+            "section": "Edge light",
+            "when": {
+              "edgeLight": true
+            }
           }
         },
         {
@@ -2845,7 +2828,10 @@
             "unit": "px",
             "step": 1,
             "group": "effects",
-            "section": "Edge light"
+            "section": "Edge light",
+            "when": {
+              "edgeLight": true
+            }
           }
         },
         {
@@ -2861,14 +2847,17 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Pill"
+            "section": "Pill",
+            "when": {
+              "pill": true
+            }
           }
         },
         {
           "name": "pillBreath",
           "type": "number",
           "default": 100,
-          "description": "How strongly the pill breathes while thinking.",
+          "description": "How strongly the pill breathes while idle and thinking.",
           "control": {
             "kind": "level",
             "label": "Breathing",
@@ -2877,7 +2866,10 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Pill"
+            "section": "Pill",
+            "when": {
+              "pill": true
+            }
           }
         },
         {
@@ -2893,7 +2885,10 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Voice bars"
+            "section": "Voice bars",
+            "when": {
+              "field": "bars"
+            }
           }
         },
         {
@@ -2909,7 +2904,10 @@
             "unit": "px",
             "step": 1,
             "group": "effects",
-            "section": "Voice bars"
+            "section": "Voice bars",
+            "when": {
+              "field": "bars"
+            }
           }
         },
         {
@@ -2925,7 +2923,10 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Living words"
+            "section": "Living words",
+            "when": {
+              "field": "words"
+            }
           }
         },
         {
@@ -2941,7 +2942,10 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Living words"
+            "section": "Living words",
+            "when": {
+              "field": "words"
+            }
           }
         },
         {
@@ -2993,28 +2997,6 @@
           }
         },
         {
-          "name": "color1",
-          "type": "string",
-          "default": "#2f6bff",
-          "description": "Light colour while listening and typing.",
-          "control": {
-            "kind": "color",
-            "label": "Listening colour",
-            "section": "Colour"
-          }
-        },
-        {
-          "name": "color2",
-          "type": "string",
-          "default": "#9a4dff",
-          "description": "Light colour while speaking, and the thinking flow.",
-          "control": {
-            "kind": "color",
-            "label": "Speaking colour",
-            "section": "Colour"
-          }
-        },
-        {
           "name": "messages",
           "type": "{ role, text }[]",
           "default": "a sample chat",
@@ -3042,7 +3024,7 @@
           "name": "showHint",
           "type": "boolean",
           "default": false,
-          "description": "Pulse the voice button until it is first used."
+          "description": "Pulse the mic pill until it is first used."
         }
       ]
     }

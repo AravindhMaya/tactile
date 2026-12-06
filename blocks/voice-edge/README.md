@@ -1,16 +1,16 @@
 # Voice Edge
 
-A light on your reply box that shows what voice is doing. Agent state: **Streaming**. Gesture: **Press**.
+Voice around your composer. Agent state: **Streaming**. Gesture: **Press**.
 
-Idea from: the animated borders and edge glows in current phone assistants, with a quieter job. The box never changes shape; only its edge does.
+Three layers you can mix: the **pill** (the mic button breathes, swells with your voice and changes its icon), the **field** (voice bars or living words) and the **room** (light across the whole stage). An optional **edge light** rides on the bar itself.
 
 ```tsx
-import VoiceEdge from "./VoiceEdge";
+import VoiceEdgeBlock from "./VoiceEdgeBlock";
 
-<VoiceEdge state="listening" level={micLevel} typing={isTyping}>
-  <YourComposer />
-</VoiceEdge>
+<VoiceEdgeBlock pill field="bars" room="horizon" />
 ```
+
+Use the parts on their own: `VoicePill`, `VoiceBars`, `VoiceWords`, `VoiceRoom` and `VoiceEdge` each take a state and a level ref and only draw.
 
 ## Install
 
@@ -24,43 +24,38 @@ By hand: `npm install lucide-react`, then copy every `.ts` and `.tsx` file in th
 
 ## What it does
 
-- `VoiceEdge.tsx`: wraps your composer. It draws a thin ring and a soft glow on the edge and nothing else. It never touches the microphone, permissions, audio or transcript.
+- `VoicePill.tsx`: the mic pill. It breathes when idle, swells with your voice, and its icon follows the state: mic, level bars, dots, speaker.
+- `VoiceBars.tsx`, `VoiceWords.tsx`: what fills the reply box. Bars are flat dots when idle, a slow wave while thinking, and tall with your voice. Words light up as they are heard and the newest glows.
+- `VoiceRoom.tsx`: light across the stage. **Horizon** rises from the floor, **Room light** glows from the middle, **Room edge** closes in from the sides.
+- `VoiceEdge.tsx`: the optional light on the composer's edge. Draws a thin ring and a soft glow outside the bar.
+- `useVoiceLevel.ts`: one voice level for every layer, in refs, so nothing re-renders. Pass a real level or it plays a stand-in voice.
 - `edge.ts`, `effects.ts`: the motion maths with no DOM. Tested.
-- `VoicePill.tsx`, `VoiceBars.tsx`, `VoiceWords.tsx`, `VoiceRoom.tsx`, `useVoiceLevel.ts`: the other effects, and one shared voice level.
-- `useAudioLevel.ts`: optional. Reads the microphone into a ref, so the edge follows your real voice without re-rendering.
-- `VoiceEdgeBlock.tsx`, `Composer.tsx`, `data.ts`, `useTour.ts`, `theme.ts`: the demo chat used on the site. Copy them only if you want the sample.
+- `useAudioLevel.ts`: optional. Reads the microphone into a ref.
+- `VoiceEdgeBlock.tsx`, `Composer.tsx`, `Chips.tsx`, `data.ts`, `useTour.ts`, `theme.ts`: the demo used on the site. Copy them only if you want the sample.
 
-| State | The edge |
-| --- | --- |
-| `idle` | A faint, still edge. |
-| `listening` | Light spreads from the centre with your voice. With `typing`, the same spread, a little softer. |
-| `ending` | The spread pulls in toward the centre once (1 s), so the end of your turn is visible. Turn it off with `turnCue={false}`. |
-| `thinking` | A slow, low-contrast flow along the edge. |
-| `speaking` | The same spread in the second colour. |
+None of these touch the microphone, permissions, audio or transcript. You pass state and level.
 
-Typing never ends voice. Set `typing` while voice is on and the light keeps following the voice.
+| State | Pill | Field | Room |
+| --- | --- | --- | --- |
+| `idle` | Breathes slowly, mic icon. | Flat dots, or "Ask anything". | Nearly dark. |
+| `listening` | Swells with your voice, level bars. | Tall bars, or words lighting up. | Follows the voice. |
+| `ending` | Shrinks a little. | Falls away. | Pulls in over 1 s (turn cue). |
+| `thinking` | Soft tint, breathing, dots. | Slow wave, words dimmed. | Slow breath. |
+| `speaking` | Second colour, speaker. | Same, in the second colour. | Second colour. |
 
-## Effects
+Typing never ends voice: the pill and the room keep following your voice, a little softer, and the field shows what you type.
 
-Pick one with `effect`: `calm` (the pill and the edge light, the default), `bars`, `words`, `horizon`, `room-light`, `room-edge`, or `custom` to mix `pill`, `edgeLight`, `field` and `room` yourself. Leave `effect` out in a playing preview (`autoplay`) and it shows each one in turn.
+## Sliders
 
-| Effect | What it draws |
-| --- | --- |
-| Breathing pill | The voice button becomes a pill that swells with your voice. Its icon is bars, dots or a speaker. |
-| Voice bars | Bars in the reply box that swell in the middle. |
-| Living words | Words light up as they are heard, and the newest one glows. |
-| Horizon, Room light, Room edge | Light behind the whole chat, from the bottom, the middle or the edges. |
-
-Every effect has sliders, as props. 100 is the default look: `edgeSpread`, `edgeStrength`, `edgeReach`, `edgeWeight` (px), `pillSwell`, `pillBreath`, `barsHeight`, `barsWidth` (px), `wordsGlow`, `wordsPace`, `roomReach`, `roomStrength`, and `reactivity`, which scales how strongly every effect follows the voice.
+Every effect has sliders as props. 100 is the default look: `edgeSpread`, `edgeStrength`, `edgeReach`, `edgeWeight` (px), `pillSwell`, `pillBreath`, `barsHeight`, `barsWidth` (px), `wordsGlow`, `wordsPace`, `roomReach`, `roomStrength`, and `reactivity`, which scales how strongly every effect follows the voice.
 
 ## Props
 
-`state`, `level` (a number, or a ref you update every frame; omit it for a stand-in voice), `typing`, `turnCue`, `radius` (match your composer's corners), `fill`, `color1`, `color2`, `glow`.
+`pill`, `field` (`none | bars | words`), `room` (`none | horizon | light | edge`), `edgeLight`, `turnCue`, `fill`, `color1`, `color2`, `glow` (edge light), plus the sliders above. A playing preview (`autoplay`) with no layer chosen shows each combination in turn.
 
-- The glow sits behind your composer and shows only outside it, so the composer needs its own background colour. The light eases in and out; there is no pointed peak.
+- The edge light's glow sits behind your composer and shows only outside it, so the composer needs its own background colour.
 - Announces each state in a polite live region. Esc ends voice in the demo.
-- Respects reduced motion: one still frame per state, no pull-in or flow.
-- Pauses off screen.
+- Respects reduced motion: one still frame per state, no breathing or bouncing.
 
 ## Tested
 

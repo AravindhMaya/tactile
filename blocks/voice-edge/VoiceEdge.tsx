@@ -24,6 +24,8 @@ export interface VoiceEdgeProps {
   color2?: string;
   /** Strength of the soft glow, 0 to 100. */
   glow?: number;
+  /** Skip the screen-reader status line, if you announce voice state yourself. */
+  silent?: boolean;
   /** Draw the light. Off: the composer is wrapped but nothing is drawn. */
   enabled?: boolean;
   /** How far the light spreads, percent. */
@@ -43,7 +45,7 @@ export interface VoiceEdgeProps {
  */
 export default function VoiceEdge({
   children, state, level, typing = false, turnCue = true, radius = 28, fill = "light", color1, color2, glow = 100,
-  enabled = true, spread = 100, strength = 100, reach = 100, weight = 2, className = "",
+  silent = false, enabled = true, spread = 100, strength = 100, reach = 100, weight = 2, className = "",
 }: VoiceEdgeProps) {
   const ringRef = useRef<HTMLElement>(null);
   const glowRef = useRef<HTMLElement>(null);
@@ -149,7 +151,7 @@ export default function VoiceEdge({
       <div aria-hidden="true" className="pointer-events-none absolute" style={{ inset: -weight, borderRadius: radius + weight }}>
         <i ref={ringRef} className="absolute inset-0" style={mask} />
       </div>
-      <span role="status" aria-live="polite" className="sr-only">{announce(state, typing)}</span>
+      {!silent && <span role="status" aria-live="polite" className="sr-only">{announce(state, typing)}</span>}
     </div>
   );
 }

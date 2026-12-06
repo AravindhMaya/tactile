@@ -1,53 +1,31 @@
-// Maths for the effect layers around the edge light: pill, bars, words, room. No DOM, so it can be tested.
+// Maths for the effect layers: pill, field (bars or words), room, and the optional edge light. No DOM, so it can be tested.
+// Follows the "Voice Edge: effect options" board: one composer, three layers you can mix.
 
 import type { VoiceState } from "./edge";
-
-export const EFFECTS = ["calm", "bars", "words", "horizon", "room-light", "room-edge", "custom"] as const;
-export type Effect = (typeof EFFECTS)[number];
-/** The effects a preview plays in turn, one per pass of the tour, when none is chosen. */
-export const SHOWCASE: ReadonlyArray<Exclude<Effect, "custom">> = ["calm", "bars", "words", "horizon", "room-light", "room-edge"];
-
-export const EFFECT_LABELS: Record<Effect, string> = {
-  calm: "Calm", bars: "Voice bars", words: "Living words", horizon: "Horizon", "room-light": "Room light", "room-edge": "Room edge", custom: "Custom",
-};
 
 export type FieldKind = "none" | "bars" | "words";
 export type RoomKind = "none" | "horizon" | "light" | "edge";
 
 /** Which layers are on. */
 export interface Layers {
+  /** The breathing pill. Off: a plain mic button. */
   pill: boolean;
+  /** The light on the edge of the composer. */
   edge: boolean;
   field: FieldKind;
   room: RoomKind;
 }
 
-export interface CustomLayers {
-  pill?: boolean;
-  edgeLight?: boolean;
-  field?: FieldKind;
-  room?: RoomKind;
-}
+/** What the board starts with. */
+export const DEFAULT_LAYERS: Layers = { pill: true, edge: false, field: "bars", room: "horizon" };
 
-/** Each preset turns on only what it needs. `custom` lets you mix the layers yourself. */
-export function layersFor(effect: Effect, custom: CustomLayers = {}): Layers {
-  switch (effect) {
-    case "bars":
-      return { pill: true, edge: false, field: "bars", room: "none" };
-    case "words":
-      return { pill: true, edge: false, field: "words", room: "none" };
-    case "horizon":
-      return { pill: true, edge: false, field: "none", room: "horizon" };
-    case "room-light":
-      return { pill: true, edge: false, field: "none", room: "light" };
-    case "room-edge":
-      return { pill: true, edge: false, field: "none", room: "edge" };
-    case "custom":
-      return { pill: custom.pill ?? true, edge: custom.edgeLight ?? true, field: custom.field ?? "none", room: custom.room ?? "none" };
-    default:
-      return { pill: true, edge: true, field: "none", room: "none" };
-  }
-}
+/** Combinations a playing preview shows in turn, one per pass of the tour, when no layer is chosen. */
+export const SHOWCASE: ReadonlyArray<{ label: string; layers: Layers }> = [
+  { label: "Voice bars + Horizon", layers: { pill: true, edge: false, field: "bars", room: "horizon" } },
+  { label: "Living words + Room light", layers: { pill: true, edge: false, field: "words", room: "light" } },
+  { label: "Breathing pill + Room edge", layers: { pill: true, edge: false, field: "none", room: "edge" } },
+  { label: "Edge light", layers: { pill: true, edge: true, field: "none", room: "none" } },
+];
 
 /** Every slider, in percent unless noted. 100 is the default look. */
 export interface Tuning {
@@ -77,22 +55,39 @@ export const DEFAULT_TUNING: Tuning = {
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const pct = (v: number) => Math.max(0, v) / 100;
 
-/** Voice reactivity: how strongly every effect follows the voice. */
-export function react(level: number, reactivity: number): number {
-  return clamp01(level * pct(reactivity));
+/** Voice reactivity: how strongly every effect follows the voice. While typing the voice is followed a little softer. */
+export function react(level: number, reactivity: number, typing = false): number {
+  return clamp01(level * pct(reactivity) * (typing ? 0.8 : 1));
+}
+
+/** The level while the turn ends: it falls from half to nothing over `ms`. */
+export function endingLevel(inState: number, ms: number): number {
+  return Math.max(0, 0.5 * (1 - inState / ms));
 }
 
 // ---- Pill ----
 
-export type PillIcon = "bars" | "dots" | "speaker";
+export type PillIcon = "mic" | "bars" | "dots" | "speaker";
+/** Colour of the pill: the text colour, the listening colour, the speaking colour, or a soft speaking tint. */
+export type PillTone = "ink" | "first" | "second" | "soft";
 
-/** The voice button while voice is on: its icon, whether it is filled, and its scale. */
-export function pillFrame(state: VoiceState, level: number, now: number, swell: number, breath: number): { icon: PillIcon; filled: boolean; scale: number } {
+const breathe = (now: number, period: number) => 0.5 - 0.5 * Math.cos((now / period) * Math.PI * 2);
+
+/** The mic pill: its icon, colour and scale. It breathes when idle and while thinking, and swells with the voice. */
+export function pillFrame(state: VoiceState, level: number, now: number, swell: number, breath: number): { icon: PillIcon; tone: PillTone; scale: number } {
   const lv = clamp01(level);
-  if (state === "thinking") return { icon: "dots", filled: false, scale: 1 + 0.1 * pct(breath) * (0.5 + 0.5 * Math.sin(now * 0.0035)) };
-  if (state === "speaking") return { icon: "speaker", filled: true, scale: 1 + lv * 0.14 * pct(swell) };
-  if (state === "ending") return { icon: "bars", filled: true, scale: 0.94 };
-  return { icon: "bars", filled: true, scale: 1 + lv * 0.16 * pct(swell) };
+  switch (state) {
+    case "idle":
+      return { icon: "mic", tone: "ink", scale: 1 + 0.08 * pct(breath) * breathe(now, 3600) };
+    case "thinking":
+      return { icon: "dots", tone: "soft", scale: 1 + 0.08 * pct(breath) * breathe(now, 1800) };
+    case "speaking":
+      return { icon: "speaker", tone: "second", scale: 1 + lv * 0.14 * pct(swell) };
+    case "ending":
+      return { icon: "bars", tone: "first", scale: 0.94 };
+    default:
+      return { icon: "bars", tone: "first", scale: 1 + lv * 0.16 * pct(swell) };
+  }
 }
 
 /** Height of one of the pill's four bars, px. */
@@ -102,26 +97,24 @@ export function pillBar(k: number, level: number, now: number): number {
 
 // ---- Voice bars ----
 
-export const BAR_COUNT = 48;
-export const BAR_MAX = 36;
+export const BAR_COUNT = 36;
+export const BAR_MAX = 40;
 
-/** Height of bar `i` of `BAR_COUNT`, px. Bars swell in the middle, like a spoken word. */
+/** Height of bar `i` of `BAR_COUNT`, px. Flat dots when idle, a slow wave while thinking, tall bars with your voice. */
 export function barHeight(i: number, state: VoiceState, level: number, now: number, height: number): number {
   const lv = clamp01(level);
-  if (state === "thinking") return 6 + 3 * Math.sin(i * 0.5 - now * 0.012);
+  if (state === "thinking") return 6 + 4 * Math.sin(i * 0.5 - now * 0.012);
   if (state === "idle") return 3;
-  const mid = (BAR_COUNT - 1) / 2;
-  const envelope = Math.exp(-(((i - mid) / (BAR_COUNT * 0.45)) ** 2));
+  const envelope = Math.exp(-(((i - (BAR_COUNT - 1) / 2) / 13) ** 2));
   const phase = state === "speaking" ? 2 : 0;
   const wave = 0.4 + 0.6 * Math.sin(i * 0.9 + now * 0.03 + phase) ** 2;
-  return Math.min(BAR_MAX, 3 + lv * 34 * envelope * pct(height) * wave);
+  return Math.min(BAR_MAX, 3 + lv * 32 * envelope * pct(height) * wave);
 }
 
 // ---- Living words ----
 
-/** How many words are lit after `inState` ms. At 100% pace one word lands every 330 ms. */
+/** How many words are lit after `inState` ms. Idle shows its prompt as it is. At 100% pace one word lands every 330 ms while listening or speaking. */
 export function wordsLit(total: number, state: VoiceState, inState: number, pace: number): number {
-  if (state === "idle") return 0;
   if (state !== "listening" && state !== "speaking") return total;
   return Math.min(total, Math.floor(inState / (330 / Math.max(0.05, pct(pace)))) + 1);
 }
@@ -144,7 +137,7 @@ export function roomBackground(kind: RoomKind, colour: string, amount: number, r
   const r = pct(reach);
   const mix = (a: number) => `color-mix(in srgb, ${colour} ${(clamp01(a) * 100).toFixed(1)}%, transparent)`;
   if (kind === "horizon") return `linear-gradient(to top, ${mix(amount * 0.75)} 0%, transparent ${Math.min(100, (20 + amount * 60) * r).toFixed(1)}%)`;
-  if (kind === "light") return `radial-gradient(ellipse ${(75 * r).toFixed(0)}% ${(95 * r).toFixed(0)}% at 50% 52%, ${mix(amount * 0.36)}, transparent 100%)`;
+  if (kind === "light") return `radial-gradient(ellipse ${(75 * r).toFixed(0)}% ${(95 * r).toFixed(0)}% at 50% 52%, ${mix(amount * 0.36)}, transparent 74%)`;
   if (kind === "edge") return `radial-gradient(ellipse 80% 110% at 50% 50%, transparent ${Math.max(0, 100 - 58 * r).toFixed(0)}%, ${mix(amount * 0.55)} 100%)`;
   return "none";
 }
