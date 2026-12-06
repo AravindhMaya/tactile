@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-05",
+    "slug": "voice-edge",
+    "title": "Voice Edge",
+    "note": "A light on your reply box that shows what voice is doing. Press the voice button and the edge follows your voice, softens while you type, pulls in when your turn ends, flows while the agent thinks and changes colour when it speaks."
+  },
+  {
+    "date": "2026-12-05",
     "slug": "lookup",
     "title": "In context, desktop and phone",
     "note": "Each block now shows one desktop scene beside one phone scene. Agent Glyph gains a bare style, and Lookup drops its quick question chips."

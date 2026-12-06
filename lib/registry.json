@@ -1452,7 +1452,12 @@
             ]
           }
         },
-        {"name": "bare", "type": "boolean", "default": false, "description": "No pill; icon and text sit left-aligned, in line with a chat answer."},
+        {
+          "name": "bare",
+          "type": "boolean",
+          "default": false,
+          "description": "No pill; icon and text sit left-aligned, in line with a chat answer."
+        },
         {
           "name": "stroke",
           "type": "boolean",
@@ -2407,6 +2412,253 @@
           "color-tick-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "Voice Edge",
+      "slug": "voice-edge",
+      "gesture": "Press",
+      "agentState": "Streaming",
+      "added": "2026-12-05",
+      "tile": {
+        "height": 400
+      },
+      "description": "A light on your reply box that shows what voice is doing.",
+      "longDescription": "Press the voice button and the reply box keeps its shape while its edge lights up. The light spreads from the centre with your voice, softens while you type, pulls in once when your turn ends, flows slowly while the agent thinks, and changes colour when it speaks.",
+      "howItWorks": [
+        "Voice Edge wraps your own composer. It draws a thin ring and a soft glow on the box's edge, and never changes the box or touches the microphone.",
+        "You pass a state (idle, listening, ending, thinking, speaking) and a voice level from 0 to 1. The light spreads from the middle by the level, rising fast and falling slowly so it never flickers.",
+        "Typing never ends voice: the light keeps following your voice, a little softer, while your text appears in the field. The ending state pulls the light in toward the centre for one second, so the end of your turn is visible before the reply."
+      ],
+      "presets": [
+        {
+          "name": "Default",
+          "note": "Blue light, violet when speaking.",
+          "values": {
+            "fill": "light",
+            "turnCue": true,
+            "glow": 100,
+            "color1": "#2f6bff",
+            "color2": "#9a4dff"
+          }
+        },
+        {
+          "name": "Dusk",
+          "note": "Warm light for a calmer product.",
+          "values": {
+            "fill": "light",
+            "turnCue": true,
+            "glow": 100,
+            "color1": "#ff8a5b",
+            "color2": "#e8548f"
+          }
+        },
+        {
+          "name": "Mint",
+          "note": "Cool green, easy on dark screens.",
+          "values": {
+            "fill": "light",
+            "turnCue": true,
+            "glow": 100,
+            "color1": "#1d9e75",
+            "color2": "#2f9bd8"
+          }
+        },
+        {
+          "name": "No cue",
+          "note": "Skips the pull-in before the reply.",
+          "values": {
+            "fill": "light",
+            "turnCue": false,
+            "glow": 100,
+            "color1": "#2f6bff",
+            "color2": "#9a4dff"
+          }
+        }
+      ],
+      "contexts": [
+        {
+          "scene": "app",
+          "title": "A voice reply in a chat",
+          "description": "The reply box stays one box. Voice lights its edge while you speak, and keeps going when you type.",
+          "props": {
+            "screen": true,
+            "autoplay": true
+          },
+          "heading": "Calendar assistant",
+          "caption": "Moving a dentist visit"
+        },
+        {
+          "scene": "app-phone",
+          "title": "On a phone",
+          "description": "The same box at full width above the keyboard, with the voice button in the toolbar.",
+          "props": {
+            "screen": true,
+            "autoplay": true
+          },
+          "heading": "Calendar assistant",
+          "caption": "Moving a dentist visit"
+        }
+      ],
+      "keyboard": "Tab to the voice button; Enter or Space starts and ends voice; Esc ends it",
+      "reducedMotion": "Respected: one still frame per state, no pull-in",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "component": "VoiceEdgeBlock",
+      "files": [
+        {
+          "source": "blocks/voice-edge/VoiceEdgeBlock.tsx",
+          "target": "components/voice-edge/VoiceEdgeBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceEdge.tsx",
+          "target": "components/voice-edge/VoiceEdge.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/Composer.tsx",
+          "target": "components/voice-edge/Composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/edge.ts",
+          "target": "components/voice-edge/edge.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/data.ts",
+          "target": "components/voice-edge/data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/theme.ts",
+          "target": "components/voice-edge/theme.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/useAudioLevel.ts",
+          "target": "components/voice-edge/useAudioLevel.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/useTour.ts",
+          "target": "components/voice-edge/useTour.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "turnCue",
+          "type": "boolean",
+          "default": true,
+          "description": "Pull the light in before the reply, so the end of your turn is visible.",
+          "control": {
+            "kind": "switch",
+            "label": "Turn cue",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "name": "glow",
+          "type": "number",
+          "default": 100,
+          "description": "Strength of the soft glow, percent.",
+          "control": {
+            "kind": "level",
+            "label": "Glow",
+            "min": 0,
+            "max": 100,
+            "unit": "%",
+            "step": 5,
+            "group": "effects"
+          }
+        },
+        {
+          "name": "color1",
+          "type": "string",
+          "default": "#2f6bff",
+          "description": "Light colour while listening and typing.",
+          "control": {
+            "kind": "color",
+            "label": "Listening colour",
+            "section": "Colour"
+          }
+        },
+        {
+          "name": "color2",
+          "type": "string",
+          "default": "#9a4dff",
+          "description": "Light colour while speaking, and the thinking flow.",
+          "control": {
+            "kind": "color",
+            "label": "Speaking colour",
+            "section": "Colour"
+          }
+        },
+        {
+          "name": "messages",
+          "type": "{ role, text }[]",
+          "default": "a sample chat",
+          "description": "The chat above the reply box."
+        },
+        {
+          "name": "screen",
+          "type": "boolean",
+          "default": false,
+          "description": "Be the whole chat screen: fill the parent's height, with no card or switches."
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": false,
+          "description": "Shorter chat, no switches. Plays by itself."
+        },
+        {
+          "name": "autoplay",
+          "type": "boolean",
+          "default": false,
+          "description": "Play through the moments by itself. Stops on first touch. Defaults to on in compact mode."
+        },
+        {
+          "name": "showHint",
+          "type": "boolean",
+          "default": false,
+          "description": "Pulse the voice button until it is first used."
+        }
+      ]
     }
   ]
 }
