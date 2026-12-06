@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 
 const PALETTE = {
-  light: { page: "#ffffff", tile: "#f4f4f4", ink: "#111111", card: "#ffffff", line: "#e3e3e5", soft: "#e9e9eb", muted: "#6b6b70" },
-  dark: { page: "#0f1011", tile: "#17181a", ink: "#f4f4f4", card: "#202124", line: "#2c2d30", soft: "#2a2b2f", muted: "#9a9aa0" },
+  light: { page: "#ffffff", ink: "#111111", card: "#ffffff", line: "#e3e3e5", soft: "#f0f0f1", muted: "#8a8b8f" },
+  dark: { page: "#0f1011", ink: "#ffffff", card: "#202124", line: "#34363a", soft: "#2a2b2f", muted: "#808287" },
 } as const;
 
 /** Local colour variables. With no `fill`, they follow Tactile's tokens from a parent. */

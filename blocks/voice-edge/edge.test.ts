@@ -105,22 +105,3 @@ test("announcements name the state, and typing while listening", () => {
   assert.equal(announce("listening", true), "Listening while you type");
   assert.equal(announce("thinking", true), "Thinking");
 });
-
-test("tuning at 1 changes nothing, and each slider scales only what it names", () => {
-  const f = (tune?: { spread: number; strength: number; reach: number }) => edgeFrame({ ...base, level: 0.7, tune });
-  const plain = f();
-  assert.deepEqual(f({ spread: 1, strength: 1, reach: 1 }), plain);
-  assert.ok(f({ spread: 2, strength: 1, reach: 1 }).spread > plain.spread);
-  assert.equal(f({ spread: 2, strength: 1, reach: 1 }).glow.opacity, plain.glow.opacity);
-  assert.ok(f({ spread: 1, strength: 0.5, reach: 1 }).glow.opacity < plain.glow.opacity);
-  assert.ok(f({ spread: 1, strength: 1, reach: 2 }).glow.blur > plain.glow.blur);
-  assert.equal(f({ spread: 1, strength: 1, reach: 2 }).spread, plain.spread);
-});
-
-test("tuned frames stay in range", () => {
-  for (const state of STATES)
-    for (const t of times) {
-      const frame = edgeFrame({ ...base, state, level: standInVoice(state, t), inState: t % 1200, now: t, tune: { spread: 1.5, strength: 1.5, reach: 2 } });
-      assert.ok(frame.glow.opacity >= 0 && frame.glow.opacity <= 1 && frame.ring >= 0 && frame.ring <= 1, `${state} ${t}`);
-    }
-});
