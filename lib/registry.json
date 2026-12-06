@@ -2662,7 +2662,8 @@
                 "value": false,
                 "label": "Off"
               }
-            ]
+            ],
+            "section": "Edge light"
           }
         },
         {
@@ -2680,7 +2681,8 @@
             "group": "effects",
             "when": {
               "edgeLight": true
-            }
+            },
+            "section": "Edge light"
           }
         },
         {
@@ -2777,7 +2779,8 @@
                 "value": false,
                 "label": "Off"
               }
-            ]
+            ],
+            "section": "Pill"
           }
         },
         {
@@ -2793,7 +2796,7 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Breathing pill",
+            "section": "Pill",
             "when": {
               "pill": true
             }
@@ -2812,7 +2815,7 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Breathing pill",
+            "section": "Pill",
             "when": {
               "pill": true
             }
@@ -2840,7 +2843,8 @@
                 "value": "words",
                 "label": "Living words"
               }
-            ]
+            ],
+            "section": "Field"
           }
         },
         {
@@ -2856,7 +2860,7 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Voice bars",
+            "section": "Field",
             "when": {
               "field": "bars"
             }
@@ -2875,7 +2879,7 @@
             "unit": "px",
             "step": 1,
             "group": "effects",
-            "section": "Voice bars",
+            "section": "Field",
             "when": {
               "field": "bars"
             }
@@ -2894,7 +2898,7 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Living words",
+            "section": "Field",
             "when": {
               "field": "words"
             }
@@ -2913,7 +2917,7 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Living words",
+            "section": "Field",
             "when": {
               "field": "words"
             }
@@ -2945,7 +2949,8 @@
                 "value": "edge",
                 "label": "Room edge"
               }
-            ]
+            ],
+            "section": "Room"
           }
         },
         {
