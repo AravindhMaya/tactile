@@ -14,15 +14,12 @@ export default function ControlsPanel({
   values,
   onChange,
   group,
-  wide = false,
 }: {
   block: Block;
   values: Values;
   onChange: (patch: Values) => void;
   /** Show only the controls of this group; ungrouped ones when unset. */
   group?: "effects";
-  /** Lay the levels out in columns, for a panel that spans the page. */
-  wide?: boolean;
 }) {
   const props = tunableProps(block).filter(
     (p) => p.control.group === group && Object.entries(p.control.when ?? {}).every(([k, v]) => values[k] === v),
@@ -44,7 +41,7 @@ export default function ControlsPanel({
             if (prop.control.kind !== "switch") return null;
             const options = prop.control.options.map((o) => ({ value: String(o.value), label: o.label }));
             // Long option lists go under their label, so they never widen the panel.
-            const stacked = !wide && options.length >= 3 && options.reduce((n, o) => n + String(o.label).length, 0) > 14;
+            const stacked = options.length >= 3 && options.reduce((n, o) => n + String(o.label).length, 0) > 14;
             return (
               <div key={prop.name} className={stacked ? "flex flex-col items-start gap-2" : "flex items-center justify-between gap-3"}>
                 <span className="text-sm font-medium text-tactile-ink">{prop.control.label}</span>
@@ -94,7 +91,7 @@ export default function ControlsPanel({
       )}
 
       {levels.length > 0 && (
-        <fieldset className={wide ? "grid gap-x-8 gap-y-5 sm:grid-cols-2" : "flex flex-col gap-4"}>
+        <fieldset className="flex flex-col gap-4">
           <legend className={headings ? "mb-3 text-sm font-semibold text-tactile-ink" : "sr-only"}>Levels</legend>
           {levels.map((prop) => {
             const c = prop.control;
