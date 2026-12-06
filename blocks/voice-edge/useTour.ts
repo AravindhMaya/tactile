@@ -3,15 +3,16 @@
 import { useEffect, useState } from "react";
 import { TOUR } from "./data";
 
-/** Walks through the demo moments in a loop. Does nothing while `on` is false. */
+/** Walks through the demo moments in a loop. Does nothing while `on` is false. `loop` counts finished passes. */
 export function useTour(on: boolean) {
-  const [step, setStep] = useState(0);
+  const [n, setN] = useState(0);
+  const step = n % TOUR.length;
   useEffect(() => {
     if (!on) return;
-    const id = window.setTimeout(() => setStep((n) => (n + 1) % TOUR.length), TOUR[step]!.ms);
+    const id = window.setTimeout(() => setN((c) => c + 1), TOUR[step]!.ms);
     return () => window.clearTimeout(id);
-  }, [on, step]);
-  return TOUR[step % TOUR.length]!;
+  }, [on, n, step]);
+  return { ...TOUR[step]!, loop: Math.floor(n / TOUR.length) };
 }
 
 /** Types `text` out one letter at a time while `on`, like speech turning into words. */

@@ -25,7 +25,8 @@ By hand: `npm install lucide-react`, then copy every `.ts` and `.tsx` file in th
 ## What it does
 
 - `VoiceEdge.tsx`: wraps your composer. It draws a thin ring and a soft glow on the edge and nothing else. It never touches the microphone, permissions, audio or transcript.
-- `edge.ts`: the motion maths with no DOM. Tested.
+- `edge.ts`, `effects.ts`: the motion maths with no DOM. Tested.
+- `VoicePill.tsx`, `VoiceBars.tsx`, `VoiceWords.tsx`, `VoiceRoom.tsx`, `useVoiceLevel.ts`: the other effects, and one shared voice level.
 - `useAudioLevel.ts`: optional. Reads the microphone into a ref, so the edge follows your real voice without re-rendering.
 - `VoiceEdgeBlock.tsx`, `Composer.tsx`, `data.ts`, `useTour.ts`, `theme.ts`: the demo chat used on the site. Copy them only if you want the sample.
 
@@ -39,6 +40,19 @@ By hand: `npm install lucide-react`, then copy every `.ts` and `.tsx` file in th
 
 Typing never ends voice. Set `typing` while voice is on and the light keeps following the voice.
 
+## Effects
+
+Pick one with `effect`: `calm` (the pill and the edge light, the default), `bars`, `words`, `horizon`, `room-light`, `room-edge`, or `custom` to mix `pill`, `edgeLight`, `field` and `room` yourself. Leave `effect` out in a playing preview (`autoplay`) and it shows each one in turn.
+
+| Effect | What it draws |
+| --- | --- |
+| Breathing pill | The voice button becomes a pill that swells with your voice. Its icon is bars, dots or a speaker. |
+| Voice bars | Bars in the reply box that swell in the middle. |
+| Living words | Words light up as they are heard, and the newest one glows. |
+| Horizon, Room light, Room edge | Light behind the whole chat, from the bottom, the middle or the edges. |
+
+Every effect has sliders, as props. 100 is the default look: `edgeSpread`, `edgeStrength`, `edgeReach`, `edgeWeight` (px), `pillSwell`, `pillBreath`, `barsHeight`, `barsWidth` (px), `wordsGlow`, `wordsPace`, `roomReach`, `roomStrength`, and `reactivity`, which scales how strongly every effect follows the voice.
+
 ## Props
 
 `state`, `level` (a number, or a ref you update every frame; omit it for a stand-in voice), `typing`, `turnCue`, `radius` (match your composer's corners), `fill`, `color1`, `color2`, `glow`.
@@ -50,4 +64,4 @@ Typing never ends voice. Set `typing` while voice is on and the light keeps foll
 
 ## Tested
 
-Motion maths is covered by `edge.test.ts`. Not yet tested on a real phone, in Safari or Firefox, or with a screen reader.
+Motion maths is covered by `edge.test.ts` and `effects.test.ts`. Not yet tested on a real phone, in Safari or Firefox, or with a screen reader.

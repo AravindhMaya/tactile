@@ -494,6 +494,36 @@
           "path": "registry/voice-edge/useTour.ts",
           "type": "registry:lib",
           "target": "components/voice-edge/useTour.ts"
+        },
+        {
+          "path": "registry/voice-edge/effects.ts",
+          "type": "registry:lib",
+          "target": "components/voice-edge/effects.ts"
+        },
+        {
+          "path": "registry/voice-edge/useVoiceLevel.ts",
+          "type": "registry:lib",
+          "target": "components/voice-edge/useVoiceLevel.ts"
+        },
+        {
+          "path": "registry/voice-edge/VoicePill.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoicePill.tsx"
+        },
+        {
+          "path": "registry/voice-edge/VoiceBars.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceBars.tsx"
+        },
+        {
+          "path": "registry/voice-edge/VoiceWords.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceWords.tsx"
+        },
+        {
+          "path": "registry/voice-edge/VoiceRoom.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceRoom.tsx"
         }
       ],
       "meta": {

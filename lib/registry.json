@@ -2423,9 +2423,9 @@
         "height": 400
       },
       "description": "A light on your reply box that shows what voice is doing.",
-      "longDescription": "Press the voice button and the reply box keeps its shape while its edge lights up. The light spreads from the centre with your voice, softens while you type, pulls in once when your turn ends, flows slowly while the agent thinks, and changes colour when it speaks.",
+      "longDescription": "Press the voice button and the reply box keeps its shape while voice shows up around it. Pick an effect: a calm edge light with a breathing pill, voice bars or living words in the field, or a light across the room (horizon, room light, room edge). Every effect has its own sliders for spread, strength and reach.",
       "howItWorks": [
-        "Voice Edge wraps your own composer. It draws a thin ring and a soft glow on the box's edge, and never changes the box or touches the microphone.",
+        "Voice Edge wraps your own composer. It never changes the box or touches the microphone. The edge light draws a thin ring and a soft glow outside it. The pill, bars and words draw inside the toolbar and the field, and the room light sits behind the chat.",
         "You pass a state (idle, listening, ending, thinking, speaking) and a voice level from 0 to 1. The light spreads from the middle by the level, rising fast and falling slowly so it never flickers.",
         "Typing never ends voice: the light keeps following your voice, a little softer, while your text appears in the field. The ending state pulls the light in toward the centre for one second, so the end of your turn is visible before the reply."
       ],
@@ -2500,7 +2500,7 @@
         }
       ],
       "keyboard": "Tab to the voice button; Enter or Space starts and ends voice; Esc ends it",
-      "reducedMotion": "Respected: one still frame per state, no pull-in",
+      "reducedMotion": "Respected: one still frame per state, no pull-in, no breathing",
       "free": true,
       "license": "MIT",
       "author": "Aravindh Nagarajan",
@@ -2548,9 +2548,187 @@
           "source": "blocks/voice-edge/useTour.ts",
           "target": "components/voice-edge/useTour.ts",
           "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/effects.ts",
+          "target": "components/voice-edge/effects.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/useVoiceLevel.ts",
+          "target": "components/voice-edge/useVoiceLevel.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/VoicePill.tsx",
+          "target": "components/voice-edge/VoicePill.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceBars.tsx",
+          "target": "components/voice-edge/VoiceBars.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceWords.tsx",
+          "target": "components/voice-edge/VoiceWords.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceRoom.tsx",
+          "target": "components/voice-edge/VoiceRoom.tsx",
+          "type": "registry:component"
         }
       ],
       "props": [
+        {
+          "name": "effect",
+          "type": "\"all\" | \"calm\" | \"bars\" | \"words\" | \"horizon\" | \"room-light\" | \"room-edge\" | \"custom\"",
+          "default": "all",
+          "description": "Which effect plays. Calm is the pill and the edge light. All in turn shows each one in a playing preview. Custom mixes the layers.",
+          "control": {
+            "kind": "switch",
+            "label": "Effect",
+            "options": [
+              {
+                "value": "all",
+                "label": "All in turn"
+              },
+              {
+                "value": "calm",
+                "label": "Calm"
+              },
+              {
+                "value": "bars",
+                "label": "Voice bars"
+              },
+              {
+                "value": "words",
+                "label": "Living words"
+              },
+              {
+                "value": "horizon",
+                "label": "Horizon"
+              },
+              {
+                "value": "room-light",
+                "label": "Room light"
+              },
+              {
+                "value": "room-edge",
+                "label": "Room edge"
+              },
+              {
+                "value": "custom",
+                "label": "Custom"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pill",
+          "type": "boolean",
+          "default": true,
+          "description": "Custom: the breathing pill in place of the voice button while voice is on.",
+          "control": {
+            "kind": "switch",
+            "label": "Pill",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ],
+            "when": {
+              "effect": "custom"
+            }
+          }
+        },
+        {
+          "name": "edgeLight",
+          "type": "boolean",
+          "default": true,
+          "description": "Custom: the light on the edge of the reply box.",
+          "control": {
+            "kind": "switch",
+            "label": "Edge light",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ],
+            "when": {
+              "effect": "custom"
+            }
+          }
+        },
+        {
+          "name": "field",
+          "type": "\"none\" | \"bars\" | \"words\"",
+          "default": "none",
+          "description": "Custom: what fills the reply box while voice is on.",
+          "control": {
+            "kind": "switch",
+            "label": "Field",
+            "options": [
+              {
+                "value": "none",
+                "label": "None"
+              },
+              {
+                "value": "bars",
+                "label": "Voice bars"
+              },
+              {
+                "value": "words",
+                "label": "Living words"
+              }
+            ],
+            "when": {
+              "effect": "custom"
+            }
+          }
+        },
+        {
+          "name": "room",
+          "type": "\"none\" | \"horizon\" | \"light\" | \"edge\"",
+          "default": "none",
+          "description": "Custom: light behind the whole chat.",
+          "control": {
+            "kind": "switch",
+            "label": "Room",
+            "options": [
+              {
+                "value": "none",
+                "label": "None"
+              },
+              {
+                "value": "horizon",
+                "label": "Horizon"
+              },
+              {
+                "value": "light",
+                "label": "Room light"
+              },
+              {
+                "value": "edge",
+                "label": "Room edge"
+              }
+            ],
+            "when": {
+              "effect": "custom"
+            }
+          }
+        },
         {
           "name": "fill",
           "type": "\"light\" | \"dark\"",
@@ -2604,6 +2782,214 @@
             "unit": "%",
             "step": 5,
             "group": "effects"
+          }
+        },
+        {
+          "name": "edgeSpread",
+          "type": "number",
+          "default": 100,
+          "description": "How far the edge light spreads from the centre.",
+          "control": {
+            "kind": "level",
+            "label": "Spread",
+            "min": 10,
+            "max": 150,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Edge light"
+          }
+        },
+        {
+          "name": "edgeStrength",
+          "type": "number",
+          "default": 100,
+          "description": "How strong the edge light and its glow are.",
+          "control": {
+            "kind": "level",
+            "label": "Strength",
+            "min": 0,
+            "max": 150,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Edge light"
+          }
+        },
+        {
+          "name": "edgeReach",
+          "type": "number",
+          "default": 100,
+          "description": "How far the glow reaches outside the box.",
+          "control": {
+            "kind": "level",
+            "label": "Glow reach",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Edge light"
+          }
+        },
+        {
+          "name": "edgeWeight",
+          "type": "number",
+          "default": 2,
+          "description": "Thickness of the edge line.",
+          "control": {
+            "kind": "level",
+            "label": "Line weight",
+            "min": 1,
+            "max": 4,
+            "unit": "px",
+            "step": 1,
+            "group": "effects",
+            "section": "Edge light"
+          }
+        },
+        {
+          "name": "pillSwell",
+          "type": "number",
+          "default": 100,
+          "description": "How much the pill swells with your voice.",
+          "control": {
+            "kind": "level",
+            "label": "Swell with voice",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Pill"
+          }
+        },
+        {
+          "name": "pillBreath",
+          "type": "number",
+          "default": 100,
+          "description": "How strongly the pill breathes while thinking.",
+          "control": {
+            "kind": "level",
+            "label": "Breathing",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Pill"
+          }
+        },
+        {
+          "name": "barsHeight",
+          "type": "number",
+          "default": 100,
+          "description": "How tall the voice bars grow.",
+          "control": {
+            "kind": "level",
+            "label": "Height",
+            "min": 20,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Voice bars"
+          }
+        },
+        {
+          "name": "barsWidth",
+          "type": "number",
+          "default": 3,
+          "description": "Width of each voice bar.",
+          "control": {
+            "kind": "level",
+            "label": "Bar width",
+            "min": 2,
+            "max": 6,
+            "unit": "px",
+            "step": 1,
+            "group": "effects",
+            "section": "Voice bars"
+          }
+        },
+        {
+          "name": "wordsGlow",
+          "type": "number",
+          "default": 100,
+          "description": "Glow on the word being heard.",
+          "control": {
+            "kind": "level",
+            "label": "Word glow",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Living words"
+          }
+        },
+        {
+          "name": "wordsPace",
+          "type": "number",
+          "default": 100,
+          "description": "How fast the words land.",
+          "control": {
+            "kind": "level",
+            "label": "Pace",
+            "min": 50,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Living words"
+          }
+        },
+        {
+          "name": "roomReach",
+          "type": "number",
+          "default": 100,
+          "description": "How far the room light reaches.",
+          "control": {
+            "kind": "level",
+            "label": "Reach",
+            "min": 30,
+            "max": 150,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Room"
+          }
+        },
+        {
+          "name": "roomStrength",
+          "type": "number",
+          "default": 100,
+          "description": "How strong the room light is.",
+          "control": {
+            "kind": "level",
+            "label": "Strength",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Room"
+          }
+        },
+        {
+          "name": "reactivity",
+          "type": "number",
+          "default": 100,
+          "description": "How strongly every effect follows the voice.",
+          "control": {
+            "kind": "level",
+            "label": "Voice reactivity",
+            "min": 20,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "All effects"
           }
         },
         {

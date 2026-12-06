@@ -1,15 +1,31 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Field, Toolbar } from "./Composer";
 import { DEMO_MESSAGES, HOLDS, SPOKEN, TYPED_LINE, type VoiceMessage } from "./data";
-import type { VoiceState } from "./edge";
+import { PALETTE, type VoiceState } from "./edge";
+import { DEFAULT_TUNING, EFFECT_LABELS, SHOWCASE, layersFor, type Effect, type FieldKind, type RoomKind, type Tuning } from "./effects";
 import { tokens } from "./theme";
 import { useAudioLevel } from "./useAudioLevel";
 import { useStream, useTour } from "./useTour";
+import { useVoiceLevel } from "./useVoiceLevel";
+import VoiceBars from "./VoiceBars";
 import VoiceEdge from "./VoiceEdge";
+import VoicePill from "./VoicePill";
+import VoiceRoom from "./VoiceRoom";
+import VoiceWords from "./VoiceWords";
 
-export interface VoiceEdgeBlockProps {
+export interface VoiceEdgeBlockProps extends Partial<Tuning> {
+  /** Which effect plays. `calm` is the pill and the edge light; `custom` mixes the layers below. Omit it and a playing preview shows every effect in turn. */
+  effect?: Effect | "all";
+  /** Custom only: the breathing pill in place of the voice button while voice is on. */
+  pill?: boolean;
+  /** Custom only: the light on the edge of the reply box. */
+  edgeLight?: boolean;
+  /** Custom only: what fills the reply box while voice is on. */
+  field?: FieldKind;
+  /** Custom only: light behind the whole chat. */
+  room?: RoomKind;
   fill?: "light" | "dark";
   /** Pull the light in before the reply, so the end of your turn is visible. */
   turnCue?: boolean;
@@ -34,8 +50,11 @@ type Hold = { state: VoiceState; typing: boolean };
 const IDLE: Hold = { state: "idle", typing: false };
 
 export default function VoiceEdgeBlock({
-  fill = "light", turnCue = true, glow = 100, color1, color2, messages = DEMO_MESSAGES, screen = false, compact = false, autoplay, showHint = false, className = "",
+  effect, pill, edgeLight, field: fieldKind, room, fill = "light", turnCue = true, glow = 100, color1, color2, messages = DEMO_MESSAGES, screen = false, compact = false, autoplay, showHint = false, className = "", ...tuning
 }: VoiceEdgeBlockProps) {
+  const chosen = effect === "all" ? undefined : effect;
+  const t: Tuning = { ...DEFAULT_TUNING, ...tuning };
+  const colors = [color1 ?? PALETTE[fill].first, color2 ?? PALETTE[fill].second] as const;
   const auto = autoplay ?? compact;
   // "auto" plays the tour; anything else holds one moment.
   const [mode, setMode] = useState<"auto" | Hold>(auto ? "auto" : IDLE);
@@ -46,8 +65,15 @@ export default function VoiceEdgeBlock({
 
   const tour = useTour(mode === "auto");
   const cur: Hold = mode === "auto" ? tour : mode;
+  const shown = chosen ?? (mode === "auto" ? SHOWCASE[tour.loop % SHOWCASE.length]! : "calm");
+  const layers = layersFor(shown, { pill, edgeLight, field: fieldKind, room });
   const voiceOn = cur.state !== "idle";
   const streamed = useStream(TYPED_LINE, mode === "auto" && cur.state === "listening" && cur.typing);
+  const since = useRef(0);
+  useEffect(() => {
+    since.current = performance.now();
+  }, [cur.state]);
+  const level = useVoiceLevel(cur.state, mic.active && cur.state === "listening" ? mic.level : undefined, t.reactivity);
 
   // The microphone only drives the light while listening.
   const { active, stop } = mic;
@@ -61,13 +87,24 @@ export default function VoiceEdgeBlock({
     if (h.state !== "listening") mic.stop();
   };
 
-  const field = typed || (!voiceOn ? "" : cur.state === "listening" && cur.typing ? (mode === "auto" ? streamed : TYPED_LINE) : (SPOKEN[cur.state] ?? ""));
+  // Bars and words draw the speech themselves, so the field stays empty for them until someone types.
+  const drawn = layers.field !== "none";
+  const field = typed || (!voiceOn ? "" : cur.state === "listening" && cur.typing ? (mode === "auto" ? streamed : TYPED_LINE) : drawn ? "" : (SPOKEN[cur.state] ?? ""));
+  const slot = !voiceOn ? undefined : layers.field === "bars" ? (
+    <VoiceBars state={cur.state} level={level.smooth} colors={colors} height={t.barsHeight} width={t.barsWidth} />
+  ) : layers.field === "words" ? (
+    <VoiceWords state={cur.state} text={SPOKEN[cur.state] ?? ""} level={level.smooth} colors={colors} glow={t.wordsGlow} pace={t.wordsPace} since={since} />
+  ) : undefined;
+
 
   const toggleVoice = () => {
     setTyped("");
     if (voiceOn) hold(IDLE);
     else hold({ state: "listening", typing: false });
   };
+  const pillButton = layers.pill ? (
+    <VoicePill state={cur.state} level={level.smooth} colors={colors} on={fill === "light" ? "#ffffff" : "#0f1011"} swell={t.pillSwell} breath={t.pillBreath} onClick={toggleVoice} />
+  ) : undefined;
   const onType = (text: string) => {
     setTyped(text);
     // Typing never ends voice: it softens the light while you listen.
@@ -103,11 +140,15 @@ export default function VoiceEdgeBlock({
       style={{ ...tokens(fill), colorScheme: fill }}
       className={`w-full min-w-0 text-(--s-ink) ${screen ? "flex h-full min-h-0 flex-col" : ""} ${className}`}
     >
-      <div className={`w-full overflow-hidden bg-(--s-card) ${screen ? "flex min-h-0 flex-1 flex-col" : "rounded-[28px] border border-(--s-line)"}`}>
+      <div className={`relative w-full overflow-hidden bg-(--s-card) ${screen ? "flex min-h-0 flex-1 flex-col" : "rounded-[28px] border border-(--s-line)"}`}>
+        {chosen === undefined && mode === "auto" && (
+          <span aria-hidden="true" className="pointer-events-none absolute top-3 left-4 z-10 rounded-full bg-(--s-soft) px-2.5 py-0.5 text-[11px] font-medium text-(--s-muted)">{EFFECT_LABELS[shown]}</span>
+        )}
+        {layers.room !== "none" && <VoiceRoom kind={layers.room} state={cur.state} level={level.smooth} colors={colors} reach={t.roomReach} strength={t.roomStrength} />}
         <div
           role="log"
           aria-label="Conversation"
-          className={`flex flex-col justify-end gap-2 overflow-hidden px-4 py-3 text-[13px] leading-[1.55] ${screen ? `min-h-0 flex-1 ${mask}` : compact ? `h-[92px] ${mask}` : `h-[220px] ${mask}`}`}
+          className={`relative flex flex-col justify-end gap-2 overflow-hidden px-4 py-3 text-[13px] leading-[1.55] ${screen ? `min-h-0 flex-1 ${mask}` : compact ? `h-[92px] ${mask}` : `h-[220px] ${mask}`}`}
         >
           {messages.map((m, i) => (
             <div key={i} className={`flex ${m.role === "user" ? "justify-end" : ""}`}>
@@ -115,11 +156,14 @@ export default function VoiceEdgeBlock({
             </div>
           ))}
         </div>
-        <div className="px-3.5 pt-1 pb-3">
-          <VoiceEdge state={cur.state} typing={cur.typing} turnCue={turnCue} glow={glow} fill={fill} color1={color1} color2={color2} level={mic.active && cur.state === "listening" ? mic.level : undefined}>
-            <Field value={field} onChange={onType} onSend={send} placeholder={voiceOn ? "Listening…" : "Reply"} />
+        <div className="relative px-3.5 pt-1 pb-3">
+          <VoiceEdge
+            state={cur.state} typing={cur.typing} turnCue={turnCue} glow={glow} fill={fill} color1={color1} color2={color2} level={level.raw}
+            enabled={layers.edge} spread={t.edgeSpread} strength={t.edgeStrength} reach={t.edgeReach} weight={t.edgeWeight}
+          >
+            <Field value={field} onChange={onType} onSend={send} placeholder={voiceOn ? "Listening…" : "Reply"} slot={slot} />
           </VoiceEdge>
-          <Toolbar voiceOn={voiceOn} onVoice={toggleVoice} hint={showHint && !found} />
+          <Toolbar voiceOn={voiceOn} onVoice={toggleVoice} hint={showHint && !found} pill={pillButton} />
         </div>
       </div>
       {!screen && !compact && (
