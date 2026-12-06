@@ -77,10 +77,27 @@ test("every frame has finite numbers in range", () => {
 
 test("the gradient has a bright centre only while light is spreading", () => {
   const spread = gradient(edgeFrame({ ...base }), "#111", "#222", "#333");
-  assert.match(spread, /#111 50%/);
+  assert.match(spread, /#111 100\.0%, transparent\) 50\.0%/);
   const still = gradient(edgeFrame({ ...base, state: "idle" }), "#111", "#222", "#333");
   assert.doesNotMatch(still, /gradient/);
-  assert.match(gradient(edgeFrame({ ...base, state: "speaking" }), "#111", "#222", "#333"), /#222 50%/);
+  assert.match(gradient(edgeFrame({ ...base, state: "speaking" }), "#111", "#222", "#333"), /#222 100\.0%, transparent\) 50\.0%/);
+});
+
+test("the glow can be fully quiet away from the light", () => {
+  const g = gradient(edgeFrame({ ...base }), "#111", "#222", "#333", 0);
+  assert.match(g, /#111 0\.0%, transparent\) /);
+  assert.match(g, /#111 100\.0%, transparent\) 50\.0%/);
+});
+
+test("the light eases in: stops rise smoothly and stay in order", () => {
+  const g = gradient(edgeFrame({ ...base, level: 0.7 }), "#111", "#222", "#333");
+  const stops = [...g.matchAll(/#111 ([\d.]+)%, transparent\) ([\d.]+)%/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+  assert.ok(stops.length >= 9);
+  const peak = stops.findIndex(([a]) => a === 100);
+  for (let i = 1; i <= peak; i++) assert.ok(stops[i]![0] >= stops[i - 1]![0] && stops[i]![1] >= stops[i - 1]![1]);
+  for (let i = peak + 1; i < stops.length; i++) assert.ok(stops[i]![0] <= stops[i - 1]![0] && stops[i]![1] >= stops[i - 1]![1]);
+  // No sudden jumps: the biggest step in strength stays under half the range.
+  for (let i = 1; i < stops.length; i++) assert.ok(Math.abs(stops[i]![0] - stops[i - 1]![0]) < 40);
 });
 
 test("announcements name the state, and typing while listening", () => {

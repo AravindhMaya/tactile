@@ -43,6 +43,7 @@ Typing never ends voice. Set `typing` while voice is on and the light keeps foll
 
 `state`, `level` (a number, or a ref you update every frame; omit it for a stand-in voice), `typing`, `turnCue`, `radius` (match your composer's corners), `fill`, `color1`, `color2`, `glow`.
 
+- The glow sits behind your composer and shows only outside it, so the composer needs its own background colour. The light eases in and out; there is no pointed peak.
 - Announces each state in a polite live region. Esc ends voice in the demo.
 - Respects reduced motion: one still frame per state, no pull-in or flow.
 - Pauses off screen.

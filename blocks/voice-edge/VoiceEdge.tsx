@@ -36,23 +36,25 @@ export default function VoiceEdge({
 }: VoiceEdgeProps) {
   const ringRef = useRef<HTMLElement>(null);
   const glowRef = useRef<HTMLElement>(null);
+  const hazeRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const live = useRef({ state, level, typing, turnCue, glow, colors: [color1 ?? PALETTE[fill].first, color2 ?? PALETTE[fill].second] as const, since: 0 });
+  const live = useRef({ state, level, typing, turnCue, glow, radius, colors: [color1 ?? PALETTE[fill].first, color2 ?? PALETTE[fill].second] as const, since: 0 });
   const redraw = useRef<() => void>(() => {});
 
   // The loop reads these every frame, so changing a prop never restarts it.
   useEffect(() => {
     const l = live.current;
     if (l.state !== state) l.since = performance.now();
-    Object.assign(l, { state, level, typing, turnCue, glow, colors: [color1 ?? PALETTE[fill].first, color2 ?? PALETTE[fill].second] as const });
+    Object.assign(l, { state, level, typing, turnCue, glow, radius, colors: [color1 ?? PALETTE[fill].first, color2 ?? PALETTE[fill].second] as const });
     redraw.current();
-  }, [state, level, typing, turnCue, glow, fill, color1, color2]);
+  }, [state, level, typing, turnCue, glow, radius, fill, color1, color2]);
 
   useEffect(() => {
     const ring = ringRef.current;
     const soft = glowRef.current;
+    const haze = hazeRef.current;
     const root = rootRef.current;
-    if (!ring || !soft || !root) return;
+    if (!ring || !soft || !haze || !root) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     live.current.since = performance.now();
     let smooth = 0;
@@ -70,13 +72,18 @@ export default function VoiceEdge({
       if (reduced && (l.state === "listening" || l.state === "speaking")) frame.spread = STILL_SPREAD;
       if (reduced && l.state === "thinking") frame.sweep = 0;
       const think = l.colors[1];
-      const bg = gradient(frame, l.colors[0], l.colors[1], think);
-      ring.style.background = bg;
+      // The glow is quiet where the light is not, so it never forms a halo around the whole box.
+      ring.style.background = gradient(frame, l.colors[0], l.colors[1], think);
+      const halo = gradient(frame, l.colors[0], l.colors[1], think, 0);
       ring.style.opacity = String(frame.ring);
-      soft.style.background = bg;
+      soft.style.background = halo;
       soft.style.opacity = String(Math.min(1, frame.glow.opacity * (l.glow / 100)));
-      soft.style.filter = `blur(${frame.glow.blur}px)`;
+      // Blur the wrapper, not the masked ring: a mask would clip the blur into a hard edge.
+      haze.style.filter = `blur(${frame.glow.blur}px)`;
+      // The band grows outward from the composer's edge: it is only ever seen outside it.
       soft.style.padding = `${frame.glow.pad}px`;
+      soft.style.inset = `${-frame.glow.pad}px`;
+      soft.style.borderRadius = `${l.radius + 2 + frame.glow.pad}px`;
       if (frame.sweep !== null) {
         ring.style.backgroundSize = soft.style.backgroundSize = "700px 100%";
         ring.style.backgroundPositionX = soft.style.backgroundPositionX = `${frame.sweep}px`;
@@ -118,9 +125,13 @@ export default function VoiceEdge({
 
   return (
     <div ref={rootRef} className={`relative ${className}`}>
-      {children}
+      {/* The glow sits behind your composer, so it only shows outside it and never washes over the text.
+          This needs the composer to have its own background colour. */}
+      <div ref={hazeRef} aria-hidden="true" className="pointer-events-none absolute" style={{ inset: -2, borderRadius: radius + 2, filter: "blur(12px)" }}>
+        <i ref={glowRef} className="absolute inset-0" style={{ ...mask, opacity: 0 }} />
+      </div>
+      <div className="relative">{children}</div>
       <div aria-hidden="true" className="pointer-events-none absolute" style={{ inset: -2, borderRadius: radius + 2 }}>
-        <i ref={glowRef} className="absolute inset-0" style={{ ...mask, filter: "blur(12px)", opacity: 0.2 }} />
         <i ref={ringRef} className="absolute inset-0" style={mask} />
       </div>
       <span role="status" aria-live="polite" className="sr-only">{announce(state, typing)}</span>
