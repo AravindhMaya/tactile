@@ -6,18 +6,29 @@ import type { VoiceState } from "./edge";
 export type FieldKind = "none" | "bars" | "words";
 export type RoomKind = "none" | "horizon" | "light" | "edge";
 
-/** Which layers are on. */
+/** One effect at a time. The others are completely off. */
+export const EFFECTS = ["edge", "pill", "bars", "words", "room"] as const;
+export type Effect = (typeof EFFECTS)[number];
+
+/** Which layers draw. */
 export interface Layers {
-  /** The breathing pill. Off: a plain mic button. */
-  pill: boolean;
   /** The light on the edge of the composer. */
   edge: boolean;
+  /** The voice button becomes a breathing pill. */
+  pill: boolean;
   field: FieldKind;
   room: RoomKind;
 }
 
-/** What the block starts with: the edge light, and no other effect. */
-export const DEFAULT_LAYERS: Layers = { pill: false, edge: true, field: "none", room: "none" };
+/** The layers for one chosen effect. `room` says which room light, and only matters for the `room` effect. */
+export function layersFor(effect: Effect, room: Exclude<RoomKind, "none"> = "horizon"): Layers {
+  return {
+    edge: effect === "edge",
+    pill: effect === "pill",
+    field: effect === "bars" ? "bars" : effect === "words" ? "words" : "none",
+    room: effect === "room" ? room : "none",
+  };
+}
 
 /** Every slider, in percent unless noted. 100 is the default look. */
 export interface Tuning {

@@ -39,19 +39,17 @@ By hand: `npm install lucide-react`, then copy every `.ts` and `.tsx` file in th
 
 Typing never ends voice. Set `typing` while voice is on and the light keeps following the voice.
 
-## More effects
+## Effects
 
-All off by default. On the site they live in the **Effects** tab.
+Pick one with `effect`. It plays on its own and every other effect is completely off. On the site they live in the **Effects** tab.
 
-| Prop | Effect |
+| `effect` | What it draws |
 | --- | --- |
+| `edge` (default) | The light on the edge of the reply box. |
 | `pill` | The voice button becomes a breathing pill while voice is on. It swells with your voice and its icon follows the state (bars, dots, speaker). |
-| `field="bars"` | Voice bars in the reply box: flat dots when idle, a slow wave while thinking, tall bars with your voice. |
-| `field="words"` | Words light up as they are heard, and the newest one glows. |
-| `room="horizon"` | Light rises from the bottom of the chat and climbs with your voice. |
-| `room="light"` | A soft glow from the middle of the chat. |
-| `room="edge"` | Light closes in from the edges toward the composer. |
-| `edgeLight={false}` | Turns the edge light off, so you can use the other effects alone. |
+| `bars` | Voice bars in the reply box: flat dots when idle, a slow wave while thinking, tall bars with your voice. |
+| `words` | Words light up as they are heard, and the newest one glows. |
+| `room` | Light behind the whole chat. Set `room` to `horizon` (rises from the bottom), `light` (a glow from the middle) or `edge` (closes in from the sides). |
 
 Every effect has sliders as props, where 100 is the default look: `edgeSpread`, `edgeStrength`, `edgeReach`, `edgeWeight` (px), `pillSwell`, `pillBreath`, `barsHeight`, `barsWidth` (px), `wordsGlow`, `wordsPace`, `roomReach`, `roomStrength`, and `reactivity` for how strongly every effect follows the voice. The extra layers are `VoicePill.tsx`, `VoiceBars.tsx`, `VoiceWords.tsx`, `VoiceRoom.tsx`, `effects.ts` and `useVoiceLevel.ts`.
 

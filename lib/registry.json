@@ -2428,7 +2428,7 @@
         "Voice Edge wraps your own composer. It draws a thin ring and a soft glow on the box's edge, and never changes the box or touches the microphone.",
         "You pass a state (idle, listening, ending, thinking, speaking) and a voice level from 0 to 1. The light spreads from the middle by the level, rising fast and falling slowly so it never flickers.",
         "Typing never ends voice: the light keeps following your voice, a little softer, while your text appears in the field. The ending state pulls the light in toward the centre for one second, so the end of your turn is visible before the reply.",
-        "More effects live in the Effects tab, all off by default: a breathing pill, voice bars, living words, and light behind the whole chat (horizon, room light, room edge). Each has its own sliders."
+        "More effects live in the Effects tab, one at a time: the edge light (the default), a breathing pill, voice bars, living words, or light behind the whole chat (horizon, room light, room edge). Choosing one turns the others completely off, and each has its own sliders."
       ],
       "presets": [
         {
@@ -2645,25 +2645,64 @@
           }
         },
         {
-          "name": "edgeLight",
-          "type": "boolean",
-          "default": true,
-          "description": "The light on the edge of the reply box.",
+          "name": "effect",
+          "type": "\"edge\" | \"pill\" | \"bars\" | \"words\" | \"room\"",
+          "default": "edge",
+          "description": "Which effect plays, one at a time. The others are completely off.",
           "control": {
             "kind": "switch",
-            "label": "Edge light",
+            "label": "Effect",
             "group": "effects",
             "options": [
               {
-                "value": true,
-                "label": "On"
+                "value": "edge",
+                "label": "Edge light"
               },
               {
-                "value": false,
-                "label": "Off"
+                "value": "pill",
+                "label": "Breathing pill"
+              },
+              {
+                "value": "bars",
+                "label": "Voice bars"
+              },
+              {
+                "value": "words",
+                "label": "Living words"
+              },
+              {
+                "value": "room",
+                "label": "Room light"
               }
-            ],
-            "section": "Edge light"
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "type": "\"horizon\" | \"light\" | \"edge\"",
+          "default": "horizon",
+          "description": "For the room effect: where the light comes from.",
+          "control": {
+            "kind": "switch",
+            "label": "Room style",
+            "group": "effects",
+            "when": {
+              "effect": "room"
+            },
+            "options": [
+              {
+                "value": "horizon",
+                "label": "Horizon"
+              },
+              {
+                "value": "light",
+                "label": "Room light"
+              },
+              {
+                "value": "edge",
+                "label": "Room edge"
+              }
+            ]
           }
         },
         {
@@ -2680,9 +2719,8 @@
             "step": 5,
             "group": "effects",
             "when": {
-              "edgeLight": true
-            },
-            "section": "Edge light"
+              "effect": "edge"
+            }
           }
         },
         {
@@ -2698,9 +2736,8 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Edge light",
             "when": {
-              "edgeLight": true
+              "effect": "edge"
             }
           }
         },
@@ -2717,9 +2754,8 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Edge light",
             "when": {
-              "edgeLight": true
+              "effect": "edge"
             }
           }
         },
@@ -2736,9 +2772,8 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Edge light",
             "when": {
-              "edgeLight": true
+              "effect": "edge"
             }
           }
         },
@@ -2755,32 +2790,9 @@
             "unit": "px",
             "step": 1,
             "group": "effects",
-            "section": "Edge light",
             "when": {
-              "edgeLight": true
+              "effect": "edge"
             }
-          }
-        },
-        {
-          "name": "pill",
-          "type": "boolean",
-          "default": false,
-          "description": "The voice button becomes a pill while voice is on: it swells with your voice and its icon follows the state.",
-          "control": {
-            "kind": "switch",
-            "label": "Breathing pill",
-            "group": "effects",
-            "options": [
-              {
-                "value": true,
-                "label": "On"
-              },
-              {
-                "value": false,
-                "label": "Off"
-              }
-            ],
-            "section": "Pill"
           }
         },
         {
@@ -2796,9 +2808,8 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Pill",
             "when": {
-              "pill": true
+              "effect": "pill"
             }
           }
         },
@@ -2815,36 +2826,9 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Pill",
             "when": {
-              "pill": true
+              "effect": "pill"
             }
-          }
-        },
-        {
-          "name": "field",
-          "type": "\"none\" | \"bars\" | \"words\"",
-          "default": "none",
-          "description": "What fills the reply box while voice is on.",
-          "control": {
-            "kind": "switch",
-            "label": "Field",
-            "group": "effects",
-            "options": [
-              {
-                "value": "none",
-                "label": "None"
-              },
-              {
-                "value": "bars",
-                "label": "Voice bars"
-              },
-              {
-                "value": "words",
-                "label": "Living words"
-              }
-            ],
-            "section": "Field"
           }
         },
         {
@@ -2860,9 +2844,8 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Field",
             "when": {
-              "field": "bars"
+              "effect": "bars"
             }
           }
         },
@@ -2879,9 +2862,8 @@
             "unit": "px",
             "step": 1,
             "group": "effects",
-            "section": "Field",
             "when": {
-              "field": "bars"
+              "effect": "bars"
             }
           }
         },
@@ -2898,9 +2880,8 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Field",
             "when": {
-              "field": "words"
+              "effect": "words"
             }
           }
         },
@@ -2917,40 +2898,9 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Field",
             "when": {
-              "field": "words"
+              "effect": "words"
             }
-          }
-        },
-        {
-          "name": "room",
-          "type": "\"none\" | \"horizon\" | \"light\" | \"edge\"",
-          "default": "none",
-          "description": "Light behind the whole chat.",
-          "control": {
-            "kind": "switch",
-            "label": "Room",
-            "group": "effects",
-            "options": [
-              {
-                "value": "none",
-                "label": "None"
-              },
-              {
-                "value": "horizon",
-                "label": "Horizon"
-              },
-              {
-                "value": "light",
-                "label": "Room light"
-              },
-              {
-                "value": "edge",
-                "label": "Room edge"
-              }
-            ],
-            "section": "Room"
           }
         },
         {
@@ -2966,7 +2916,9 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Room"
+            "when": {
+              "effect": "room"
+            }
           }
         },
         {
@@ -2982,7 +2934,9 @@
             "unit": "%",
             "step": 5,
             "group": "effects",
-            "section": "Room"
+            "when": {
+              "effect": "room"
+            }
           }
         },
         {
@@ -2997,8 +2951,7 @@
             "max": 200,
             "unit": "%",
             "step": 5,
-            "group": "effects",
-            "section": "All effects"
+            "group": "effects"
           }
         },
         {

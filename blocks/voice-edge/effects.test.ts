@@ -1,12 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { STATES } from "./edge.ts";
-import { BAR_COUNT, BAR_MAX, DEFAULT_LAYERS, DEFAULT_TUNING, barHeight, endingLevel, pillFrame, react, roomAmount, roomBackground, wordGlow, wordsLit } from "./effects.ts";
+import { BAR_COUNT, BAR_MAX, DEFAULT_TUNING, EFFECTS, barHeight, layersFor, endingLevel, pillFrame, react, roomAmount, roomBackground, wordGlow, wordsLit } from "./effects.ts";
 
 const times = Array.from({ length: 200 }, (_, i) => i * 53);
 
-test("the block starts with the edge light and no other effect", () => {
-  assert.deepEqual(DEFAULT_LAYERS, { pill: false, edge: true, field: "none", room: "none" });
+test("each effect turns on its own layer and every other layer is completely off", () => {
+  assert.deepEqual(layersFor("edge"), { edge: true, pill: false, field: "none", room: "none" });
+  assert.deepEqual(layersFor("pill"), { edge: false, pill: true, field: "none", room: "none" });
+  assert.deepEqual(layersFor("bars"), { edge: false, pill: false, field: "bars", room: "none" });
+  assert.deepEqual(layersFor("words"), { edge: false, pill: false, field: "words", room: "none" });
+  assert.deepEqual(layersFor("room", "light"), { edge: false, pill: false, field: "none", room: "light" });
+  for (const e of EFFECTS) {
+    const l = layersFor(e);
+    const on = [l.edge, l.pill, l.field !== "none", l.room !== "none"].filter(Boolean).length;
+    assert.equal(on, 1, e);
+  }
+});
+
+test("the room style only applies to the room effect", () => {
+  assert.equal(layersFor("edge", "edge").room, "none");
+  assert.equal(layersFor("room").room, "horizon");
+  assert.equal(layersFor("room", "edge").room, "edge");
 });
 
 test("reactivity scales the level and stays between 0 and 1", () => {
