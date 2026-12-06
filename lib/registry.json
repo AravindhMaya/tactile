@@ -2170,9 +2170,10 @@
         {
           "scene": "app",
           "title": "A product chat",
-          "description": "Select any words in the answer, then ask. The main chat stays where it is.",
+          "description": "Ask about a phrase in a side thread. The main chat stays where it is.",
           "props": {
-            "screen": true
+            "screen": true,
+            "view": "open"
           },
           "heading": "Assistant",
           "caption": "Interface advice"
