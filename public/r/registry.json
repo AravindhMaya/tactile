@@ -443,6 +443,82 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "voice-edge",
+      "type": "registry:block",
+      "title": "Voice Edge",
+      "description": "A chat composer that shows what voice mode is doing: listening, typing, thinking, speaking.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/voice-edge/VoiceEdge.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceEdge.tsx"
+        },
+        {
+          "path": "registry/voice-edge/VoicePill.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoicePill.tsx"
+        },
+        {
+          "path": "registry/voice-edge/VoiceField.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceField.tsx"
+        },
+        {
+          "path": "registry/voice-edge/VoiceRing.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceRing.tsx"
+        },
+        {
+          "path": "registry/voice-edge/VoiceEdgeDemo.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceEdgeDemo.tsx"
+        },
+        {
+          "path": "registry/voice-edge/Controls.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/Controls.tsx"
+        },
+        {
+          "path": "registry/voice-edge/levels.ts",
+          "type": "registry:lib",
+          "target": "components/voice-edge/levels.ts"
+        },
+        {
+          "path": "registry/voice-edge/styles.ts",
+          "type": "registry:lib",
+          "target": "components/voice-edge/styles.ts"
+        },
+        {
+          "path": "registry/voice-edge/data.ts",
+          "type": "registry:lib",
+          "target": "components/voice-edge/data.ts"
+        },
+        {
+          "path": "registry/voice-edge/useAudioLevel.ts",
+          "type": "registry:hook",
+          "target": "components/voice-edge/useAudioLevel.ts"
+        },
+        {
+          "path": "registry/voice-edge/useDemoSession.ts",
+          "type": "registry:hook",
+          "target": "components/voice-edge/useDemoSession.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Listening",
+        "gesture": "Speak",
+        "added": "2026-12-05",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }
