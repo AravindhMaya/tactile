@@ -2660,7 +2660,7 @@
               },
               {
                 "value": "pill",
-                "label": "Breathing pill"
+                "label": "Pill"
               },
               {
                 "value": "bars",
@@ -2668,11 +2668,11 @@
               },
               {
                 "value": "words",
-                "label": "Living words"
+                "label": "Words"
               },
               {
                 "value": "room",
-                "label": "Room light"
+                "label": "Room"
               }
             ]
           }
