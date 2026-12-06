@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { STATES } from "./edge.ts";
-import { BAR_COUNT, BAR_MAX, DEFAULT_TUNING, EFFECTS, barHeight, layersFor, endingLevel, pillFrame, react, roomAmount, roomBackground, wordGlow, wordsLit } from "./effects.ts";
+import { BAR_COUNT, BAR_MAX, DEFAULT_TUNING, EFFECTS, barHeight, ease, layersFor, pushLevel, spreadHeight, endingLevel, pillFrame, react, roomAmount, roomBackground, wordGlow, wordsLit } from "./effects.ts";
 
 const times = Array.from({ length: 200 }, (_, i) => i * 53);
 
@@ -109,4 +109,28 @@ test("the defaults are 100%, with a 2px edge and fine 2px bars", () => {
   assert.deepEqual([DEFAULT_TUNING.barsWidth, DEFAULT_TUNING.barsGap, DEFAULT_TUNING.barsCount], [2, 5, 32]);
   const px = ["edgeWeight", "barsWidth", "barsGap", "barsCount"];
   for (const [k, v] of Object.entries(DEFAULT_TUNING)) if (!px.includes(k)) assert.equal(v, 100, k);
+});
+
+test("the voice enters at the middle and moves outward one step at a time", () => {
+  let h: number[] = [0, 0, 0, 0];
+  h = pushLevel(h, 1);
+  h = pushLevel(h, 0);
+  assert.deepEqual(h, [0, 1, 0, 0]);
+  h = pushLevel(h, 0);
+  assert.deepEqual(h, [0, 0, 1, 0]);
+  assert.equal(pushLevel([0.2], 5)[0], 1, "levels are clamped");
+});
+
+test("spread bars are mirrored around the middle and tallest where the voice is", () => {
+  const h = [1, 0.5, 0, 0, 0];
+  for (let i = 0; i < 5; i++) assert.equal(spreadHeight(i, 10, h, 100), spreadHeight(9 - i, 10, h, 100));
+  assert.ok(spreadHeight(4, 10, h, 100) > spreadHeight(2, 10, h, 100));
+  assert.equal(spreadHeight(0, 10, [0, 0, 0, 0, 0], 100), 3);
+});
+
+test("easing moves toward the target without overshooting, and more smoothness is slower", () => {
+  const quick = ease(0, 10, 16, 0);
+  const slow = ease(0, 10, 16, 200);
+  assert.ok(quick > slow && slow > 0 && quick < 10);
+  assert.equal(ease(4, 4, 16, 100), 4);
 });

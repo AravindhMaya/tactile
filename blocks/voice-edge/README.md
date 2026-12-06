@@ -51,7 +51,7 @@ Pick one with `effect`. It plays on its own and every other effect is completely
 | `words` | Words light up as they are heard, and the newest one glows. |
 | `room` | Light behind the whole chat. Set `room` to `horizon` (rises from the bottom), `light` (a glow from the middle) or `edge` (closes in from the sides). |
 
-Every effect has sliders as props, where 100 is the default look: `edgeSpread`, `edgeStrength`, `edgeReach`, `edgeWeight` (px), `pillSwell`, `pillBreath`, `barsHeight`, `barsWidth` (px), `barsGap` (px), `barsCount`, `wordsGlow`, `wordsPace`, `roomReach`, `roomStrength`, and `reactivity` for how strongly every effect follows the voice. The extra layers are `VoicePill.tsx`, `VoiceBars.tsx`, `VoiceWords.tsx`, `VoiceRoom.tsx`, `effects.ts` and `useVoiceLevel.ts`.
+Every effect has sliders as props, where 100 is the default look: `edgeSpread`, `edgeStrength`, `edgeReach`, `edgeWeight` (px), `pillSwell`, `pillBreath`, `barsHeight`, `barsWidth` (px), `barsGap` (px), `barsCount`, `barsSpeed`, `barsSmooth`, and `barsMotion` (`spread` from the middle, or `wave`), `wordsGlow`, `wordsPace`, `roomReach`, `roomStrength`, and `reactivity` for how strongly every effect follows the voice. The extra layers are `VoicePill.tsx`, `VoiceBars.tsx`, `VoiceWords.tsx`, `VoiceRoom.tsx`, `effects.ts` and `useVoiceLevel.ts`.
 
 ## Props
 

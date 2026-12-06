@@ -46,6 +46,10 @@ export interface Tuning {
   barsGap: number;
   /** How many bars. */
   barsCount: number;
+  /** How fast the voice travels outward from the middle, percent. */
+  barsSpeed: number;
+  /** How smoothly the bars rise and fall, percent. */
+  barsSmooth: number;
   wordsGlow: number;
   wordsPace: number;
   roomReach: number;
@@ -55,7 +59,7 @@ export interface Tuning {
 
 export const DEFAULT_TUNING: Tuning = {
   edgeSpread: 100, edgeStrength: 100, edgeReach: 100, edgeWeight: 2,
-  pillSwell: 100, pillBreath: 100, barsHeight: 100, barsWidth: 2, barsGap: 5, barsCount: 32,
+  pillSwell: 100, pillBreath: 100, barsHeight: 100, barsWidth: 2, barsGap: 5, barsCount: 32, barsSpeed: 100, barsSmooth: 100,
   wordsGlow: 100, wordsPace: 100, roomReach: 100, roomStrength: 100, reactivity: 100,
 };
 
@@ -116,6 +120,30 @@ export function barHeight(i: number, state: VoiceState, level: number, now: numb
   const phase = state === "speaking" ? 2 : 0;
   const wave = 0.4 + 0.6 * Math.sin(i * 0.9 + now * 0.03 + phase) ** 2;
   return Math.min(BAR_MAX, 3 + lv * 32 * envelope * pct(height) * wave);
+}
+
+export type BarsMotion = "spread" | "wave";
+
+/** Milliseconds between steps of the voice travelling outward, at 100% speed. */
+export const SPREAD_STEP = 55;
+
+/** One step of the "spread" motion: the newest level enters at the middle and every older one moves a bar outward. */
+export function pushLevel(history: ReadonlyArray<number>, level: number): number[] {
+  return [clamp01(level), ...history.slice(0, history.length - 1)];
+}
+
+/** Target height of bar `i` for the "spread" motion, px. `history[d]` is the level `d` steps from the middle. */
+export function spreadHeight(i: number, count: number, history: ReadonlyArray<number>, height: number): number {
+  const d = Math.round(Math.abs(i - (count - 1) / 2));
+  const lv = history[Math.min(d, history.length - 1)] ?? 0;
+  const taper = 1 - (d / (count / 2 + 1)) ** 2 * 0.6;
+  return Math.min(BAR_MAX, 3 + lv * 34 * pct(height) * taper);
+}
+
+/** Ease `from` toward `to` over `dt` ms; a larger `smooth` (percent) is slower and gentler. */
+export function ease(from: number, to: number, dt: number, smooth: number): number {
+  const tau = 20 + 110 * pct(smooth);
+  return from + (to - from) * (1 - Math.exp(-dt / tau));
 }
 
 // ---- Living words ----

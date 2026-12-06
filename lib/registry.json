@@ -2893,6 +2893,30 @@
           }
         },
         {
+          "name": "barsMotion",
+          "type": "\"spread\" | \"wave\"",
+          "default": "spread",
+          "description": "Voice starts in the middle and travels outward, or the whole row moves together.",
+          "control": {
+            "kind": "switch",
+            "label": "Motion",
+            "group": "effects",
+            "when": {
+              "effect": "bars"
+            },
+            "options": [
+              {
+                "value": "spread",
+                "label": "From middle"
+              },
+              {
+                "value": "wave",
+                "label": "Wave"
+              }
+            ]
+          }
+        },
+        {
           "name": "barsHeight",
           "type": "number",
           "default": 100,
@@ -2958,6 +2982,42 @@
             "max": 48,
             "unit": "",
             "step": 2,
+            "group": "effects",
+            "when": {
+              "effect": "bars"
+            }
+          }
+        },
+        {
+          "name": "barsSpeed",
+          "type": "number",
+          "default": 100,
+          "description": "How fast the voice travels outward from the middle.",
+          "control": {
+            "kind": "level",
+            "label": "Travel speed",
+            "min": 30,
+            "max": 250,
+            "unit": "%",
+            "step": 10,
+            "group": "effects",
+            "when": {
+              "effect": "bars"
+            }
+          }
+        },
+        {
+          "name": "barsSmooth",
+          "type": "number",
+          "default": 100,
+          "description": "How smoothly the bars rise and fall.",
+          "control": {
+            "kind": "level",
+            "label": "Smoothness",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 10,
             "group": "effects",
             "when": {
               "effect": "bars"

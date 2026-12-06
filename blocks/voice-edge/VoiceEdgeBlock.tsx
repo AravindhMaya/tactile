@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Field, Toolbar } from "./Composer";
 import { DEMO_MESSAGES, HOLDS, SPOKEN, TYPED_LINE, type VoiceMessage } from "./data";
 import { PALETTE, type VoiceState } from "./edge";
-import { DEFAULT_TUNING, layersFor, type Effect, type RoomKind, type Tuning } from "./effects";
+import { DEFAULT_TUNING, layersFor, type BarsMotion, type Effect, type RoomKind, type Tuning } from "./effects";
 import { tokens } from "./theme";
 import { useAudioLevel } from "./useAudioLevel";
 import { useStream, useTour } from "./useTour";
@@ -20,6 +20,8 @@ export interface VoiceEdgeBlockProps extends Partial<Tuning> {
   effect?: Effect;
   /** For the `room` effect: where the light comes from. */
   room?: Exclude<RoomKind, "none">;
+  /** For the `bars` effect: `spread` starts in the middle and travels outward; `wave` moves the whole row. */
+  barsMotion?: BarsMotion;
   fill?: "light" | "dark";
   /** Pull the light in before the reply, so the end of your turn is visible. */
   turnCue?: boolean;
@@ -56,7 +58,7 @@ type Hold = { state: VoiceState; typing: boolean };
 const IDLE: Hold = { state: "idle", typing: false };
 
 export default function VoiceEdgeBlock({
-  effect = "edge", room = "horizon",
+  effect = "edge", room = "horizon", barsMotion = "spread",
   fill = "light", turnCue = true, glow = 100, palette = "blue", colorMode = "gradient", color1: custom1, color2: custom2, messages = DEMO_MESSAGES, screen = false, compact = false, autoplay, showHint = false, className = "", ...tuning
 }: VoiceEdgeBlockProps) {
   const t: Tuning = { ...DEFAULT_TUNING, ...tuning };
@@ -101,7 +103,7 @@ export default function VoiceEdgeBlock({
   const drawn = layers.field !== "none";
   const field = typed || (!voiceOn ? "" : cur.state === "listening" && cur.typing ? (mode === "auto" ? streamed : TYPED_LINE) : drawn ? "" : (SPOKEN[cur.state] ?? ""));
   const slot = !voiceOn ? undefined : layers.field === "bars" ? (
-    <VoiceBars state={state} level={level.smooth} colors={colors} height={t.barsHeight} width={t.barsWidth} gap={t.barsGap} count={t.barsCount} />
+    <VoiceBars state={state} level={level.smooth} colors={colors} height={t.barsHeight} width={t.barsWidth} gap={t.barsGap} count={t.barsCount} motion={barsMotion} speed={t.barsSpeed} smooth={t.barsSmooth} />
   ) : layers.field === "words" ? (
     <VoiceWords state={state} text={SPOKEN[state] ?? ""} level={level.smooth} colors={colors} glow={t.wordsGlow} pace={t.wordsPace} since={since} />
   ) : undefined;
