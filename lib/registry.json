@@ -2438,8 +2438,8 @@
             "fill": "light",
             "turnCue": true,
             "glow": 100,
-            "color1": "#2f6bff",
-            "color2": "#9a4dff"
+            "palette": "blue",
+            "colorMode": "gradient"
           }
         },
         {
@@ -2449,8 +2449,8 @@
             "fill": "light",
             "turnCue": true,
             "glow": 100,
-            "color1": "#ff8a5b",
-            "color2": "#e8548f"
+            "palette": "dusk",
+            "colorMode": "gradient"
           }
         },
         {
@@ -2460,8 +2460,8 @@
             "fill": "light",
             "turnCue": true,
             "glow": 100,
-            "color1": "#1d9e75",
-            "color2": "#2f9bd8"
+            "palette": "mint",
+            "colorMode": "gradient"
           }
         },
         {
@@ -2471,8 +2471,8 @@
             "fill": "light",
             "turnCue": false,
             "glow": 100,
-            "color1": "#2f6bff",
-            "color2": "#9a4dff"
+            "palette": "blue",
+            "colorMode": "gradient"
           }
         }
       ],
@@ -2623,14 +2623,71 @@
           }
         },
         {
+          "name": "colorMode",
+          "type": "\"gradient\" | \"mono\"",
+          "default": "gradient",
+          "description": "One colour, or a gradient of two.",
+          "control": {
+            "kind": "switch",
+            "label": "Style",
+            "section": "Colour",
+            "options": [
+              {
+                "value": "gradient",
+                "label": "Gradient"
+              },
+              {
+                "value": "mono",
+                "label": "Mono"
+              }
+            ]
+          }
+        },
+        {
+          "name": "palette",
+          "type": "\"blue\" | \"dusk\" | \"mint\" | \"graphite\" | \"custom\"",
+          "default": "blue",
+          "description": "Ready-made colours, or your own.",
+          "control": {
+            "kind": "switch",
+            "label": "Palette",
+            "section": "Colour",
+            "options": [
+              {
+                "value": "blue",
+                "label": "Blue"
+              },
+              {
+                "value": "dusk",
+                "label": "Dusk"
+              },
+              {
+                "value": "mint",
+                "label": "Mint"
+              },
+              {
+                "value": "graphite",
+                "label": "Graphite"
+              },
+              {
+                "value": "custom",
+                "label": "Custom"
+              }
+            ]
+          }
+        },
+        {
           "name": "color1",
           "type": "string",
           "default": "#2f6bff",
           "description": "Light colour while listening and typing.",
           "control": {
             "kind": "color",
-            "label": "Listening colour",
-            "section": "Colour"
+            "label": "Colour",
+            "section": "Colour",
+            "when": {
+              "palette": "custom"
+            }
           }
         },
         {
@@ -2641,7 +2698,11 @@
           "control": {
             "kind": "color",
             "label": "Speaking colour",
-            "section": "Colour"
+            "section": "Colour",
+            "when": {
+              "palette": "custom",
+              "colorMode": "gradient"
+            }
           }
         },
         {

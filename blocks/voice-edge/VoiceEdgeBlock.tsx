@@ -25,6 +25,10 @@ export interface VoiceEdgeBlockProps extends Partial<Tuning> {
   turnCue?: boolean;
   /** Strength of the soft glow, percent. */
   glow?: number;
+  /** Ready-made colours. `custom` uses `color1` and `color2`. */
+  palette?: "blue" | "dusk" | "mint" | "graphite" | "custom";
+  /** `mono` uses one colour for everything; `gradient` uses two. */
+  colorMode?: "gradient" | "mono";
   color1?: string;
   color2?: string;
   /** The chat before the reply box. Omit it for a short sample. */
@@ -40,15 +44,26 @@ export interface VoiceEdgeBlockProps extends Partial<Tuning> {
   className?: string;
 }
 
+/** Ready-made colour pairs; `blue` follows the scheme's own colours. */
+const PICKS: Record<string, readonly [string | undefined, string | undefined]> = {
+  blue: [undefined, undefined],
+  dusk: ["#ff8a5b", "#e8548f"],
+  mint: ["#1d9e75", "#2f9bd8"],
+  graphite: ["#8a8f98", "#3c4048"],
+};
+
 type Hold = { state: VoiceState; typing: boolean };
 const IDLE: Hold = { state: "idle", typing: false };
 
 export default function VoiceEdgeBlock({
   effect = "edge", room = "horizon",
-  fill = "light", turnCue = true, glow = 100, color1, color2, messages = DEMO_MESSAGES, screen = false, compact = false, autoplay, showHint = false, className = "", ...tuning
+  fill = "light", turnCue = true, glow = 100, palette = "blue", colorMode = "gradient", color1: custom1, color2: custom2, messages = DEMO_MESSAGES, screen = false, compact = false, autoplay, showHint = false, className = "", ...tuning
 }: VoiceEdgeBlockProps) {
   const t: Tuning = { ...DEFAULT_TUNING, ...tuning };
   const layers = layersFor(effect, room);
+  const picked = palette === "custom" ? ([custom1, custom2] as const) : (PICKS[palette] ?? [undefined, undefined]);
+  const color1 = picked[0];
+  const color2 = colorMode === "mono" ? (picked[0] ?? PALETTE[fill].first) : picked[1];
   const colors = [color1 ?? PALETTE[fill].first, color2 ?? PALETTE[fill].second] as const;
   const auto = autoplay ?? compact;
   // "auto" plays the tour; anything else holds one moment.

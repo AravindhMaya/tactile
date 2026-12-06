@@ -55,7 +55,7 @@ Every effect has sliders as props, where 100 is the default look: `edgeSpread`, 
 
 ## Props
 
-`state`, `level` (a number, or a ref you update every frame; omit it for a stand-in voice), `typing`, `turnCue`, `radius` (match your composer's corners), `fill`, `color1`, `color2`, `glow`.
+`state`, `level` (a number, or a ref you update every frame; omit it for a stand-in voice), `typing`, `turnCue`, `radius` (match your composer's corners), `fill`, `palette` (`blue`, `dusk`, `mint`, `graphite`, `custom`), `colorMode` (`gradient` or `mono`), `color1`, `color2` (for `custom`), `glow`.
 
 - The glow sits behind your composer and shows only outside it, so the composer needs its own background colour. The light eases in and out; there is no pointed peak.
 - Announces each state in a polite live region. Esc ends voice in the demo.
