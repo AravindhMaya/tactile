@@ -116,6 +116,8 @@ export default function BlockView({ slug }: { slug: string }) {
     if (ok) setSaved(true);
   };
 
+  // Voice Edge keeps its effects right under the preview, not in a tab of their own.
+  const effectsBelow = slug === "voice-edge";
   const stageTheme = typeof values.fill === "string" ? values.fill : "light";
   const props = allProps ? block.props : block.props.slice(0, PROPS_SHOWN);
   const size = item ? `${item.files.length} files, ${Math.round(item.files.reduce((n, f) => n + f.content.length, 0) / 1024)} KB` : "…";
@@ -141,7 +143,7 @@ export default function BlockView({ slug }: { slug: string }) {
               { value: "preview", label: "Preview" },
               ...(block.contexts.length ? [{ value: "context" as const, label: "In context" }] : []),
               ...(slug === "agent-glyph" || slug === "icon-morph" ? [{ value: "anatomy" as const, label: "Anatomy" }] : []),
-              ...(block.props.some((p) => p.control?.group === "effects") ? [{ value: "effects" as const, label: "Effects" }] : []),
+              ...(!effectsBelow && block.props.some((p) => p.control?.group === "effects") ? [{ value: "effects" as const, label: "Effects" }] : []),
               { value: "code", label: "Code" },
             ]}
           />
@@ -174,12 +176,20 @@ export default function BlockView({ slug }: { slug: string }) {
                 data-theme={stageTheme}
                 aria-label={`${block.name} preview`}
                 role="region"
-                className="grid min-h-[560px] place-items-center rounded-[28px] bg-tactile-bg px-4 py-10 transition-colors lg:sticky lg:top-24 lg:min-h-[min(560px,calc(100dvh-7rem))]"
+                className={`grid place-items-center rounded-[28px] bg-tactile-bg px-4 py-10 transition-colors ${
+                  effectsBelow ? "min-h-[460px]" : "min-h-[560px] lg:sticky lg:top-24 lg:min-h-[min(560px,calc(100dvh-7rem))]"
+                }`}
               >
                 {Live ? <Live {...values} keyboard="page" showHint className="w-full max-w-xl" /> : null}
               </div>
             ) : (
               <CodeView block={block} item={item} values={values} />
+            )}
+            {effectsBelow && view !== "code" && (
+              <section aria-label={`${block.name} effects`} className="mt-5 rounded-[28px] border border-tactile-line bg-tactile-page p-5">
+                <h2 className="mb-4 text-lg font-semibold text-tactile-ink">Effects</h2>
+                <ControlsPanel block={block} values={values} onChange={update} group="effects" wide />
+              </section>
             )}
           </div>
 
