@@ -7,6 +7,7 @@ import Rewind from "./rewind/Rewind";
 import AgentGlyph from "./agent-glyph/AgentGlyph";
 import IconMorphBlock from "./icon-morph/IconMorphBlock";
 import Lookup from "./lookup/Lookup";
+import VoiceEdgeDemo from "./voice-edge/VoiceEdgeDemo";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const blockComponents: Record<string, ComponentType<any>> = {
@@ -17,4 +18,5 @@ export const blockComponents: Record<string, ComponentType<any>> = {
   "agent-glyph": AgentGlyph,
   "icon-morph": IconMorphBlock,
   lookup: Lookup,
+  "voice-edge": VoiceEdgeDemo,
 };

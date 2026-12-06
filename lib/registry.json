@@ -1452,7 +1452,12 @@
             ]
           }
         },
-        {"name": "bare", "type": "boolean", "default": false, "description": "No pill; icon and text sit left-aligned, in line with a chat answer."},
+        {
+          "name": "bare",
+          "type": "boolean",
+          "default": false,
+          "description": "No pill; icon and text sit left-aligned, in line with a chat answer."
+        },
         {
           "name": "stroke",
           "type": "boolean",
@@ -2407,6 +2412,272 @@
           "color-tick-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "Voice Edge",
+      "slug": "voice-edge",
+      "gesture": "Speak",
+      "agentState": "Listening",
+      "added": "2026-12-05",
+      "tile": {
+        "height": 420
+      },
+      "description": "A chat composer that shows what voice mode is doing: listening, typing, thinking, speaking.",
+      "longDescription": "Wrap your chat and composer in VoiceEdge and tell it the state and how loud the voice is. A breathing mic pill, a field of voice bars or live words, and light behind the stage follow along. It never touches your mic, audio or transcript.",
+      "howItWorks": [
+        "Wrap the area that holds your chat and composer in VoiceEdge. Pass the state (idle, listening, typing, ending, thinking, speaking) and a level from 0 to 1. You keep the mic, permissions, model and transcript; VoiceEdge only draws. useAudioLevel turns any MediaStream into a level if you want it.",
+        "Put VoicePill and VoiceField inside your composer. The pill breathes while idle, swells with the voice, and swaps its icon: mic, level bars, dots, speaker. The field shows voice bars or the words as they are heard, then the reply as it is spoken.",
+        "Pick any mix of three layers: the pill, a field (bars or words) and a room (horizon, light or edge). The room follows the level, and the accent changes from listening to the assistant's turn.",
+        "Typing while voice is on does not stop it. The pill and room keep following the voice, a little softer, and the field shows the typed text. Turn on turnCue for a short pull-in before the reply."
+      ],
+      "presets": [
+        {
+          "name": "Quiet",
+          "note": "Pill and a soft horizon.",
+          "values": {
+            "field": "none",
+            "room": "horizon"
+          }
+        },
+        {
+          "name": "Bars",
+          "note": "Voice bars and a horizon.",
+          "values": {
+            "field": "bars",
+            "room": "horizon"
+          }
+        },
+        {
+          "name": "Words",
+          "note": "Words light up as heard.",
+          "values": {
+            "field": "words",
+            "room": "light"
+          }
+        },
+        {
+          "name": "Closing in",
+          "note": "Edge light and a turn cue.",
+          "values": {
+            "field": "bars",
+            "room": "edge",
+            "turnCue": true
+          }
+        }
+      ],
+      "contexts": [
+        {
+          "scene": "app",
+          "title": "A voice chat",
+          "description": "Speak, type a correction without stopping, then hear the reply.",
+          "props": {
+            "screen": true,
+            "autoplay": true
+          },
+          "heading": "Assistant",
+          "caption": "Calendar",
+          "composer": true
+        },
+        {
+          "scene": "app-phone",
+          "title": "On a phone",
+          "description": "The same composer on a narrow screen, with the room closing in from the edges.",
+          "props": {
+            "screen": true,
+            "autoplay": true,
+            "room": "edge"
+          },
+          "heading": "Assistant",
+          "caption": "Calendar",
+          "composer": true
+        }
+      ],
+      "keyboard": "The pill is a real button when you pass onClick. Everything else is display only; your own controls keep their usual keys",
+      "reducedMotion": "Respected: no breathing, bouncing or easing. The level still shows as a fixed size and brightness",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "component": "VoiceEdgeDemo",
+      "files": [
+        {
+          "source": "blocks/voice-edge/VoiceEdge.tsx",
+          "target": "components/voice-edge/VoiceEdge.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoicePill.tsx",
+          "target": "components/voice-edge/VoicePill.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceField.tsx",
+          "target": "components/voice-edge/VoiceField.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceEdgeDemo.tsx",
+          "target": "components/voice-edge/VoiceEdgeDemo.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/Controls.tsx",
+          "target": "components/voice-edge/Controls.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/levels.ts",
+          "target": "components/voice-edge/levels.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/styles.ts",
+          "target": "components/voice-edge/styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/data.ts",
+          "target": "components/voice-edge/data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/useAudioLevel.ts",
+          "target": "components/voice-edge/useAudioLevel.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/voice-edge/useDemoSession.ts",
+          "target": "components/voice-edge/useDemoSession.ts",
+          "type": "registry:hook"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pill",
+          "type": "boolean",
+          "default": true,
+          "description": "The breathing mic pill. Off shows a plain mic.",
+          "control": {
+            "kind": "switch",
+            "label": "Pill",
+            "section": "Layers",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "name": "field",
+          "type": "\"none\" | \"bars\" | \"words\"",
+          "default": "bars",
+          "description": "What fills the composer in voice mode.",
+          "control": {
+            "kind": "switch",
+            "label": "Field",
+            "options": [
+              {
+                "value": "none",
+                "label": "None"
+              },
+              {
+                "value": "bars",
+                "label": "Bars"
+              },
+              {
+                "value": "words",
+                "label": "Words"
+              }
+            ],
+            "section": "Layers"
+          }
+        },
+        {
+          "name": "room",
+          "type": "\"none\" | \"horizon\" | \"light\" | \"edge\"",
+          "default": "horizon",
+          "description": "Light behind the stage.",
+          "control": {
+            "kind": "switch",
+            "label": "Room",
+            "options": [
+              {
+                "value": "none",
+                "label": "None"
+              },
+              {
+                "value": "horizon",
+                "label": "Horizon"
+              },
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "edge",
+                "label": "Edge"
+              }
+            ],
+            "section": "Layers"
+          }
+        },
+        {
+          "name": "turnCue",
+          "type": "boolean",
+          "default": false,
+          "description": "A short pull-in between your turn and the reply. Needs the ending state.",
+          "control": {
+            "kind": "switch",
+            "label": "Turn cue",
+            "section": "Layers",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "name": "state",
+          "type": "\"idle\" | \"listening\" | \"typing\" | \"ending\" | \"thinking\" | \"speaking\"",
+          "default": "listening",
+          "description": "Where the conversation is. Held until the reader picks another."
+        }
+      ]
     }
   ]
 }

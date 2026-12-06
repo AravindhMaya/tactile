@@ -88,11 +88,11 @@ export interface Registry {
   blocks: Block[];
 }
 
-export const GESTURES = ["Press", "Drag", "Hover", "Type", "Slide", "Loading"] as const;
+export const GESTURES = ["Press", "Drag", "Hover", "Type", "Slide", "Speak", "Loading"] as const;
 export type Gesture = (typeof GESTURES)[number];
 
 /** The agent moment a block covers. The wall filters by this. */
-export const AGENT_STATES = ["Thinking", "Streaming", "Tool use", "Approval", "Waiting", "Handoff", "History"] as const;
+export const AGENT_STATES = ["Thinking", "Streaming", "Tool use", "Approval", "Waiting", "Handoff", "History", "Listening"] as const;
 export type AgentState = (typeof AGENT_STATES)[number];
 
 export interface ChangelogEntry {
