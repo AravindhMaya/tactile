@@ -472,6 +472,11 @@
           "target": "components/voice-edge/VoiceField.tsx"
         },
         {
+          "path": "registry/voice-edge/VoiceRing.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceRing.tsx"
+        },
+        {
           "path": "registry/voice-edge/VoiceEdgeDemo.tsx",
           "type": "registry:component",
           "target": "components/voice-edge/VoiceEdgeDemo.tsx"

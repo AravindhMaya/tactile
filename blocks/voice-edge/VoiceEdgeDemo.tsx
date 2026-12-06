@@ -8,6 +8,7 @@ import type { FieldMode, RoomMode, VoiceState } from "./levels";
 import VoiceEdge from "./VoiceEdge";
 import VoiceField from "./VoiceField";
 import VoicePill from "./VoicePill";
+import VoiceRing from "./VoiceRing";
 import { useDemoSession } from "./useDemoSession";
 
 export interface VoiceEdgeDemoProps {
@@ -16,6 +17,8 @@ export interface VoiceEdgeDemoProps {
   state?: VoiceState;
   /** The pill's breathing and icon swaps. Off shows a plain mic button. */
   pill?: boolean;
+  /** A light along the composer's own edge that spreads with the voice. */
+  ring?: boolean;
   /** Voice bars, the words as they are heard, or none. */
   field?: FieldMode;
   /** Light behind the stage. */
@@ -35,11 +38,18 @@ export interface VoiceEdgeDemoProps {
   className?: string;
 }
 
+function fieldText(state: VoiceState, d: { transcript: string; typed: string; reply: string }) {
+  if (state === "typing") return d.typed;
+  if (state === "thinking") return "Checking your calendar…";
+  if (state === "speaking") return d.reply;
+  return state === "idle" ? "" : d.transcript;
+}
+
 function Bubble({ mine, children }: { mine?: boolean; children: string }) {
   return <p className={`max-w-[85%] rounded-[20px] px-3.5 py-2 text-[15px] leading-[1.5] ${mine ? "self-end bg-(--s-soft)" : "self-start"}`}>{children}</p>;
 }
 
-export default function VoiceEdgeDemo({ fill, state = "listening", pill = true, field = "bars", room = "horizon", turnCue = false, screen = false, compact = false, autoplay = compact, showHint = false, showStates, className = "" }: VoiceEdgeDemoProps) {
+export default function VoiceEdgeDemo({ fill, state = "listening", pill = true, ring = false, field = "bars", room = "horizon", turnCue = false, screen = false, compact = false, autoplay = compact, showHint = false, showStates, className = "" }: VoiceEdgeDemoProps) {
   const [picked, setPicked] = useState<VoiceState | null>(null);
   const play = (autoplay || showHint) && picked === null;
   const held = picked ?? state;
@@ -56,16 +66,20 @@ export default function VoiceEdgeDemo({ fill, state = "listening", pill = true, 
           {demo.state === "speaking" && <Bubble>{DEMO.reply}</Bubble>}
         </div>
         <div className="p-3">
-          <div className="flex items-center gap-3 rounded-full bg-(--s-soft) p-1.5 pr-5">
-            {pill ? (
-              <VoicePill />
-            ) : (
-              <span role="img" aria-label="Voice mode" className="grid size-10 shrink-0 place-items-center text-(--s-muted)">
-                <Mic size={18} aria-hidden />
-              </span>
-            )}
-            <VoiceField transcript={demo.transcript} typed={demo.typed} reply={demo.reply} replyProgress={demo.replyProgress} />
-          </div>
+          <VoiceRing className={`rounded-full ${ring ? "" : "[&_.ve-edge]:hidden"}`}>
+            <div className={`flex items-center gap-3 rounded-full p-1.5 pr-5 ${ring ? "h-16 border border-(--s-line) bg-(--s-card) pl-6" : "bg-(--s-soft)"}`}>
+              {pill ? (
+                <VoicePill />
+              ) : (
+                <span role="img" aria-label="Voice mode" className={`grid shrink-0 place-items-center rounded-full bg-(--s-ink) text-(--s-card) ${ring ? "order-last size-11" : "size-10"}`}>
+                  <Mic size={20} aria-hidden />
+                </span>
+              )}
+              <VoiceField transcript={demo.transcript} typed={demo.typed} reply={demo.reply} replyProgress={demo.replyProgress}>
+                <input readOnly aria-label="Message" placeholder="Ask anything" value={fieldText(demo.state, demo)} className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-(--s-muted)" />
+              </VoiceField>
+            </div>
+          </VoiceRing>
         </div>
       </VoiceEdge>
       {(showStates ?? !(compact || screen)) && <div className="mt-auto flex justify-center pt-14"><States state={demo.state} turnCue={turnCue} onState={setPicked} /></div>}

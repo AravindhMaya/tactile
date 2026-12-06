@@ -104,3 +104,12 @@ export function speechLevel(prev: number, tick: number, noise: number): number {
   const target = clamp01(burst * (0.55 + 0.6 * noise) * gate);
   return clamp01(prev + (target - prev) * 0.45);
 }
+
+/** How far the bright part of the edge ring spreads from the centre, as a half-width in percent. */
+export function ringSpread(state: VoiceState, level: number): number {
+  const l = state === "typing" ? clamp01(level) * 0.8 : clamp01(level);
+  return 6 + 42 * l;
+}
+
+/** How strong the ring's halo is, 0 to 1. Typing keeps following the voice, a little softer. */
+export const ringGlow = (state: VoiceState, level: number) => (state === "typing" ? clamp01(level) * 0.8 : clamp01(level));

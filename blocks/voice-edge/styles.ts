@@ -19,3 +19,26 @@ export const CSS = `
 .ve-think { animation: ve-think 2.4s ease-in-out infinite; }
 .ve-dim { animation: ve-dim 1.8s ease-in-out infinite; }
 `;
+
+/** The edge ring around the composer: the bright part spreads from the centre with the voice. */
+export const RING_CSS = `
+@property --ve-l { syntax: "<number>"; inherits: true; initial-value: 8; }
+@property --ve-g { syntax: "<number>"; inherits: true; initial-value: 0; }
+.ve-wrap { --ve-hot: var(--ve-ac); --ve-dim: color-mix(in srgb, var(--ve-hot) 26%, transparent); transition: --ve-l 100ms linear, --ve-g 100ms linear; }
+.ve-wrap[data-voice="speaking"] { --ve-hot: var(--ve-ac2); }
+.ve-wrap[data-still] { transition: none; }
+.ve-edge { position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; --ve-bg: var(--ve-dim); }
+.ve-ring { position: absolute; inset: 0; border-radius: inherit; padding: 2px; box-sizing: border-box; background: var(--ve-bg); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude; }
+.ve-blur { filter: blur(12px); opacity: .25; padding: 5px; transition: opacity .5s; }
+.ve-wrap:is([data-voice="listening"], [data-voice="speaking"], [data-voice="ending"], [data-voice="typing"]) .ve-edge { --ve-bg: linear-gradient(90deg, var(--ve-dim), var(--ve-dim) calc(50% - var(--ve-l) * 1%), var(--ve-hot) 50%, var(--ve-dim) calc(50% + var(--ve-l) * 1%), var(--ve-dim)); }
+.ve-wrap:is([data-voice="listening"], [data-voice="speaking"]) .ve-blur { opacity: calc(.3 + var(--ve-g) * .7); filter: blur(calc(8px + var(--ve-g) * 20px)); padding: calc(3px + var(--ve-g) * 7px); }
+.ve-wrap[data-voice="typing"] .ve-edge { opacity: .8; }
+.ve-wrap[data-voice="typing"] .ve-blur { opacity: calc(.25 + var(--ve-g) * .5); filter: blur(calc(8px + var(--ve-g) * 14px)); padding: calc(3px + var(--ve-g) * 5px); }
+.ve-wrap[data-voice="ending"] .ve-blur { opacity: .9; }
+.ve-wrap[data-voice="thinking"] .ve-edge { --ve-bg: linear-gradient(90deg, var(--ve-dim), color-mix(in srgb, var(--ve-ac2) 55%, transparent), var(--ve-dim)); }
+.ve-wrap[data-voice="thinking"] .ve-blur { opacity: .4; }
+@keyframes ve-contract { from { --ve-l: 34; } to { --ve-l: 3; } }
+@keyframes ve-slide { to { background-position-x: 700px; } }
+.ve-wrap[data-voice="ending"]:not([data-still]) .ve-edge { animation: ve-contract 1s ease-in forwards; }
+.ve-wrap[data-voice="thinking"]:not([data-still]) .ve-ring { background-size: 700px 100%; animation: ve-slide 4.5s linear infinite; }
+`;

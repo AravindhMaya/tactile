@@ -60,3 +60,12 @@ test("the pretend voice stays in range and has quiet gaps", () => {
   }
   assert.ok(quiet > 10);
 });
+
+import { ringGlow, ringSpread } from "./levels.ts";
+
+test("the edge ring spreads with the voice, and softer while typing", () => {
+  assert.equal(ringSpread("listening", 0), 6);
+  assert.equal(ringSpread("listening", 1), 48);
+  assert.ok(ringSpread("typing", 1) < ringSpread("listening", 1));
+  assert.ok(ringGlow("typing", 1) < ringGlow("speaking", 1));
+});

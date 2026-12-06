@@ -2427,10 +2427,21 @@
       "howItWorks": [
         "Wrap the area that holds your chat and composer in VoiceEdge. Pass the state (idle, listening, typing, ending, thinking, speaking) and a level from 0 to 1. You keep the mic, permissions, model and transcript; VoiceEdge only draws. useAudioLevel turns any MediaStream into a level if you want it.",
         "Put VoicePill and VoiceField inside your composer. The pill breathes while idle, swells with the voice, and swaps its icon: mic, level bars, dots, speaker. The field shows voice bars or the words as they are heard, then the reply as it is spoken.",
-        "Pick any mix of three layers: the pill, a field (bars or words) and a room (horizon, light or edge). The room follows the level, and the accent changes from listening to the assistant's turn.",
+        "Pick any mix of four layers: the pill, a field (bars or words), a room (horizon, light or edge) and an edge ring that runs along the composer's own border. The ring spreads from the centre with the voice; the room follows the level; the accent changes from listening to the assistant's turn.",
         "Typing while voice is on does not stop it. The pill and room keep following the voice, a little softer, and the field shows the typed text. Turn on turnCue for a short pull-in before the reply."
       ],
       "presets": [
+        {
+          "name": "My version",
+          "note": "The edge itself lights up. Plain mic, your own text box.",
+          "values": {
+            "ring": true,
+            "pill": false,
+            "field": "none",
+            "room": "none",
+            "turnCue": true
+          }
+        },
         {
           "name": "Quiet",
           "note": "Pill and a soft horizon.",
@@ -2519,6 +2530,11 @@
           "type": "registry:component"
         },
         {
+          "source": "blocks/voice-edge/VoiceRing.tsx",
+          "target": "components/voice-edge/VoiceRing.tsx",
+          "type": "registry:component"
+        },
+        {
           "source": "blocks/voice-edge/VoiceEdgeDemo.tsx",
           "target": "components/voice-edge/VoiceEdgeDemo.tsx",
           "type": "registry:component"
@@ -2583,6 +2599,27 @@
           "control": {
             "kind": "switch",
             "label": "Pill",
+            "section": "Layers",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "name": "ring",
+          "type": "boolean",
+          "default": false,
+          "description": "A light along the composer's own edge that spreads with the voice.",
+          "control": {
+            "kind": "switch",
+            "label": "Edge ring",
             "section": "Layers",
             "options": [
               {

@@ -6,7 +6,7 @@ Idea from: the glow-and-orb treatments in today's voice assistants, moved off th
 
 <!-- Add preview.gif here (record the autoplay loop) -->
 
-Three layers you can mix: a **pill** (the mic button breathes, swells with the voice, and swaps its icon), a **field** (voice bars or live words) and a **room** (horizon, light or edge, painted behind the stage). Typing while voice is on does not stop it.
+Four layers you can mix: an **edge ring** (light along the composer's own border; wrap the composer in `VoiceRing`), a **pill** (the mic button breathes, swells with the voice, and swaps its icon), a **field** (voice bars or live words) and a **room** (horizon, light or edge, painted behind the stage). Typing while voice is on does not stop it.
 
 ## Install
 
