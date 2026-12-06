@@ -21,7 +21,20 @@ export interface EdgeInput {
   inState: number;
   /** Clock, ms. Drives the sweep. */
   now: number;
+  /** User tuning as multipliers, 1 is the default look. */
+  tune?: EdgeTune;
 }
+
+export interface EdgeTune {
+  /** How far the light spreads. */
+  spread: number;
+  /** How strong the light and its glow are. */
+  strength: number;
+  /** How far the glow reaches: its blur and size. */
+  reach: number;
+}
+
+const NO_TUNE: EdgeTune = { spread: 1, strength: 1, reach: 1 };
 
 export interface EdgeFrame {
   /** How far the light spreads from the centre, in percent of the width. 0 is a faint still edge. */
@@ -57,7 +70,19 @@ export function follow(prev: number, next: number): number {
 /** The spread the light settles at when motion is reduced. */
 export const STILL_SPREAD = 26;
 
-export function edgeFrame({ state, level, typing, turnCue, inState, now }: EdgeInput): EdgeFrame {
+export function edgeFrame(input: EdgeInput): EdgeFrame {
+  const f = baseFrame(input);
+  const t = input.tune ?? NO_TUNE;
+  if (t === NO_TUNE) return f;
+  return {
+    ...f,
+    spread: f.spread * t.spread,
+    glow: { opacity: Math.min(1, f.glow.opacity * t.strength), blur: f.glow.blur * t.reach, pad: f.glow.pad * t.reach },
+    ring: Math.min(1, f.ring * Math.max(0.25, t.strength)),
+  };
+}
+
+function baseFrame({ state, level, typing, turnCue, inState, now }: EdgeInput): EdgeFrame {
   const lv = clamp01(level);
   const shown: VoiceState = state === "ending" && !turnCue ? "thinking" : state;
 

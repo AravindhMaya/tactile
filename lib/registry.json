@@ -2427,7 +2427,8 @@
       "howItWorks": [
         "Voice Edge wraps your own composer. It draws a thin ring and a soft glow on the box's edge, and never changes the box or touches the microphone.",
         "You pass a state (idle, listening, ending, thinking, speaking) and a voice level from 0 to 1. The light spreads from the middle by the level, rising fast and falling slowly so it never flickers.",
-        "Typing never ends voice: the light keeps following your voice, a little softer, while your text appears in the field. The ending state pulls the light in toward the centre for one second, so the end of your turn is visible before the reply."
+        "Typing never ends voice: the light keeps following your voice, a little softer, while your text appears in the field. The ending state pulls the light in toward the centre for one second, so the end of your turn is visible before the reply.",
+        "More effects live in the Effects tab, all off by default: a breathing pill, voice bars, living words, and light behind the whole chat (horizon, room light, room edge). Each has its own sliders."
       ],
       "presets": [
         {
@@ -2548,6 +2549,36 @@
           "source": "blocks/voice-edge/useTour.ts",
           "target": "components/voice-edge/useTour.ts",
           "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/effects.ts",
+          "target": "components/voice-edge/effects.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/useVoiceLevel.ts",
+          "target": "components/voice-edge/useVoiceLevel.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/VoicePill.tsx",
+          "target": "components/voice-edge/VoicePill.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceBars.tsx",
+          "target": "components/voice-edge/VoiceBars.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceWords.tsx",
+          "target": "components/voice-edge/VoiceWords.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceRoom.tsx",
+          "target": "components/voice-edge/VoiceRoom.tsx",
+          "type": "registry:component"
         }
       ],
       "props": [
@@ -2592,21 +2623,6 @@
           }
         },
         {
-          "name": "glow",
-          "type": "number",
-          "default": 100,
-          "description": "Strength of the soft glow, percent.",
-          "control": {
-            "kind": "level",
-            "label": "Glow",
-            "min": 0,
-            "max": 100,
-            "unit": "%",
-            "step": 5,
-            "group": "effects"
-          }
-        },
-        {
           "name": "color1",
           "type": "string",
           "default": "#2f6bff",
@@ -2626,6 +2642,358 @@
             "kind": "color",
             "label": "Speaking colour",
             "section": "Colour"
+          }
+        },
+        {
+          "name": "edgeLight",
+          "type": "boolean",
+          "default": true,
+          "description": "The light on the edge of the reply box.",
+          "control": {
+            "kind": "switch",
+            "label": "Edge light",
+            "group": "effects",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "name": "glow",
+          "type": "number",
+          "default": 100,
+          "description": "Strength of the soft glow, percent.",
+          "control": {
+            "kind": "level",
+            "label": "Glow",
+            "min": 0,
+            "max": 100,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "when": {
+              "edgeLight": true
+            }
+          }
+        },
+        {
+          "name": "edgeSpread",
+          "type": "number",
+          "default": 100,
+          "description": "How far the edge light spreads from the centre.",
+          "control": {
+            "kind": "level",
+            "label": "Spread",
+            "min": 10,
+            "max": 150,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Edge light",
+            "when": {
+              "edgeLight": true
+            }
+          }
+        },
+        {
+          "name": "edgeStrength",
+          "type": "number",
+          "default": 100,
+          "description": "How strong the edge light and its glow are.",
+          "control": {
+            "kind": "level",
+            "label": "Strength",
+            "min": 0,
+            "max": 150,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Edge light",
+            "when": {
+              "edgeLight": true
+            }
+          }
+        },
+        {
+          "name": "edgeReach",
+          "type": "number",
+          "default": 100,
+          "description": "How far the glow reaches outside the box.",
+          "control": {
+            "kind": "level",
+            "label": "Glow reach",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Edge light",
+            "when": {
+              "edgeLight": true
+            }
+          }
+        },
+        {
+          "name": "edgeWeight",
+          "type": "number",
+          "default": 2,
+          "description": "Thickness of the edge line.",
+          "control": {
+            "kind": "level",
+            "label": "Line weight",
+            "min": 1,
+            "max": 4,
+            "unit": "px",
+            "step": 1,
+            "group": "effects",
+            "section": "Edge light",
+            "when": {
+              "edgeLight": true
+            }
+          }
+        },
+        {
+          "name": "pill",
+          "type": "boolean",
+          "default": false,
+          "description": "The voice button becomes a pill while voice is on: it swells with your voice and its icon follows the state.",
+          "control": {
+            "kind": "switch",
+            "label": "Breathing pill",
+            "group": "effects",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pillSwell",
+          "type": "number",
+          "default": 100,
+          "description": "How much the pill swells with your voice.",
+          "control": {
+            "kind": "level",
+            "label": "Swell with voice",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Breathing pill",
+            "when": {
+              "pill": true
+            }
+          }
+        },
+        {
+          "name": "pillBreath",
+          "type": "number",
+          "default": 100,
+          "description": "How strongly the pill breathes while thinking.",
+          "control": {
+            "kind": "level",
+            "label": "Breathing",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Breathing pill",
+            "when": {
+              "pill": true
+            }
+          }
+        },
+        {
+          "name": "field",
+          "type": "\"none\" | \"bars\" | \"words\"",
+          "default": "none",
+          "description": "What fills the reply box while voice is on.",
+          "control": {
+            "kind": "switch",
+            "label": "Field",
+            "group": "effects",
+            "options": [
+              {
+                "value": "none",
+                "label": "None"
+              },
+              {
+                "value": "bars",
+                "label": "Voice bars"
+              },
+              {
+                "value": "words",
+                "label": "Living words"
+              }
+            ]
+          }
+        },
+        {
+          "name": "barsHeight",
+          "type": "number",
+          "default": 100,
+          "description": "How tall the voice bars grow.",
+          "control": {
+            "kind": "level",
+            "label": "Height",
+            "min": 20,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Voice bars",
+            "when": {
+              "field": "bars"
+            }
+          }
+        },
+        {
+          "name": "barsWidth",
+          "type": "number",
+          "default": 3,
+          "description": "Width of each voice bar.",
+          "control": {
+            "kind": "level",
+            "label": "Bar width",
+            "min": 2,
+            "max": 6,
+            "unit": "px",
+            "step": 1,
+            "group": "effects",
+            "section": "Voice bars",
+            "when": {
+              "field": "bars"
+            }
+          }
+        },
+        {
+          "name": "wordsGlow",
+          "type": "number",
+          "default": 100,
+          "description": "Glow on the word being heard.",
+          "control": {
+            "kind": "level",
+            "label": "Word glow",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Living words",
+            "when": {
+              "field": "words"
+            }
+          }
+        },
+        {
+          "name": "wordsPace",
+          "type": "number",
+          "default": 100,
+          "description": "How fast the words land.",
+          "control": {
+            "kind": "level",
+            "label": "Pace",
+            "min": 50,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Living words",
+            "when": {
+              "field": "words"
+            }
+          }
+        },
+        {
+          "name": "room",
+          "type": "\"none\" | \"horizon\" | \"light\" | \"edge\"",
+          "default": "none",
+          "description": "Light behind the whole chat.",
+          "control": {
+            "kind": "switch",
+            "label": "Room",
+            "group": "effects",
+            "options": [
+              {
+                "value": "none",
+                "label": "None"
+              },
+              {
+                "value": "horizon",
+                "label": "Horizon"
+              },
+              {
+                "value": "light",
+                "label": "Room light"
+              },
+              {
+                "value": "edge",
+                "label": "Room edge"
+              }
+            ]
+          }
+        },
+        {
+          "name": "roomReach",
+          "type": "number",
+          "default": 100,
+          "description": "How far the room light reaches.",
+          "control": {
+            "kind": "level",
+            "label": "Reach",
+            "min": 30,
+            "max": 150,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Room"
+          }
+        },
+        {
+          "name": "roomStrength",
+          "type": "number",
+          "default": 100,
+          "description": "How strong the room light is.",
+          "control": {
+            "kind": "level",
+            "label": "Strength",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "Room"
+          }
+        },
+        {
+          "name": "reactivity",
+          "type": "number",
+          "default": 100,
+          "description": "How strongly every effect follows the voice.",
+          "control": {
+            "kind": "level",
+            "label": "Voice reactivity",
+            "min": 20,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "section": "All effects"
           }
         },
         {
