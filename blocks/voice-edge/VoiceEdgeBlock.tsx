@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import Chips from "./Chips";
 import Field from "./Composer";
 import { DEMO_MESSAGES, HOLDS, SPOKEN, TYPED_LINE, type VoiceMessage } from "./data";
 import { PALETTE, announce, type VoiceState } from "./edge";
@@ -48,13 +47,6 @@ export interface VoiceEdgeBlockProps extends Partial<Tuning> {
 type Hold = { state: VoiceState; typing: boolean };
 const IDLE: Hold = { state: "idle", typing: false };
 
-/** A value that starts from a prop and follows it when the prop changes, but can also be switched locally. */
-function useSynced<T>(prop: T) {
-  const [v, setV] = useState(prop);
-  useEffect(() => setV(prop), [prop]);
-  return [v, setV] as const;
-}
-
 export default function VoiceEdgeBlock({
   pill, field: fieldProp, room: roomProp, edgeLight, turnCue = true, fill = "light", glow = 100, color1, color2,
   messages = DEMO_MESSAGES, screen = false, compact = false, autoplay, showHint = false, className = "", ...tuning
@@ -62,11 +54,7 @@ export default function VoiceEdgeBlock({
   const t: Tuning = { ...DEFAULT_TUNING, ...tuning };
   const colors = [color1 ?? PALETTE[fill].first, color2 ?? PALETTE[fill].second] as const;
   const auto = autoplay ?? compact;
-  const [pillOn, setPillOn] = useSynced(pill ?? DEFAULT_LAYERS.pill);
-  const [edgeOn, setEdgeOn] = useSynced(edgeLight ?? DEFAULT_LAYERS.edge);
-  const [fieldKind, setFieldKind] = useSynced(fieldProp ?? DEFAULT_LAYERS.field);
-  const [roomKind, setRoomKind] = useSynced(roomProp ?? DEFAULT_LAYERS.room);
-  const [cue, setCue] = useSynced(turnCue);
+  const cue = turnCue;
 
   // "auto" plays the tour; anything else holds one moment.
   const [mode, setMode] = useState<"auto" | Hold>(auto ? "auto" : IDLE);
@@ -84,7 +72,7 @@ export default function VoiceEdgeBlock({
   // A playing preview with no layer chosen shows each combination in turn.
   const cycling = (screen || compact) && mode === "auto" && pill === undefined && fieldProp === undefined && roomProp === undefined && edgeLight === undefined;
   const show = cycling ? SHOWCASE[tour.loop % SHOWCASE.length]! : undefined;
-  const layers = show?.layers ?? { pill: pillOn, edge: edgeOn, field: fieldKind, room: roomKind };
+  const layers = show?.layers ?? { pill: pill ?? DEFAULT_LAYERS.pill, edge: edgeLight ?? DEFAULT_LAYERS.edge, field: fieldProp ?? DEFAULT_LAYERS.field, room: roomProp ?? DEFAULT_LAYERS.room };
 
   const since = useRef(0);
   useEffect(() => {
@@ -143,11 +131,8 @@ export default function VoiceEdgeBlock({
 
   const mask = "[mask-image:linear-gradient(to_bottom,transparent,#000_36px)]";
   const free = !screen && !compact;
-  const stateHolds = HOLDS.filter((h) => cue || h.id !== "ending");
-  const mixed = (fn: () => void) => () => {
-    setFound(true);
-    fn();
-  };
+  // One quiet row: the turn-ending moment plays in Auto, so it needs no chip of its own.
+  const stateHolds = HOLDS.filter((h) => h.id !== "ending");
 
   return (
     <div
@@ -184,7 +169,7 @@ export default function VoiceEdgeBlock({
         </div>
       </div>
       {free && (
-        <div className="mt-8 flex flex-col items-center gap-2.5">
+        <div className="mt-6 flex flex-col items-center gap-1">
           <div role="group" aria-label="State" className="flex w-fit max-w-full flex-wrap justify-center gap-0.5 rounded-[18px] bg-(--s-soft) p-1">
             <StateChip on={mode === "auto"} onClick={() => { mic.stop(); setTyped(""); setMode("auto"); setFound(true); }}>Auto</StateChip>
             {stateHolds.map((h) => {
@@ -192,18 +177,9 @@ export default function VoiceEdgeBlock({
               return <StateChip key={h.id} on={on} onClick={() => { setTyped(""); hold({ state: h.state, typing: h.typing }); }}>{h.label}</StateChip>;
             })}
           </div>
-          <div className="flex flex-wrap justify-center gap-2">
-            <Chips label="Pill" value={pillOn} options={[[true, "On"], [false, "Off"]]} onPick={mixed(() => setPillOn(!pillOn))} />
-            <Chips label="Field" value={fieldKind} options={[["none", "None"], ["bars", "Bars"], ["words", "Words"]]} onPick={(v) => mixed(() => setFieldKind(v))()} />
-            <Chips label="Room" value={roomKind} options={[["none", "None"], ["horizon", "Horizon"], ["light", "Light"], ["edge", "Edge"]]} onPick={(v) => mixed(() => setRoomKind(v))()} />
-          </div>
-          <div className="flex flex-wrap justify-center gap-2">
-            <Chips label="Edge light" value={edgeOn} options={[[true, "On"], [false, "Off"]]} onPick={(v) => mixed(() => setEdgeOn(v))()} />
-            <Chips label="Turn cue" value={cue} options={[[true, "On"], [false, "Off"]]} onPick={(v) => mixed(() => setCue(v))()} />
-            <button type="button" onClick={toggleMic} aria-pressed={mic.active} className="h-10 cursor-pointer rounded-full border border-(--s-line) px-4 text-[13px] font-medium text-(--s-muted) outline-offset-2 outline-(--s-ink) hover:text-(--s-ink) focus-visible:outline-2">
-              {mic.active ? "Stop microphone" : "Use my microphone"}
-            </button>
-          </div>
+          <button type="button" onClick={toggleMic} aria-pressed={mic.active} className="cursor-pointer rounded-full px-3 py-1 text-[13px] text-(--s-muted) underline-offset-4 outline-offset-2 outline-(--s-ink) hover:text-(--s-ink) hover:underline focus-visible:outline-2">
+            {mic.active ? "Stop microphone" : "Try with my microphone"}
+          </button>
           <p role="alert" className="h-4 text-xs text-(--s-muted)">{mic.error}</p>
         </div>
       )}

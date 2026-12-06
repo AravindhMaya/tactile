@@ -31,7 +31,7 @@ By hand: `npm install lucide-react`, then copy every `.ts` and `.tsx` file in th
 - `useVoiceLevel.ts`: one voice level for every layer, in refs, so nothing re-renders. Pass a real level or it plays a stand-in voice.
 - `edge.ts`, `effects.ts`: the motion maths with no DOM. Tested.
 - `useAudioLevel.ts`: optional. Reads the microphone into a ref.
-- `VoiceEdgeBlock.tsx`, `Composer.tsx`, `Chips.tsx`, `data.ts`, `useTour.ts`, `theme.ts`: the demo used on the site. Copy them only if you want the sample.
+- `VoiceEdgeBlock.tsx`, `Composer.tsx`, `data.ts`, `useTour.ts`, `theme.ts`: the demo used on the site. Copy them only if you want the sample.
 
 None of these touch the microphone, permissions, audio or transcript. You pass state and level.
 

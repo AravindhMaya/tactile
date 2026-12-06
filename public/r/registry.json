@@ -524,11 +524,6 @@
           "path": "registry/voice-edge/Composer.tsx",
           "type": "registry:component",
           "target": "components/voice-edge/Composer.tsx"
-        },
-        {
-          "path": "registry/voice-edge/Chips.tsx",
-          "type": "registry:component",
-          "target": "components/voice-edge/Chips.tsx"
         }
       ],
       "meta": {

@@ -2578,11 +2578,6 @@
           "source": "blocks/voice-edge/Composer.tsx",
           "target": "components/voice-edge/Composer.tsx",
           "type": "registry:component"
-        },
-        {
-          "source": "blocks/voice-edge/Chips.tsx",
-          "target": "components/voice-edge/Chips.tsx",
-          "type": "registry:component"
         }
       ],
       "props": [
