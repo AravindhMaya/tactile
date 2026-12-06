@@ -101,7 +101,7 @@ export default function VoiceEdgeBlock({
   const drawn = layers.field !== "none";
   const field = typed || (!voiceOn ? "" : cur.state === "listening" && cur.typing ? (mode === "auto" ? streamed : TYPED_LINE) : drawn ? "" : (SPOKEN[cur.state] ?? ""));
   const slot = !voiceOn ? undefined : layers.field === "bars" ? (
-    <VoiceBars state={state} level={level.smooth} colors={colors} height={t.barsHeight} width={t.barsWidth} />
+    <VoiceBars state={state} level={level.smooth} colors={colors} height={t.barsHeight} width={t.barsWidth} gap={t.barsGap} count={t.barsCount} />
   ) : layers.field === "words" ? (
     <VoiceWords state={state} text={SPOKEN[state] ?? ""} level={level.smooth} colors={colors} glow={t.wordsGlow} pace={t.wordsPace} since={since} />
   ) : undefined;

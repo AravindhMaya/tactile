@@ -42,6 +42,10 @@ export interface Tuning {
   barsHeight: number;
   /** Bar width, px. */
   barsWidth: number;
+  /** Space between bars, px. */
+  barsGap: number;
+  /** How many bars. */
+  barsCount: number;
   wordsGlow: number;
   wordsPace: number;
   roomReach: number;
@@ -51,7 +55,7 @@ export interface Tuning {
 
 export const DEFAULT_TUNING: Tuning = {
   edgeSpread: 100, edgeStrength: 100, edgeReach: 100, edgeWeight: 2,
-  pillSwell: 100, pillBreath: 100, barsHeight: 100, barsWidth: 3,
+  pillSwell: 100, pillBreath: 100, barsHeight: 100, barsWidth: 2, barsGap: 5, barsCount: 32,
   wordsGlow: 100, wordsPace: 100, roomReach: 100, roomStrength: 100, reactivity: 100,
 };
 
@@ -104,11 +108,11 @@ export const BAR_COUNT = 36;
 export const BAR_MAX = 40;
 
 /** Height of bar `i` of `BAR_COUNT`, px. Flat dots when idle, a slow wave while thinking, tall bars with your voice. */
-export function barHeight(i: number, state: VoiceState, level: number, now: number, height: number): number {
+export function barHeight(i: number, state: VoiceState, level: number, now: number, height: number, count: number = BAR_COUNT): number {
   const lv = clamp01(level);
   if (state === "thinking") return 6 + 4 * Math.sin(i * 0.5 - now * 0.012);
   if (state === "idle") return 3;
-  const envelope = Math.exp(-(((i - (BAR_COUNT - 1) / 2) / 13) ** 2));
+  const envelope = Math.exp(-(((i - (count - 1) / 2) / (count * 0.36)) ** 2));
   const phase = state === "speaking" ? 2 : 0;
   const wave = 0.4 + 0.6 * Math.sin(i * 0.9 + now * 0.03 + phase) ** 2;
   return Math.min(BAR_MAX, 3 + lv * 32 * envelope * pct(height) * wave);

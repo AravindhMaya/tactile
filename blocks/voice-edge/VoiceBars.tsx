@@ -2,7 +2,7 @@
 
 import { useRef, type RefObject } from "react";
 import { type VoiceState } from "./edge";
-import { BAR_COUNT, barHeight } from "./effects";
+import { barHeight } from "./effects";
 import { useFrame } from "./useVoiceLevel";
 
 interface Props {
@@ -13,10 +13,14 @@ interface Props {
   height: number;
   /** Bar width, px. */
   width: number;
+  /** Space between bars, px. */
+  gap: number;
+  /** How many bars. */
+  count: number;
 }
 
 /** Bars that sit where the reply text would be: they swell in the middle with your voice. */
-export default function VoiceBars({ state, level, colors, height, width }: Props) {
+export default function VoiceBars({ state, level, colors, height, width, gap, count }: Props) {
   const root = useRef<HTMLDivElement>(null);
   useFrame((now) => {
     const bars = root.current?.children;
@@ -24,14 +28,16 @@ export default function VoiceBars({ state, level, colors, height, width }: Props
     const tone = state === "listening" || state === "ending" ? colors[0] : state === "idle" ? "var(--s-muted)" : colors[1];
     Array.from(bars).forEach((el, i) => {
       const s = (el as HTMLElement).style;
-      s.height = `${barHeight(i, state, level.current, now, height).toFixed(1)}px`;
+      s.height = `${Math.max(width, barHeight(i, state, level.current, now, height, count)).toFixed(1)}px`;
       s.background = tone;
-      s.opacity = state === "idle" ? "0.5" : "1";
+      // The outer bars fade, so the row softens at its ends.
+      const edge = 1 - Math.abs((i - (count - 1) / 2) / (count / 2)) ** 2;
+      s.opacity = (state === "idle" ? 0.45 : 0.35 + 0.65 * edge).toFixed(2);
     });
   });
   return (
-    <div ref={root} aria-hidden="true" className="flex h-10 w-full items-center justify-center overflow-hidden" style={{ gap: 4 }}>
-      {Array.from({ length: BAR_COUNT }, (_, i) => <i key={i} className="block shrink-0 rounded-full" style={{ width, height: 3 }} />)}
+    <div ref={root} aria-hidden="true" className="flex h-10 w-full items-center justify-center overflow-hidden" style={{ gap }}>
+      {Array.from({ length: count }, (_, i) => <i key={i} className="block shrink-0 rounded-full" style={{ width, height: width }} />)}
     </div>
   );
 }

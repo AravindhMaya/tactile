@@ -2913,15 +2913,51 @@
         {
           "name": "barsWidth",
           "type": "number",
-          "default": 3,
+          "default": 2,
           "description": "Width of each voice bar.",
           "control": {
             "kind": "level",
             "label": "Bar width",
-            "min": 2,
+            "min": 1,
             "max": 6,
             "unit": "px",
+            "step": 0.5,
+            "group": "effects",
+            "when": {
+              "effect": "bars"
+            }
+          }
+        },
+        {
+          "name": "barsGap",
+          "type": "number",
+          "default": 5,
+          "description": "Space between the bars.",
+          "control": {
+            "kind": "level",
+            "label": "Bar spacing",
+            "min": 2,
+            "max": 12,
+            "unit": "px",
             "step": 1,
+            "group": "effects",
+            "when": {
+              "effect": "bars"
+            }
+          }
+        },
+        {
+          "name": "barsCount",
+          "type": "number",
+          "default": 32,
+          "description": "How many bars.",
+          "control": {
+            "kind": "level",
+            "label": "Bar count",
+            "min": 12,
+            "max": 48,
+            "unit": "",
+            "step": 2,
             "group": "effects",
             "when": {
               "effect": "bars"

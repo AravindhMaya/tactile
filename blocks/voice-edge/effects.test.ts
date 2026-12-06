@@ -104,8 +104,9 @@ test("room backgrounds: none paints nothing, the others are transparent where da
   }
 });
 
-test("the defaults are 100%, with a 2px edge and 3px bars", () => {
+test("the defaults are 100%, with a 2px edge and fine 2px bars", () => {
   assert.equal(DEFAULT_TUNING.edgeWeight, 2);
-  assert.equal(DEFAULT_TUNING.barsWidth, 3);
-  for (const [k, v] of Object.entries(DEFAULT_TUNING)) if (k !== "edgeWeight" && k !== "barsWidth") assert.equal(v, 100, k);
+  assert.deepEqual([DEFAULT_TUNING.barsWidth, DEFAULT_TUNING.barsGap, DEFAULT_TUNING.barsCount], [2, 5, 32]);
+  const px = ["edgeWeight", "barsWidth", "barsGap", "barsCount"];
+  for (const [k, v] of Object.entries(DEFAULT_TUNING)) if (!px.includes(k)) assert.equal(v, 100, k);
 });
