@@ -22,8 +22,6 @@ interface ViewProps {
   onPick?: (anchor: Anchor) => void;
   /** Floating card or bottom sheet. "auto" picks by viewport width. */
   layout?: Layout;
-  /** Leave out the quick chips, for short panels. */
-  compact?: boolean;
   className?: string;
 }
 
@@ -49,7 +47,7 @@ function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
 }
 
 /** The layer itself, for callers that own the thread state. */
-export function LayerView({ rootRef, threads, demoPick = null, sweep, children, fill, onPick, layout = "auto", compact = false, className = "" }: ViewProps & { rootRef: RefObject<HTMLDivElement | null>; threads: Threads; demoPick?: Picked | null; sweep?: Anchor }) {
+export function LayerView({ rootRef, threads, demoPick = null, sweep, children, fill, onPick, layout = "auto", className = "" }: ViewProps & { rootRef: RefObject<HTMLDivElement | null>; threads: Threads; demoPick?: Picked | null; sweep?: Anchor }) {
   const { picked, clear } = useSelection(rootRef);
   const version = useContentVersion(rootRef);
   const anchors = useMemo(() => {
@@ -71,7 +69,7 @@ export function LayerView({ rootRef, threads, demoPick = null, sweep, children, 
       {children}
       {/* No box of its own: only gives the overlays their text colour. */}
       <div className="contents text-(--s-ink)">
-        <Notes rootRef={rootRef} threads={threads} layout={layout} compact={compact} version={version} />
+        <Notes rootRef={rootRef} threads={threads} layout={layout} version={version} />
         <AskPill picked={picked ?? demoPick} onAsk={ask} />
       </div>
     </div>

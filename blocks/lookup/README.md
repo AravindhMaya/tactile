@@ -60,7 +60,7 @@ import LookupLayer from "@/components/lookup/LookupLayer";
 | `onAsk`, `onPick`, `speed`, `layout`, `fill` | As in the table below. |
 | `initialThreads` | Saved notes, read once on mount. |
 | `onThreadsChange` | `(threads) => void`, to save them. |
-| `compact`, `className` | Hide the quick chips; style the wrapper. |
+| `className` | Style the wrapper. |
 
 ## Demo chat
 
@@ -86,7 +86,7 @@ import Lookup from "@/components/lookup/Lookup";
 | `speed` | `number` | `14` | Demo reply, words per second. |
 | `fill` | `"light" \| "dark"` | inherit | Colour scheme. |
 | `screen` | `boolean` | `false` | Fill the parent's height, with no card. |
-| `compact` | `boolean` | `false` | Shorter, with no main composer or chips. |
+| `compact` | `boolean` | `false` | Shorter, with no main composer. |
 | `autoplay` | `boolean` | `compact` | Play the flow on a loop until the reader steps in. |
 | `showViews` | `boolean` | `true` | State switch under the chat. Off for `screen` and `compact`. |
 

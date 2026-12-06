@@ -16,9 +16,6 @@ export interface FrameProps {
   children: ReactNode;
 }
 
-/** Below this height the quick chips would push the ask box out of the card. */
-const SHORT = 320;
-
 /** Desktop: a card with an arrow, attached to the excerpt. */
 export function FloatingFrame({ frameRef, rootRef, anchor, onKeyDown, children }: FrameProps) {
   const placement = usePlacement(rootRef, anchor);
@@ -40,7 +37,7 @@ export function FloatingFrame({ frameRef, rootRef, anchor, onKeyDown, children }
       className="absolute z-20 text-[14px] leading-[1.55]"
     >
       <span aria-hidden style={{ left: arrow - 6 }} className={`absolute size-3 rotate-45 border-(--s-line) bg-(--s-card) ${below ? "-top-1.5 border-t border-l" : "-bottom-1.5 border-r border-b"}`} />
-      <div style={{ maxHeight }} data-short={maxHeight < SHORT || undefined} className={`flex flex-col gap-3 overflow-y-auto rounded-[28px] border border-(--s-line) bg-(--s-card) p-3 ${SHADOW}`}>
+      <div style={{ maxHeight }} className={`flex flex-col gap-3 overflow-y-auto rounded-[28px] border border-(--s-line) bg-(--s-card) p-3 ${SHADOW}`}>
         {children}
       </div>
     </motion.div>

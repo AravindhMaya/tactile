@@ -5,16 +5,12 @@ import { SideLog } from "./SideLog";
 import { useIsNarrow, useOutsideClick } from "./useLayout";
 import { isBusy, type SideThread } from "./useThreads";
 
-const CHIPS = ["Explain simply", "Give an example", "Why does it matter?"];
-
 export type Layout = "auto" | "floating" | "sheet";
 
 interface Props {
   layout: Layout;
   /** False for a preview note that nobody opened. */
   byReader: boolean;
-  /** Leave out the quick chips, for short panels. */
-  compact: boolean;
   rootRef: RefObject<HTMLElement | null>;
   thread: SideThread;
   onDraft: (text: string) => void;
@@ -28,7 +24,7 @@ interface Props {
 }
 
 /** The side chat. Not modal: the main conversation stays readable and scrollable. */
-export function SideWindow({ layout, byReader, compact, rootRef, thread, onDraft, onAsk, onStop, onRetry, onScroll, onDelete, onMinimize }: Props) {
+export function SideWindow({ layout, byReader, rootRef, thread, onDraft, onAsk, onStop, onRetry, onScroll, onDelete, onMinimize }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const phone = useIsNarrow();
   const narrow = layout === "auto" ? phone : layout === "sheet";
@@ -58,13 +54,6 @@ export function SideWindow({ layout, byReader, compact, rootRef, thread, onDraft
       </div>
       <blockquote className="mx-2 line-clamp-2 shrink-0 border-l-2 border-(--s-line) pl-2.5 text-[13px] text-(--s-muted)">{thread.anchor.quote}</blockquote>
       {thread.messages.length > 0 && <SideLog quiet={!byReader} messages={thread.messages} scroll={thread.scroll} onScroll={onScroll} onRetry={onRetry} />}
-      <div className="flex shrink-0 flex-wrap gap-1.5 in-data-short:hidden">
-        {!compact && CHIPS.map((chip) => (
-          <button key={chip} type="button" disabled={busy} onClick={() => onAsk(chip)} className="h-8 cursor-pointer in-data-sheet:h-10 disabled:cursor-default disabled:opacity-40 rounded-full bg-(--s-soft) px-3 text-[13px] font-medium outline-offset-2 outline-(--s-ink) focus-visible:outline-2">
-            {chip}
-          </button>
-        ))}
-      </div>
       <SideComposer autoFocus={byReader && !narrow} draft={thread.draft} onDraft={onDraft} onAsk={onAsk} busy={busy} onStop={onStop} />
     </Frame>
   );
