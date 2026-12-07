@@ -443,6 +443,96 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "voice-edge",
+      "type": "registry:block",
+      "title": "Voice Edge",
+      "description": "A light on your reply box that shows what voice is doing.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/voice-edge/VoiceEdgeBlock.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceEdgeBlock.tsx"
+        },
+        {
+          "path": "registry/voice-edge/VoiceEdge.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceEdge.tsx"
+        },
+        {
+          "path": "registry/voice-edge/Composer.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/Composer.tsx"
+        },
+        {
+          "path": "registry/voice-edge/edge.ts",
+          "type": "registry:lib",
+          "target": "components/voice-edge/edge.ts"
+        },
+        {
+          "path": "registry/voice-edge/data.ts",
+          "type": "registry:lib",
+          "target": "components/voice-edge/data.ts"
+        },
+        {
+          "path": "registry/voice-edge/theme.ts",
+          "type": "registry:lib",
+          "target": "components/voice-edge/theme.ts"
+        },
+        {
+          "path": "registry/voice-edge/useAudioLevel.ts",
+          "type": "registry:lib",
+          "target": "components/voice-edge/useAudioLevel.ts"
+        },
+        {
+          "path": "registry/voice-edge/useTour.ts",
+          "type": "registry:lib",
+          "target": "components/voice-edge/useTour.ts"
+        },
+        {
+          "path": "registry/voice-edge/effects.ts",
+          "type": "registry:lib",
+          "target": "components/voice-edge/effects.ts"
+        },
+        {
+          "path": "registry/voice-edge/useVoiceLevel.ts",
+          "type": "registry:lib",
+          "target": "components/voice-edge/useVoiceLevel.ts"
+        },
+        {
+          "path": "registry/voice-edge/VoicePill.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoicePill.tsx"
+        },
+        {
+          "path": "registry/voice-edge/VoiceBars.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceBars.tsx"
+        },
+        {
+          "path": "registry/voice-edge/VoiceWords.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceWords.tsx"
+        },
+        {
+          "path": "registry/voice-edge/VoiceRoom.tsx",
+          "type": "registry:component",
+          "target": "components/voice-edge/VoiceRoom.tsx"
+        }
+      ],
+      "meta": {
+        "agentState": "Streaming",
+        "gesture": "Press",
+        "added": "2026-12-05",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

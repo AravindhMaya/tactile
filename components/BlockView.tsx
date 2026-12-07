@@ -116,6 +116,8 @@ export default function BlockView({ slug }: { slug: string }) {
     if (ok) setSaved(true);
   };
 
+  // Voice Edge keeps its effects in the side panel, not in a tab of their own.
+  const effectsInPanel = slug === "voice-edge";
   const stageTheme = typeof values.fill === "string" ? values.fill : "light";
   const props = allProps ? block.props : block.props.slice(0, PROPS_SHOWN);
   const size = item ? `${item.files.length} files, ${Math.round(item.files.reduce((n, f) => n + f.content.length, 0) / 1024)} KB` : "…";
@@ -141,7 +143,7 @@ export default function BlockView({ slug }: { slug: string }) {
               { value: "preview", label: "Preview" },
               ...(block.contexts.length ? [{ value: "context" as const, label: "In context" }] : []),
               ...(slug === "agent-glyph" || slug === "icon-morph" ? [{ value: "anatomy" as const, label: "Anatomy" }] : []),
-              ...(block.props.some((p) => p.control?.group === "effects") ? [{ value: "effects" as const, label: "Effects" }] : []),
+              ...(!effectsInPanel && block.props.some((p) => p.control?.group === "effects") ? [{ value: "effects" as const, label: "Effects" }] : []),
               { value: "code", label: "Code" },
             ]}
           />
@@ -195,6 +197,12 @@ export default function BlockView({ slug }: { slug: string }) {
               </span>
             </div>
             <ControlsPanel block={block} values={values} onChange={update} group={view === "effects" ? "effects" : undefined} />
+            {effectsInPanel && (
+              <section aria-label={`${block.name} effects`} className="flex flex-col gap-4 border-t border-tactile-line pt-5">
+                <h3 className="text-sm font-semibold text-tactile-ink">Effects</h3>
+                <ControlsPanel block={block} values={values} onChange={update} group="effects" />
+              </section>
+            )}
             <div className="flex flex-col gap-2">
               <CopyButton
                 text={install}

@@ -1452,7 +1452,12 @@
             ]
           }
         },
-        {"name": "bare", "type": "boolean", "default": false, "description": "No pill; icon and text sit left-aligned, in line with a chat answer."},
+        {
+          "name": "bare",
+          "type": "boolean",
+          "default": false,
+          "description": "No pill; icon and text sit left-aligned, in line with a chat answer."
+        },
         {
           "name": "stroke",
           "type": "boolean",
@@ -2407,6 +2412,736 @@
           "color-tick-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "Voice Edge",
+      "slug": "voice-edge",
+      "gesture": "Press",
+      "agentState": "Streaming",
+      "added": "2026-12-05",
+      "tile": {
+        "height": 400
+      },
+      "description": "A light on your reply box that shows what voice is doing.",
+      "longDescription": "Press the voice button and the reply box keeps its shape while its edge lights up. The light spreads from the centre with your voice, softens while you type, pulls in once when your turn ends, flows slowly while the agent thinks, and changes colour when it speaks.",
+      "howItWorks": [
+        "Voice Edge wraps your own composer. It draws a thin ring and a soft glow on the box's edge, and never changes the box or touches the microphone.",
+        "You pass a state (idle, listening, ending, thinking, speaking) and a voice level from 0 to 1. The light spreads from the middle by the level, rising fast and falling slowly so it never flickers.",
+        "Typing never ends voice: the light keeps following your voice, a little softer, while your text appears in the field. The ending state pulls the light in toward the centre for one second, so the end of your turn is visible before the reply.",
+        "More effects live in the Effects tab, one at a time: the edge light (the default), a breathing pill, voice bars, living words, or light behind the whole chat (horizon, room light, room edge). Choosing one turns the others completely off, and each has its own sliders."
+      ],
+      "presets": [
+        {
+          "name": "Default",
+          "note": "Blue light, violet when speaking.",
+          "values": {
+            "fill": "light",
+            "turnCue": true,
+            "glow": 100,
+            "palette": "blue",
+            "colorMode": "gradient"
+          }
+        },
+        {
+          "name": "Dusk",
+          "note": "Warm light for a calmer product.",
+          "values": {
+            "fill": "light",
+            "turnCue": true,
+            "glow": 100,
+            "palette": "dusk",
+            "colorMode": "gradient"
+          }
+        },
+        {
+          "name": "Mint",
+          "note": "Cool green, easy on dark screens.",
+          "values": {
+            "fill": "light",
+            "turnCue": true,
+            "glow": 100,
+            "palette": "mint",
+            "colorMode": "gradient"
+          }
+        },
+        {
+          "name": "No cue",
+          "note": "Skips the pull-in before the reply.",
+          "values": {
+            "fill": "light",
+            "turnCue": false,
+            "glow": 100,
+            "palette": "blue",
+            "colorMode": "gradient"
+          }
+        }
+      ],
+      "contexts": [
+        {
+          "scene": "app",
+          "title": "A voice reply in a chat",
+          "description": "The reply box stays one box. Voice lights its edge while you speak, and keeps going when you type.",
+          "props": {
+            "screen": true,
+            "autoplay": true
+          },
+          "heading": "Calendar assistant",
+          "caption": "Moving a dentist visit"
+        },
+        {
+          "scene": "app-phone",
+          "title": "On a phone",
+          "description": "The same box at full width above the keyboard, with the voice button in the toolbar.",
+          "props": {
+            "screen": true,
+            "autoplay": true
+          },
+          "heading": "Calendar assistant",
+          "caption": "Moving a dentist visit"
+        }
+      ],
+      "keyboard": "Tab to the voice button; Enter or Space starts and ends voice; Esc ends it",
+      "reducedMotion": "Respected: one still frame per state, no pull-in",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "component": "VoiceEdgeBlock",
+      "files": [
+        {
+          "source": "blocks/voice-edge/VoiceEdgeBlock.tsx",
+          "target": "components/voice-edge/VoiceEdgeBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceEdge.tsx",
+          "target": "components/voice-edge/VoiceEdge.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/Composer.tsx",
+          "target": "components/voice-edge/Composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/edge.ts",
+          "target": "components/voice-edge/edge.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/data.ts",
+          "target": "components/voice-edge/data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/theme.ts",
+          "target": "components/voice-edge/theme.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/useAudioLevel.ts",
+          "target": "components/voice-edge/useAudioLevel.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/useTour.ts",
+          "target": "components/voice-edge/useTour.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/effects.ts",
+          "target": "components/voice-edge/effects.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/useVoiceLevel.ts",
+          "target": "components/voice-edge/useVoiceLevel.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/VoicePill.tsx",
+          "target": "components/voice-edge/VoicePill.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceBars.tsx",
+          "target": "components/voice-edge/VoiceBars.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceWords.tsx",
+          "target": "components/voice-edge/VoiceWords.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceRoom.tsx",
+          "target": "components/voice-edge/VoiceRoom.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "turnCue",
+          "type": "boolean",
+          "default": true,
+          "description": "Pull the light in before the reply, so the end of your turn is visible.",
+          "control": {
+            "kind": "switch",
+            "label": "Turn cue",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "name": "colorMode",
+          "type": "\"gradient\" | \"mono\"",
+          "default": "gradient",
+          "description": "One colour, or a gradient of two.",
+          "control": {
+            "kind": "switch",
+            "label": "Style",
+            "section": "Colour",
+            "options": [
+              {
+                "value": "gradient",
+                "label": "Gradient"
+              },
+              {
+                "value": "mono",
+                "label": "Mono"
+              }
+            ]
+          }
+        },
+        {
+          "name": "palette",
+          "type": "\"blue\" | \"dusk\" | \"mint\" | \"graphite\" | \"custom\"",
+          "default": "blue",
+          "description": "Ready-made colours, or your own.",
+          "control": {
+            "kind": "switch",
+            "label": "Palette",
+            "section": "Colour",
+            "options": [
+              {
+                "value": "blue",
+                "label": "Blue"
+              },
+              {
+                "value": "dusk",
+                "label": "Dusk"
+              },
+              {
+                "value": "mint",
+                "label": "Mint"
+              },
+              {
+                "value": "graphite",
+                "label": "Graphite"
+              },
+              {
+                "value": "custom",
+                "label": "Custom"
+              }
+            ]
+          }
+        },
+        {
+          "name": "color1",
+          "type": "string",
+          "default": "#2f6bff",
+          "description": "Light colour while listening and typing.",
+          "control": {
+            "kind": "color",
+            "label": "Colour",
+            "section": "Colour",
+            "when": {
+              "palette": "custom"
+            }
+          }
+        },
+        {
+          "name": "color2",
+          "type": "string",
+          "default": "#9a4dff",
+          "description": "Light colour while speaking, and the thinking flow.",
+          "control": {
+            "kind": "color",
+            "label": "Speaking colour",
+            "section": "Colour",
+            "when": {
+              "palette": "custom",
+              "colorMode": "gradient"
+            }
+          }
+        },
+        {
+          "name": "effect",
+          "type": "\"edge\" | \"pill\" | \"bars\" | \"words\" | \"room\"",
+          "default": "edge",
+          "description": "Which effect plays, one at a time. The others are completely off.",
+          "control": {
+            "kind": "switch",
+            "label": "Effect",
+            "group": "effects",
+            "options": [
+              {
+                "value": "edge",
+                "label": "Edge light"
+              },
+              {
+                "value": "pill",
+                "label": "Pill"
+              },
+              {
+                "value": "bars",
+                "label": "Voice bars"
+              },
+              {
+                "value": "words",
+                "label": "Words"
+              },
+              {
+                "value": "room",
+                "label": "Room"
+              }
+            ]
+          }
+        },
+        {
+          "name": "room",
+          "type": "\"horizon\" | \"light\" | \"edge\"",
+          "default": "horizon",
+          "description": "For the room effect: where the light comes from.",
+          "control": {
+            "kind": "switch",
+            "label": "Room style",
+            "group": "effects",
+            "when": {
+              "effect": "room"
+            },
+            "options": [
+              {
+                "value": "horizon",
+                "label": "Horizon"
+              },
+              {
+                "value": "light",
+                "label": "Room light"
+              },
+              {
+                "value": "edge",
+                "label": "Room edge"
+              }
+            ]
+          }
+        },
+        {
+          "name": "glow",
+          "type": "number",
+          "default": 100,
+          "description": "Strength of the soft glow, percent.",
+          "control": {
+            "kind": "level",
+            "label": "Glow",
+            "min": 0,
+            "max": 100,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "when": {
+              "effect": "edge"
+            }
+          }
+        },
+        {
+          "name": "edgeSpread",
+          "type": "number",
+          "default": 100,
+          "description": "How far the edge light spreads from the centre.",
+          "control": {
+            "kind": "level",
+            "label": "Spread",
+            "min": 10,
+            "max": 150,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "when": {
+              "effect": "edge"
+            }
+          }
+        },
+        {
+          "name": "edgeStrength",
+          "type": "number",
+          "default": 100,
+          "description": "How strong the edge light and its glow are.",
+          "control": {
+            "kind": "level",
+            "label": "Strength",
+            "min": 0,
+            "max": 150,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "when": {
+              "effect": "edge"
+            }
+          }
+        },
+        {
+          "name": "edgeReach",
+          "type": "number",
+          "default": 100,
+          "description": "How far the glow reaches outside the box.",
+          "control": {
+            "kind": "level",
+            "label": "Glow reach",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "when": {
+              "effect": "edge"
+            }
+          }
+        },
+        {
+          "name": "edgeWeight",
+          "type": "number",
+          "default": 2,
+          "description": "Thickness of the edge line.",
+          "control": {
+            "kind": "level",
+            "label": "Line weight",
+            "min": 1,
+            "max": 4,
+            "unit": "px",
+            "step": 1,
+            "group": "effects",
+            "when": {
+              "effect": "edge"
+            }
+          }
+        },
+        {
+          "name": "pillSwell",
+          "type": "number",
+          "default": 100,
+          "description": "How much the pill swells with your voice.",
+          "control": {
+            "kind": "level",
+            "label": "Swell with voice",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "when": {
+              "effect": "pill"
+            }
+          }
+        },
+        {
+          "name": "pillBreath",
+          "type": "number",
+          "default": 100,
+          "description": "How strongly the pill breathes while thinking.",
+          "control": {
+            "kind": "level",
+            "label": "Breathing",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "when": {
+              "effect": "pill"
+            }
+          }
+        },
+        {
+          "name": "barsMotion",
+          "type": "\"spread\" | \"wave\"",
+          "default": "spread",
+          "description": "Voice starts in the middle and travels outward, or the whole row moves together.",
+          "control": {
+            "kind": "switch",
+            "label": "Motion",
+            "group": "effects",
+            "when": {
+              "effect": "bars"
+            },
+            "options": [
+              {
+                "value": "spread",
+                "label": "From middle"
+              },
+              {
+                "value": "wave",
+                "label": "Wave"
+              }
+            ]
+          }
+        },
+        {
+          "name": "barsHeight",
+          "type": "number",
+          "default": 100,
+          "description": "How tall the voice bars grow.",
+          "control": {
+            "kind": "level",
+            "label": "Height",
+            "min": 20,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "when": {
+              "effect": "bars"
+            }
+          }
+        },
+        {
+          "name": "barsWidth",
+          "type": "number",
+          "default": 2,
+          "description": "Width of each voice bar.",
+          "control": {
+            "kind": "level",
+            "label": "Bar width",
+            "min": 1,
+            "max": 6,
+            "unit": "px",
+            "step": 0.5,
+            "group": "effects",
+            "when": {
+              "effect": "bars"
+            }
+          }
+        },
+        {
+          "name": "barsGap",
+          "type": "number",
+          "default": 5,
+          "description": "Space between the bars.",
+          "control": {
+            "kind": "level",
+            "label": "Bar spacing",
+            "min": 2,
+            "max": 12,
+            "unit": "px",
+            "step": 1,
+            "group": "effects",
+            "when": {
+              "effect": "bars"
+            }
+          }
+        },
+        {
+          "name": "barsCount",
+          "type": "number",
+          "default": 32,
+          "description": "How many bars.",
+          "control": {
+            "kind": "level",
+            "label": "Bar count",
+            "min": 12,
+            "max": 48,
+            "unit": "",
+            "step": 2,
+            "group": "effects",
+            "when": {
+              "effect": "bars"
+            }
+          }
+        },
+        {
+          "name": "barsSpeed",
+          "type": "number",
+          "default": 100,
+          "description": "How fast the voice travels outward from the middle.",
+          "control": {
+            "kind": "level",
+            "label": "Travel speed",
+            "min": 30,
+            "max": 250,
+            "unit": "%",
+            "step": 10,
+            "group": "effects",
+            "when": {
+              "effect": "bars"
+            }
+          }
+        },
+        {
+          "name": "barsSmooth",
+          "type": "number",
+          "default": 100,
+          "description": "How smoothly the bars rise and fall.",
+          "control": {
+            "kind": "level",
+            "label": "Smoothness",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 10,
+            "group": "effects",
+            "when": {
+              "effect": "bars"
+            }
+          }
+        },
+        {
+          "name": "wordsGlow",
+          "type": "number",
+          "default": 100,
+          "description": "Glow on the word being heard.",
+          "control": {
+            "kind": "level",
+            "label": "Word glow",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "when": {
+              "effect": "words"
+            }
+          }
+        },
+        {
+          "name": "wordsPace",
+          "type": "number",
+          "default": 100,
+          "description": "How fast the words land.",
+          "control": {
+            "kind": "level",
+            "label": "Pace",
+            "min": 50,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "when": {
+              "effect": "words"
+            }
+          }
+        },
+        {
+          "name": "roomReach",
+          "type": "number",
+          "default": 100,
+          "description": "How far the room light reaches.",
+          "control": {
+            "kind": "level",
+            "label": "Reach",
+            "min": 30,
+            "max": 150,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "when": {
+              "effect": "room"
+            }
+          }
+        },
+        {
+          "name": "roomStrength",
+          "type": "number",
+          "default": 100,
+          "description": "How strong the room light is.",
+          "control": {
+            "kind": "level",
+            "label": "Strength",
+            "min": 0,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects",
+            "when": {
+              "effect": "room"
+            }
+          }
+        },
+        {
+          "name": "reactivity",
+          "type": "number",
+          "default": 100,
+          "description": "How strongly every effect follows the voice.",
+          "control": {
+            "kind": "level",
+            "label": "Voice reactivity",
+            "min": 20,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "group": "effects"
+          }
+        },
+        {
+          "name": "messages",
+          "type": "{ role, text }[]",
+          "default": "a sample chat",
+          "description": "The chat above the reply box."
+        },
+        {
+          "name": "screen",
+          "type": "boolean",
+          "default": false,
+          "description": "Be the whole chat screen: fill the parent's height, with no card or switches."
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": false,
+          "description": "Shorter chat, no switches. Plays by itself."
+        },
+        {
+          "name": "autoplay",
+          "type": "boolean",
+          "default": false,
+          "description": "Play through the moments by itself. Stops on first touch. Defaults to on in compact mode."
+        },
+        {
+          "name": "showHint",
+          "type": "boolean",
+          "default": false,
+          "description": "Pulse the voice button until it is first used."
+        }
+      ]
     }
   ]
 }
