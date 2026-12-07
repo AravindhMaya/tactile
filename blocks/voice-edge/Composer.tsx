@@ -9,6 +9,8 @@ interface Props {
   onSend: () => void;
   /** Ends the voice session. The stop button shows while voice is on. */
   onStop?: () => void;
+  /** Whether there is something of your own to send. Demo text does not count. */
+  canSend?: boolean;
   voiceOn: boolean;
   onVoice: () => void;
   /** Pulse the voice button until it is first used. */
@@ -24,7 +26,7 @@ interface Props {
 const icon = "grid size-8 cursor-pointer place-items-center rounded-lg text-(--s-muted) outline-offset-2 outline-(--s-ink) transition-colors hover:bg-(--s-soft) hover:text-(--s-ink) focus-visible:outline-2";
 
 /** The reply field. Wrap this, and only this, in VoiceEdge. */
-export function Field({ value, onChange, onSend, onStop, voiceOn = false, placeholder = "Reply", slot }: Pick<Props, "value" | "onChange" | "onSend" | "onStop" | "voiceOn" | "placeholder" | "slot">) {
+export function Field({ value, onChange, onSend, onStop, canSend = value !== "", voiceOn = false, placeholder = "Reply", slot }: Pick<Props, "value" | "onChange" | "onSend" | "onStop" | "canSend" | "voiceOn" | "placeholder" | "slot">) {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     onSend();
@@ -50,9 +52,9 @@ export function Field({ value, onChange, onSend, onStop, voiceOn = false, placeh
         <button
           type="submit"
           aria-label="Send"
-          aria-disabled={value === ""}
+          aria-disabled={!canSend}
           className={`grid size-10 shrink-0 cursor-pointer place-items-center rounded-full outline-offset-2 outline-(--s-ink) transition-colors focus-visible:outline-2 ${
-            value === "" ? "bg-(--s-soft) text-(--s-muted)" : "bg-(--s-ink) text-(--s-card)"
+            canSend ? "bg-(--s-ink) text-(--s-card)" : "bg-(--s-soft) text-(--s-muted)"
           }`}
         >
           <ArrowUp size={19} aria-hidden />

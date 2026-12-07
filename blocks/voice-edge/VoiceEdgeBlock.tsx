@@ -120,7 +120,7 @@ export default function VoiceEdgeBlock({
     setFound(true);
   };
   const send = () => {
-    if (field === "") return;
+    if (typed === "") return;
     setTyped("");
     if (voiceOn) setMode({ state: cur.state, typing: false });
   };
@@ -171,7 +171,7 @@ export default function VoiceEdgeBlock({
             state={cur.state} typing={cur.typing} turnCue={turnCue} glow={glow} fill={fill} color1={color1} color2={color2} level={level.raw}
             enabled={layers.edge} spread={t.edgeSpread} strength={t.edgeStrength} reach={t.edgeReach} weight={t.edgeWeight}
           >
-            <Field value={field} onChange={onType} onSend={send} onStop={toggleVoice} voiceOn={voiceOn} placeholder={voiceOn ? "Listening…" : "Reply"} slot={slot} />
+            <Field value={field} onChange={onType} onSend={send} onStop={toggleVoice} canSend={typed !== ""} voiceOn={voiceOn} placeholder={voiceOn ? "Listening…" : "Reply"} slot={slot} />
           </VoiceEdge>
           <Toolbar voiceOn={voiceOn} onVoice={toggleVoice} hint={showHint && !found} pill={pillButton} />
         </div>
