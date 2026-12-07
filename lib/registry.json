@@ -2757,7 +2757,7 @@
               },
               {
                 "value": "light",
-                "label": "Room light"
+                "label": "Glow"
               },
               {
                 "value": "edge",
