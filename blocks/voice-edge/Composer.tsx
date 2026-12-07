@@ -49,6 +49,8 @@ export function Field({ value, onChange, onSend, onStop, canSend = value !== "",
             <Square size={13} fill="currentColor" aria-hidden />
           </button>
         )}
+        {/* While voice runs with nothing typed, Stop stands alone so a reply has room. */}
+        {(!voiceOn || canSend) && (
         <button
           type="submit"
           aria-label="Send"
@@ -59,6 +61,7 @@ export function Field({ value, onChange, onSend, onStop, canSend = value !== "",
         >
           <ArrowUp size={19} aria-hidden />
         </button>
+        )}
       </form>
   );
 }
