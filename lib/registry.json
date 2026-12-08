@@ -3146,6 +3146,211 @@
           "description": "Pulse the voice button until it is first used."
         }
       ]
+    },
+    {
+      "name": "Approval Bar",
+      "slug": "approval-bar",
+      "gesture": "Press",
+      "agentState": "Approval",
+      "added": "2026-12-07",
+      "tile": {
+        "height": 300
+      },
+      "description": "One bar that asks before an agent acts, in any domain.",
+      "longDescription": "A slim bar for approvals that opens to show exactly what will happen: code, amounts, a transfer, a message, a route or a list. Safe actions can be allowed once, for the task or always. Risky ones need a hold and are only ever allowed once.",
+      "howItWorks": [
+        "Describe the request: title, verb, risk and one content block. The bar knows nothing about your domain.",
+        "Low-risk requests stay slim, with the scope in a menu or a switch.",
+        "High-risk requests open expanded and need a press and hold.",
+        "Move status along from your app: running, done, denied, failed or expired."
+      ],
+      "presets": [
+        {
+          "name": "Menu",
+          "note": "Slim, scope under the arrow.",
+          "values": {
+            "scopeStyle": "menu"
+          }
+        },
+        {
+          "name": "Switch",
+          "note": "All scopes in view.",
+          "values": {
+            "scopeStyle": "switch"
+          }
+        }
+      ],
+      "contexts": [],
+      "keyboard": "Full support: Hold Space or Enter for risky actions; arrows and Escape in the scope menu",
+      "reducedMotion": "Respected: no spin or slide",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "component": "ApprovalBarBlock",
+      "files": [
+        {
+          "source": "blocks/approval-bar/ApprovalBar.tsx",
+          "target": "components/approval-bar/ApprovalBar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/approval-bar/ApprovalBarBlock.tsx",
+          "target": "components/approval-bar/ApprovalBarBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/approval-bar/Content.tsx",
+          "target": "components/approval-bar/Content.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/approval-bar/HoldButton.tsx",
+          "target": "components/approval-bar/HoldButton.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/approval-bar/Scope.tsx",
+          "target": "components/approval-bar/Scope.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/approval-bar/logic.ts",
+          "target": "components/approval-bar/logic.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/approval-bar/styles.ts",
+          "target": "components/approval-bar/styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/approval-bar/types.ts",
+          "target": "components/approval-bar/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/approval-bar/samples.ts",
+          "target": "components/approval-bar/samples.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "scopeStyle",
+          "type": "\"menu\" | \"switch\"",
+          "default": "menu",
+          "description": "How once, this task and always are offered.",
+          "control": {
+            "kind": "switch",
+            "label": "Scope",
+            "options": [
+              {
+                "value": "menu",
+                "label": "Menu"
+              },
+              {
+                "value": "switch",
+                "label": "Switch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "status",
+          "type": "Status",
+          "default": "pending",
+          "description": "Where the request is.",
+          "control": {
+            "kind": "switch",
+            "label": "State",
+            "options": [
+              {
+                "value": "loading",
+                "label": "Loading"
+              },
+              {
+                "value": "pending",
+                "label": "Pending"
+              },
+              {
+                "value": "running",
+                "label": "Running"
+              },
+              {
+                "value": "done",
+                "label": "Done"
+              },
+              {
+                "value": "denied",
+                "label": "Denied"
+              },
+              {
+                "value": "failed",
+                "label": "Failed"
+              },
+              {
+                "value": "expired",
+                "label": "Expired"
+              }
+            ]
+          }
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

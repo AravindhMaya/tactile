@@ -8,6 +8,7 @@ import AgentGlyph from "./agent-glyph/AgentGlyph";
 import IconMorphBlock from "./icon-morph/IconMorphBlock";
 import Lookup from "./lookup/Lookup";
 import VoiceEdgeBlock from "./voice-edge/VoiceEdgeBlock";
+import ApprovalBarBlock from "./approval-bar/ApprovalBarBlock";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const blockComponents: Record<string, ComponentType<any>> = {
@@ -19,4 +20,5 @@ export const blockComponents: Record<string, ComponentType<any>> = {
   "icon-morph": IconMorphBlock,
   lookup: Lookup,
   "voice-edge": VoiceEdgeBlock,
+  "approval-bar": ApprovalBarBlock,
 };
