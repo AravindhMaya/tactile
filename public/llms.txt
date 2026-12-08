@@ -156,3 +156,18 @@ export default function Approve({ run }: { run: () => Promise<void> }) {
   );
 }
 ```
+
+## Status Reel (Thinking)
+One label for every agent state, on a reel you can turn.
+Install: https://tactile-beta.vercel.app/r/status-reel.json
+
+```tsx
+"use client";
+
+import StatusLabel from "@/components/status-reel/StatusLabel";
+import type { StatusState } from "@/components/status-reel/states";
+
+export default function Status({ state, stop }: { state: StatusState; stop: () => void }) {
+  return <StatusLabel state={state} onStop={stop} />;
+}
+```

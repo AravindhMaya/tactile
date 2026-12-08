@@ -11,6 +11,8 @@ import Voice from "@/blocks/voice-edge/VoiceEdge";
 import Killer from "@/blocks/time-killer/TimeKiller";
 import Lookup from "@/blocks/lookup/Lookup";
 import Layer from "@/blocks/lookup/LookupLayer";
+import Label from "@/blocks/status-reel/StatusLabel";
+import Reel from "@/blocks/status-reel/StatusReel";
 const long = "supercalifragilistic".repeat(15);
 const base = { icon: "code", title: long, meta: long, verb: "Run", risk: "low" } as const;
 const CASES: Record<string, ReactNode> = {
@@ -37,6 +39,9 @@ const CASES: Record<string, ReactNode> = {
   "killer-long": <Killer thinking value={long} model={long} />,
   "lookup-empty": <Lookup messages={[]} />,
   "layer-empty": <Layer>{null}</Layer>,
+  "label-bad": <Label state={"nope" as never} label="" />,
+  "label-long": <Label state="working" label={long} onStop={() => {}} />,
+  "reel-bad": <Reel defaultState={"nope" as never} />,
 };
 class Catch extends Component<{ children: ReactNode }, { e?: string }> {
   state: { e?: string } = {};
