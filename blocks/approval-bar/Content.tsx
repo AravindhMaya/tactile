@@ -15,7 +15,7 @@ interface Props {
 
 function Side({ pair: [label, value] }: { pair: [string, string] }) {
   return (
-    <div className="w-full rounded-2xl sm:w-0 sm:flex-1 bg-(--a-card) px-3.5 py-2.5">
+    <div className="w-full rounded-2xl @md:w-0 @md:flex-1 bg-(--a-card) px-3.5 py-2.5">
       <div className={`text-[13px] ${ui.muted}`}>{label}</div>
       <div className="break-words text-[15px] font-medium tabular-nums">{value}</div>
     </div>
@@ -47,9 +47,9 @@ export function ContentView({ content, ticked, onTick, message, onMessage, locke
       );
     case "move":
       return (
-        <div className="flex flex-col items-center gap-2 sm:flex-row">
+        <div className="flex flex-col items-center gap-2 @md:flex-row">
           <Side pair={content.from} />
-          <ArrowRight size={16} aria-label="to" className="shrink-0 rotate-90 sm:rotate-0" />
+          <ArrowRight size={16} aria-label="to" className="shrink-0 rotate-90 @md:rotate-0" />
           <Side pair={content.to} />
         </div>
       );
@@ -61,7 +61,7 @@ export function ContentView({ content, ticked, onTick, message, onMessage, locke
           readOnly={locked}
           onChange={(e) => onMessage(e.target.value)}
           rows={3}
-          className={`block w-full resize-none rounded-2xl border-0 bg-(--a-card) px-3.5 py-2.5 text-base leading-6 text-inherit sm:text-sm ${ui.focus}`}
+          className={`block w-full resize-none rounded-2xl border-0 bg-(--a-card) px-3.5 py-2.5 text-base leading-6 text-inherit @md:text-sm ${ui.focus}`}
         />
       );
     case "route":

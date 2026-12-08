@@ -36,12 +36,3 @@ export const SAMPLES = {
 } satisfies Record<string, ApprovalRequest>;
 
 export type SampleId = keyof typeof SAMPLES;
-
-export const SAMPLE_TABS: { id: SampleId; label: string }[] = [
-  { id: "code", label: "Code" },
-  { id: "finance", label: "Finance" },
-  { id: "banking", label: "Banking" },
-  { id: "chat", label: "Chat" },
-  { id: "robot", label: "Robot" },
-  { id: "team", label: "Team" },
-];

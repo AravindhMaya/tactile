@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUp } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { blockComponents } from "@/blocks";
 import CopyButton from "@/components/CopyButton";
 import { propToJsx, type Block, type ContextScene } from "@/lib/blocks";
@@ -128,12 +128,35 @@ function Window({ children }: { children: ReactNode }) {
 
 /** The block inside real AI-product moments, each with the exact props to copy. */
 export default function ContextScenes({ block }: { block: Block }) {
+  const choice = block.contextOptions;
+  const [picked, setPicked] = useState(choice?.options[0]?.value);
+  const option = choice?.options.find((o) => o.value === picked);
+  const scenes = block.contexts.map((s) =>
+    choice && option ? { ...s, ...option.scene, scene: s.scene, props: { ...s.props, [choice.prop]: option.value } } : s,
+  );
+
   return (
+    <>
+    {choice && (
+      <div role="group" aria-label={choice.label} className="mx-auto mb-4 grid w-fit grid-cols-3 gap-0.5 rounded-[18px] bg-tactile-soft p-0.5 sm:flex sm:rounded-full">
+        {choice.options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={o.value === picked}
+            onClick={() => setPicked(o.value)}
+            className={`h-8 cursor-pointer rounded-full px-3.5 text-[13px] font-medium outline-offset-2 outline-tactile-ink focus-visible:outline-2 ${o.value === picked ? "bg-tactile-card text-tactile-ink" : "text-tactile-muted"}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    )}
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-3">
-      {block.contexts.map((scene) => {
+      {scenes.map((scene, index) => {
         const recipe = recipeFor(block, scene);
         return (
-          <article key={scene.title} aria-label={scene.title} className={`flex min-w-0 flex-col rounded-[28px] bg-tactile-bg p-2 ${isPhone(scene) ? "" : "lg:col-span-2"}`}>
+          <article key={`${index}:${picked ?? ""}`} aria-label={scene.title} className={`flex min-w-0 flex-col rounded-[28px] bg-tactile-bg p-2 ${isPhone(scene) ? "" : "lg:col-span-2"}`}>
             <div className="h-[560px] overflow-hidden rounded-[22px]">
               {isPhone(scene) ? (
                 <Scene block={block} scene={scene} />
@@ -161,5 +184,6 @@ export default function ContextScenes({ block }: { block: Block }) {
         );
       })}
     </div>
+    </>
   );
 }

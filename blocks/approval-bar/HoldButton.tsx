@@ -29,7 +29,7 @@ export function HoldButton({ label, disabled, onConfirm }: { label: string; disa
       type="button"
       disabled={disabled}
       aria-description="Press and hold to confirm"
-      className={`${ui.primary} relative flex-1 touch-none select-none overflow-hidden sm:flex-none`}
+      className={`${ui.primary} relative flex-1 touch-none select-none overflow-hidden @md:flex-none`}
       onPointerDown={(e) => {
         pointer.current = true;
         if (e.button === 0) start();

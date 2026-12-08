@@ -93,7 +93,7 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
   }[status];
 
   return (
-    <div style={tokens(fill)} data-theme={fill} data-status={status} className={`w-full min-w-0 max-w-[600px] rounded-[30px] border border-(--a-line) bg-(--a-card) p-2.5 text-(--a-ink) ${className}`}>
+    <div style={tokens(fill)} data-theme={fill} data-status={status} className={`@container w-full min-w-0 max-w-[600px] rounded-[30px] border border-(--a-line) bg-(--a-card) p-2.5 text-(--a-ink) ${className}`}>
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-(--a-soft)">
           <Icon size={18} aria-hidden className={spinning && !reduced ? "animate-spin" : undefined} />
@@ -103,9 +103,9 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
           <div className={`text-[13px] tabular-nums ${status === "failed" ? ui.warn : ui.muted}`}>{meta}</div>
         </div>
 
-        <div className="ml-auto flex w-full items-center justify-end gap-1.5 sm:w-auto">
+        <div className="ml-auto flex w-full items-center justify-end gap-1.5 @md:w-auto">
           {hasBody && status !== "loading" && (
-            <button type="button" aria-label={expanded ? "Hide details" : "Show details"} aria-expanded={expanded} aria-controls={bodyId} onClick={() => setExpanded(!expanded)} className={`grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-(--a-soft) sm:size-10 ${ui.focus}`}>
+            <button type="button" aria-label={expanded ? "Hide details" : "Show details"} aria-expanded={expanded} aria-controls={bodyId} onClick={() => setExpanded(!expanded)} className={`grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-(--a-soft) @md:size-10 ${ui.focus}`}>
               {expanded ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
             </button>
           )}
@@ -115,13 +115,13 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
                 Deny
               </button>
               {review ? (
-                <button type="button" className={`${ui.primary} flex-1 sm:flex-none`} onClick={() => setExpanded(true)}>
+                <button type="button" className={`${ui.primary} flex-1 @md:flex-none`} onClick={() => setExpanded(true)}>
                   Review
                 </button>
               ) : risky ? (
                 <HoldButton label={label} disabled={empty} onConfirm={() => decide(true)} />
               ) : (
-                <span className="flex flex-1 gap-0.5 sm:flex-none">
+                <span className="flex flex-1 gap-0.5 @md:flex-none">
                   <button type="button" disabled={empty} className={`${ui.primary} flex-1 ${useMenu ? "!rounded-r-md" : ""}`} onClick={() => decide(true)}>
                     {label}
                   </button>

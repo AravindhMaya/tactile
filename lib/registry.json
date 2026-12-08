@@ -3180,7 +3180,36 @@
           }
         }
       ],
-      "contexts": [],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "An agent asks first",
+          "description": "The bar sits in the conversation and waits for your answer.",
+          "props": {
+            "compact": true
+          },
+          "app": {
+            "title": "Coding agent",
+            "subtitle": "billing-service"
+          },
+          "lead": "Run the billing tests.",
+          "reply": "I need to run the test command first."
+        },
+        {
+          "scene": "phone",
+          "title": "On a phone",
+          "description": "The buttons move to their own row, within thumb reach.",
+          "props": {
+            "compact": true
+          },
+          "app": {
+            "title": "Coding agent",
+            "subtitle": "billing-service"
+          },
+          "lead": "Run the billing tests.",
+          "reply": "I need to run the test command first."
+        }
+      ],
       "keyboard": "Full support: Hold Space or Enter for risky actions; arrows and Escape in the scope menu",
       "reducedMotion": "Respected: no spin or slide",
       "free": true,
@@ -3280,6 +3309,26 @@
           }
         },
         {
+          "name": "risk",
+          "type": "\"low\" | \"high\"",
+          "default": "low",
+          "description": "Demo: a safe or a risky request.",
+          "control": {
+            "kind": "switch",
+            "label": "Risk",
+            "options": [
+              {
+                "value": "low",
+                "label": "Low"
+              },
+              {
+                "value": "high",
+                "label": "High"
+              }
+            ]
+          }
+        },
+        {
           "name": "status",
           "type": "Status",
           "default": "pending",
@@ -3350,6 +3399,84 @@
           "color-tick-line": "var(--tactile-line)",
           "color-tick-soft": "var(--tactile-soft)"
         }
+      },
+      "contextOptions": {
+        "label": "Domain",
+        "prop": "sample",
+        "options": [
+          {
+            "value": "code",
+            "label": "Developer",
+            "scene": {
+              "app": {
+                "title": "Coding agent",
+                "subtitle": "billing-service"
+              },
+              "lead": "Run the billing tests.",
+              "reply": "I need to run the test command first."
+            }
+          },
+          {
+            "value": "finance",
+            "label": "Finance",
+            "scene": {
+              "app": {
+                "title": "Finance assistant",
+                "subtitle": "Payables"
+              },
+              "lead": "Clear Friday’s bills.",
+              "reply": "Northwind is ready to pay."
+            }
+          },
+          {
+            "value": "banking",
+            "label": "Banking",
+            "scene": {
+              "app": {
+                "title": "Banking assistant",
+                "subtitle": "Transfers"
+              },
+              "lead": "Send Okafor the deposit.",
+              "reply": "Please check the account before I send it."
+            }
+          },
+          {
+            "value": "chat",
+            "label": "Chat",
+            "scene": {
+              "app": {
+                "title": "Support inbox",
+                "subtitle": "Maya’s ticket"
+              },
+              "lead": "Refund Maya and let her know.",
+              "reply": "Here’s the reply. Edit anything before it goes."
+            }
+          },
+          {
+            "value": "robot",
+            "label": "Robot",
+            "scene": {
+              "app": {
+                "title": "Warehouse control",
+                "subtitle": "Robot 07"
+              },
+              "lead": "Get that pallet to Bay 4.",
+              "reply": "Someone is in the aisle on this route."
+            }
+          },
+          {
+            "value": "team",
+            "label": "Team",
+            "scene": {
+              "app": {
+                "title": "Workspace admin",
+                "subtitle": "Acme"
+              },
+              "lead": "Clean up inactive users.",
+              "reply": "I left out one person who owns projects."
+            }
+          }
+        ]
       }
     }
   ]

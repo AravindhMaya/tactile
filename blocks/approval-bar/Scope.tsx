@@ -58,7 +58,7 @@ export function ScopeMenu({ scopes, value, covers, onChange, onClose }: Props & 
       ref={ref}
       role="menu"
       aria-label="How long to allow"
-      className="ml-auto w-full rounded-[20px] bg-(--a-soft) p-1 sm:max-w-[300px]"
+      className="ml-auto w-full rounded-[20px] bg-(--a-soft) p-1 @md:max-w-[300px]"
       onKeyDown={(e) => {
         if (e.key === "Escape") onClose();
         if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
@@ -75,7 +75,7 @@ export function ScopeMenu({ scopes, value, covers, onChange, onClose }: Props & 
           role="menuitemradio"
           aria-checked={s === value}
           onClick={() => onChange(s)}
-          className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-3 text-left text-sm sm:min-h-10 ${ui.focus} ${s === value ? "bg-(--a-card)" : "hover:bg-(--a-card)"}`}
+          className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl px-3 text-left text-sm @md:min-h-10 ${ui.focus} ${s === value ? "bg-(--a-card)" : "hover:bg-(--a-card)"}`}
         >
           <span className="min-w-0 break-words">{scopeLong(s, covers)}</span>
           {s === value && <Check size={16} aria-hidden className="shrink-0" />}

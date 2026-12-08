@@ -1,5 +1,5 @@
 const FOCUS = "outline-offset-2 outline-(--a-ink) focus-visible:outline-2";
-const PILL = `inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors disabled:cursor-default disabled:opacity-40 sm:h-10 ${FOCUS}`;
+const PILL = `inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors disabled:cursor-default disabled:opacity-40 @md:h-10 ${FOCUS}`;
 
 export const ui = {
   focus: FOCUS,

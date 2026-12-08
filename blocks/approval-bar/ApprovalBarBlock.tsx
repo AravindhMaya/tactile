@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ApprovalBar from "./ApprovalBar";
-import { SAMPLES, SAMPLE_TABS, type SampleId } from "./samples";
+import { SAMPLES, type SampleId } from "./samples";
 import type { ScopeStyle, Status } from "./types";
 
 interface Props {
@@ -10,17 +10,18 @@ interface Props {
   scopeStyle?: ScopeStyle;
   /** Start state, to look at each one. */
   status?: Status;
+  /** Which example. Left out, `risk` picks one. */
   sample?: SampleId;
+  risk?: "low" | "high";
   compact?: boolean;
 }
 
-/** The demo: one bar, six domains, and a pretend run after you approve. */
-export default function ApprovalBarBlock({ fill, scopeStyle = "menu", status: start = "pending", sample = "code", compact = false }: Props) {
-  const [id, setId] = useState<SampleId>(sample);
+/** The demo: one bar and a pretend run after you approve. */
+export default function ApprovalBarBlock({ fill, scopeStyle = "menu", status: start = "pending", sample, risk = "low", compact = false }: Props) {
+  const id: SampleId = sample ?? (risk === "high" ? "finance" : "code");
   const [status, setStatus] = useState<Status>(start);
   const [round, setRound] = useState(0);
-  useEffect(() => setStatus(start), [start]);
-  useEffect(() => setId(sample), [sample]);
+  useEffect(() => setStatus(start), [id, start]);
   useEffect(() => {
     if (status !== "running") return;
     const t = setTimeout(() => setStatus("done"), 1600);
@@ -46,26 +47,6 @@ export default function ApprovalBarBlock({ fill, scopeStyle = "menu", status: st
           onUndo={reset}
         />
       </div>
-      {!compact && (
-        <div className="mt-auto pt-14">
-          <div role="group" aria-label="Example" className="mx-auto grid w-fit grid-cols-3 gap-0.5 rounded-[18px] bg-tactile-soft p-0.5 sm:flex sm:rounded-full">
-            {SAMPLE_TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                aria-pressed={t.id === id}
-                onClick={() => {
-                  setId(t.id);
-                  reset();
-                }}
-                className={`h-8 cursor-pointer rounded-full px-3.5 text-[13px] font-medium outline-offset-2 outline-tactile-ink focus-visible:outline-2 ${t.id === id ? "bg-tactile-card" : "text-current/55"}`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
