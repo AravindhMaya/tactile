@@ -8,7 +8,7 @@
       "name": "tick",
       "type": "registry:block",
       "title": "Tick",
-      "description": "A simple digital time counter.",
+      "description": "A split-flap time counter.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "motion",

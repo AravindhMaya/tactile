@@ -11,12 +11,12 @@
       "tile": {
         "height": 480
       },
-      "description": "A simple digital time counter.",
-      "longDescription": "Clock, stopwatch and timer in one HH:MM:SS counter. Each digit rolls like an odometer when it changes, carries ripple from column to column with a stagger, and in Timer mode you can drag a digit up or down to set the time.",
+      "description": "A split-flap time counter.",
+      "longDescription": "Timer, stopwatch and clock on a split-flap board. Numbers flip over leaf by leaf, a row of coloured flaps turns off as time runs out, and in Timer mode you can drag a digit up or down to set the time.",
       "howItWorks": [
-        "Each digit sits in its own overflow-hidden window holding a 0–9 strip (0–5 for the tens of minutes and seconds). Instead of storing the digit, every column keeps an ever-growing position: rolling up adds to it, rolling down subtracts, and the digit shown is the position modulo the column's base. That is why 9 → 0 still rolls upward.",
-        "When the time changes, Tick compares the new columns with the ones on screen. Only columns that changed roll, units first, each one waiting the Stagger time after the one to its right. A Motion spring moves the position; Bounce sets how far it overshoots before it settles (0 is critically damped). The column's speed drives a vertical-only SVG blur, so fast rolls smear slightly.",
-        "In Timer mode, dragging a digit moves its strip 1:1 with the pointer and commits a step every digit-height. Hold it away from where you grabbed it and, after 380 ms, it repeats on its own, faster and faster. ArrowUp / ArrowDown do the same for the focused column, Space starts and pauses, R resets. With prefers-reduced-motion on, digits change instantly with no flash or beep."
+        "Each digit is one flap with four halves: the next number's top and the current number's bottom stay still, and a leaf falls between them. Every column keeps an ever-growing position; its whole part picks the number and its fraction is how far the leaf has fallen. Only numbers are printed, 0–9 (0–5 for the tens of minutes and seconds).",
+        "When the time changes, only the columns that changed flip, units first, each waiting the Stagger time after the one to its right. A Motion spring drives the position; Bounce sets how far the leaf overshoots before it settles. Under the digits, 15 coloured flaps turn off as the timer runs down (for clock and stopwatch, as the minute passes).",
+        "In Timer mode, dragging a digit turns its leaf with the pointer and commits a step every digit-height. Hold it away from where you grabbed it and, after 380 ms, it repeats on its own, faster and faster. ArrowUp / ArrowDown do the same for the focused column, Space starts and pauses, R resets. With prefers-reduced-motion on, digits change instantly with no flash or beep."
       ],
       "presets": [
         {
@@ -29,7 +29,7 @@
         },
         {
           "name": "Snappy",
-          "note": "Overshoots about 6px, settles in 0.4s.",
+          "note": "A small flutter as each flap lands.",
           "values": {
             "bounce": 45,
             "stagger": 45
@@ -37,74 +37,14 @@
         },
         {
           "name": "Lively",
-          "note": "Overshoots about 20px and wobbles before it settles.",
+          "note": "Flaps wobble before they settle.",
           "values": {
             "bounce": 85,
             "stagger": 80
           }
         }
       ],
-      "contexts": [
-        {
-          "scene": "dialog",
-          "title": "A usage limit",
-          "description": "The countdown says exactly when you can continue.",
-          "props": {
-            "defaultMode": "timer",
-            "fill": "dark",
-            "compact": true,
-            "showModes": false,
-            "autoStart": true
-          },
-          "heading": "You've reached the hourly limit",
-          "caption": "New messages unlock in",
-          "action": "Remind me",
-          "app": {
-            "title": "Research assistant",
-            "subtitle": "Market scan"
-          },
-          "before": [
-            {
-              "role": "user",
-              "text": "Compare the five biggest vendors."
-            },
-            {
-              "role": "assistant",
-              "text": "Done. Pricing differs most at the team tier."
-            },
-            {
-              "role": "user",
-              "text": "Now dig into their security pages."
-            }
-          ]
-        },
-        {
-          "scene": "phone",
-          "title": "A focus session",
-          "description": "Set a timer from the chat, sized for a thumb.",
-          "props": {
-            "defaultMode": "timer",
-            "compact": true,
-            "showModes": false
-          },
-          "app": {
-            "title": "Study buddy",
-            "subtitle": "Biology, chapter 4"
-          },
-          "before": [
-            {
-              "role": "user",
-              "text": "I keep getting distracted."
-            },
-            {
-              "role": "assistant",
-              "text": "Let's do one short block on cell division, then a quiz."
-            }
-          ],
-          "lead": "Start a focus timer.",
-          "reply": "Pick a length and press start."
-        }
-      ],
+      "contexts": [],
       "free": true,
       "license": "MIT",
       "author": "Aravindh Nagarajan",
@@ -205,7 +145,7 @@
           "name": "bounce",
           "type": "number",
           "default": 45,
-          "description": "How lively a digit lands. 0 lands dead, 100 overshoots well past.",
+          "description": "How lively a flap lands. 0 lands dead, 100 overshoots well past.",
           "control": {
             "kind": "level",
             "label": "Bounce",
@@ -218,7 +158,7 @@
           "name": "stagger",
           "type": "number",
           "default": 45,
-          "description": "Wait between one rolling column and the next, in ms. Units roll first.",
+          "description": "Wait between one flipping column and the next, in ms. Units roll first.",
           "control": {
             "kind": "level",
             "label": "Stagger",
@@ -243,7 +183,7 @@
         {
           "name": "defaultMode",
           "type": "\"clock\" | \"stopwatch\" | \"timer\"",
-          "default": "clock",
+          "default": "timer",
           "description": "Mode shown first."
         },
         {

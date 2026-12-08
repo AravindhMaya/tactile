@@ -7,12 +7,10 @@ import {
   useMotionValue,
   useMotionValueEvent,
   useTransform,
-  useVelocity,
   type MotionValue,
 } from "motion/react";
 import {
   useEffect,
-  useId,
   useRef,
   useState,
   type KeyboardEvent,
@@ -23,11 +21,13 @@ import { DAY_SECONDS, formatTime, mod, rollDistance, toColumns } from "@/lib/tim
 import "./DigitalCounter.css";
 
 /** Time a single roll takes to look settled, in seconds. */
-const ROLL_DURATION = 0.42;
+const ROLL_DURATION = 0.32;
 /** Hold a dragged digit this long (ms) before it starts repeating on its own. */
 const HOLD_DELAY = 380;
 const REPEAT_START = 150;
 const REPEAT_MIN = 40;
+const FUSE_FLAPS = 15;
+const FUSE_COLOURS = ["#e5484d", "#f76b15", "#ffc53d", "#46a758", "#3e8ed0"];
 
 /**
  * Map the 0–100 "Bounce" control to a Motion spring bounce.
@@ -55,6 +55,8 @@ export interface DigitalCounterProps {
   onAdjust: (weight: number, steps: number) => boolean;
   /** Bump to flash the display three times. */
   flashKey: number;
+  /** Share of time left, 0–1, shown by the colour fuse. */
+  fuse: number;
   /** Accessible name, e.g. "Timer". */
   label: string;
   /** Id of the text that explains how to edit, when it is on screen. */
@@ -70,6 +72,7 @@ export default function DigitalCounter({
   editable,
   onAdjust,
   flashKey,
+  fuse,
   label,
   describedBy,
 }: DigitalCounterProps) {
@@ -183,6 +186,13 @@ export default function DigitalCounter({
       <div ref={flashScope} className="tick-digits" aria-hidden="true">
         {items}
       </div>
+      <div className="tick-fuse" aria-hidden="true">
+        {Array.from({ length: FUSE_FLAPS }, (_, i) => {
+          const on = i < Math.ceil(fuse * FUSE_FLAPS);
+          const colour = FUSE_COLOURS[Math.floor((i / FUSE_FLAPS) * FUSE_COLOURS.length)];
+          return <span key={i} data-on={on} style={on ? { background: colour } : undefined} />;
+        })}
+      </div>
     </div>
   );
 }
@@ -232,7 +242,6 @@ function Digit({
   const position = useMotionValue(digit);
   const dragOffset = useMotionValue(0);
   const shown = useTransform(() => position.get() + dragOffset.get());
-  const velocity = useVelocity(shown);
 
   const target = useRef(digit);
   const lastDigit = useRef(digit);
@@ -261,35 +270,7 @@ function Digit({
     // Only re-run when the digit itself changes; other props are read fresh.
   }, [digit]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Vertical motion blur, proportional to how fast the strip moves.
-  const rawId = useId();
-  const filterId = `tick-blur-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const blurRef = useRef<SVGFEGaussianBlurElement>(null);
-  const stripRef = useRef<HTMLDivElement>(null);
   const windowRef = useRef<HTMLDivElement>(null);
-  const clearBlur = useRef<number | undefined>(undefined);
-
-  const setBlur = (sigma: number) => {
-    const strip = stripRef.current;
-    const blur = blurRef.current;
-    if (!strip || !blur) return;
-    if (sigma < 0.15) {
-      strip.style.filter = "none";
-      return;
-    }
-    blur.setAttribute("stdDeviation", `0 ${sigma.toFixed(2)}`);
-    strip.style.filter = `url(#${filterId})`;
-  };
-
-  useMotionValueEvent(velocity, "change", (v) => {
-    if (reducedMotion) return setBlur(0);
-    const height = windowRef.current?.offsetHeight ?? 74;
-    setBlur(Math.min(3.2, (Math.abs(v) * height) / 260));
-    window.clearTimeout(clearBlur.current);
-    clearBlur.current = window.setTimeout(() => setBlur(0), 90);
-  });
-
-  useEffect(() => () => window.clearTimeout(clearBlur.current), []);
 
   // ---- Dragging ---------------------------------------------------------
   const drag = useRef<DragState | null>(null);
@@ -404,26 +385,29 @@ function Digit({
       onPointerCancel={onPointerEnd}
       onLostPointerCapture={onPointerEnd}
     >
-      <svg className="tick-filter" aria-hidden="true" focusable="false">
-        <filter id={filterId} x="0" y="-20%" width="100%" height="140%">
-          <feGaussianBlur ref={blurRef} stdDeviation="0 0" />
-        </filter>
-      </svg>
-      <div ref={stripRef} className="tick-strip">
-        {Array.from({ length: base }, (_, n) => (
-          <Cell key={n} n={n} base={base} shown={shown} />
-        ))}
-      </div>
+      <Flap base={base} shown={shown} />
     </div>
   );
 }
 
-/** One symbol on the strip. It sits n − position steps below the window's centre, wrapped round. */
-function Cell({ n, base, shown }: { n: number; base: number; shown: MotionValue<number> }) {
-  const y = useTransform(shown, (p) => `${(mod(n - p + base / 2, base) - base / 2) * 100}%`);
+/**
+ * A split-flap. `shown` is continuous: its whole part picks the number, its fraction is how far
+ * the leaf has fallen, so a drag holds the leaf mid-air. Only numbers are ever printed.
+ */
+function Flap({ base, shown }: { base: number; shown: MotionValue<number> }) {
+  const [step, setStep] = useState(() => Math.floor(shown.get()));
+  useMotionValueEvent(shown, "change", (p) => setStep(Math.floor(p)));
+  const fall = useTransform(shown, (p) => p - Math.floor(p));
+  const upper = useTransform(fall, (f) => `rotateX(${-Math.min(f, 0.5) * 180}deg)`);
+  const lower = useTransform(fall, (f) => `rotateX(${(1 - Math.max(f, 0.5)) * 180}deg)`);
+  const now = mod(step, base);
+  const next = mod(step + 1, base);
   return (
-    <motion.span className="tick-cell" style={{ y }}>
-      {n}
-    </motion.span>
+    <>
+      <span className="tick-half" data-half="top"><span>{next}</span></span>
+      <span className="tick-half" data-half="bottom"><span>{now}</span></span>
+      <motion.span className="tick-half" data-half="top" style={{ transform: upper }}><span>{now}</span></motion.span>
+      <motion.span className="tick-half" data-half="bottom" style={{ transform: lower }}><span>{next}</span></motion.span>
+    </>
   );
 }

@@ -117,7 +117,7 @@ body {
 
 /* Smaller Tick for cards on the wall. */
 .tactile-compact .tick-display {
-  --tick-digit-size: 44px;
+  --tick-digit-size: min(36px, 8vw);
 }
 
 /* Code blocks on the block page and docs. */

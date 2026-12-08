@@ -1,22 +1,24 @@
-/* Tick — digital display. Each digit is its own window with a 0–9 (or 0–5) strip inside. */
+/* Tick — split-flap display. Each digit is its own flap, 0–9 (or 0–5). The board is black in both themes. */
 
 .tick-display {
-  --tick-digit-size: min(64px, 13.5vw);
-  --tick-window-w: 0.62em;
-  --tick-window-h: 1.16em;
+  --tick-digit-size: min(48px, 9vw);
+  --tick-window-w: 0.74em;
+  --tick-window-h: 1.32em;
 
   position: relative;
   display: flex;
-  justify-content: center;
-  padding: 10px 14px;
-  border-radius: 22px;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0.24em;
+  border-radius: 16px;
+  background: #111111;
   font-size: var(--tick-digit-size);
   font-weight: 500;
   font-family: var(--tactile-font-digits);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   line-height: 1;
-  color: var(--tactile-ink);
+  color: #f4f4f4;
   outline: none;
   user-select: none;
   -webkit-user-select: none;
@@ -30,26 +32,75 @@
 .tick-digits {
   display: flex;
   align-items: center;
+  gap: 0.07em;
 }
 
 .tick-window {
   position: relative;
   width: var(--tick-window-w);
   height: var(--tick-window-h);
-  overflow: hidden;
+  perspective: 4em;
   touch-action: none;
-  /* Soften the top and bottom edges so rolling digits fade in and out. */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
 }
 
 .tick-window[data-editable="true"] {
   cursor: ns-resize;
 }
 
-.tick-window[data-editable="true"]:hover {
-  background: var(--tactile-hover);
-  border-radius: 10px;
+.tick-window[data-editable="true"]:hover .tick-half {
+  background: #2e2f32;
+}
+
+/* The hinge. */
+.tick-window::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: #000000;
+}
+
+.tick-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: #232426;
+  backface-visibility: hidden;
+}
+
+.tick-half > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tick-half[data-half="top"] {
+  top: 0;
+  border-radius: 0.14em 0.14em 0 0;
+  transform-origin: bottom;
+}
+
+.tick-half[data-half="top"] > span {
+  top: 0;
+}
+
+.tick-half[data-half="bottom"] {
+  bottom: 0;
+  border-radius: 0 0 0.14em 0.14em;
+  transform-origin: top;
+}
+
+.tick-half[data-half="bottom"] > span {
+  bottom: 0;
 }
 
 /* Focused column marker for keyboard use. */
@@ -58,10 +109,11 @@
   position: absolute;
   left: 18%;
   right: 18%;
+  z-index: 2;
   bottom: 3px;
   height: 3px;
   border-radius: 2px;
-  background: var(--tactile-ink);
+  background: #f4f4f4;
   opacity: 0;
   transition: opacity 120ms ease;
 }
@@ -74,36 +126,35 @@
   opacity: 0.2;
 }
 
-.tick-strip {
-  position: absolute;
-  inset: 0;
-}
-
-.tick-cell {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  will-change: transform;
-}
-
 .tick-colon {
-  width: 0.3em;
+  width: 0.24em;
   text-align: center;
-  color: var(--tactile-muted);
+  color: #8a8b8f;
   transform: translateY(-0.05em);
 }
 
-.tick-filter {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
+/* Colour fuse under the digits: one flap per slice of time left. */
+.tick-fuse {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 3px;
+  margin-top: 0.18em;
+}
+
+.tick-fuse > span {
+  height: 12px;
+  border-radius: 3px;
+  background: #232426;
+  transition: transform 240ms ease, background-color 0ms 120ms;
+}
+
+.tick-fuse > span[data-on="false"] {
+  transform: rotateX(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tick-window::after {
+  .tick-window::after,
+  .tick-fuse > span {
     transition: none;
   }
 }

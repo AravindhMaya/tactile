@@ -95,7 +95,7 @@ export default function Tick({
   stagger = 45,
   sound = false,
   volume = 100,
-  defaultMode = "clock",
+  defaultMode = "timer",
   compact = false,
   autoStart = false,
   showModes = true,
@@ -278,6 +278,9 @@ export default function Tick({
   const value =
     mode === "clock" ? (clockSeconds ?? 0) : mode === "stopwatch" ? stopwatchSeconds : timerSeconds;
 
+  // Timer: time left. Clock and stopwatch: what is left of the current minute.
+  const fuse = mode === "timer" ? (timerSetTo > 0 ? timerSeconds / timerSetTo : 0) : 1 - (value % 60) / 60;
+
   // Optional tick sound on every change of the shown value.
   const lastShown = useRef(value);
   useEffect(() => {
@@ -312,6 +315,7 @@ export default function Tick({
           editable={mode === "timer" && !timerRunning}
           onAdjust={adjustTimer}
           flashKey={flashKey}
+          fuse={fuse}
           label={label}
           describedBy={showHint ? hintId : undefined}
         />

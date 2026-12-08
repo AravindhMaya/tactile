@@ -48,7 +48,7 @@ const RANGE_CSS = {
     background: "var(--tactile-card)",
     border: "2px solid var(--tactile-ink)",
   },
-  ".tactile-compact .tick-display": { "--tick-digit-size": "44px" },
+  ".tactile-compact .tick-display": { "--tick-digit-size": "min(36px, 8vw)" },
   '.tactile-compact [aria-label="Mode"] button > span': {
     position: "absolute",
     width: "1px",
