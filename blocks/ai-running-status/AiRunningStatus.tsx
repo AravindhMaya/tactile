@@ -122,7 +122,7 @@ export default function AiRunningStatus({
       data-variant={style}
       data-open={open}
       style={{ ...tokens(fill), ...(fill ? { colorScheme: fill } : null) }}
-      className={`w-full min-w-0 text-(--s-ink) ${switcher ? "flex flex-col self-stretch" : ""} ${float ? "min-h-[196px]" : ""} ${className}`}
+      className={`w-full min-w-0 [overflow-wrap:anywhere] text-(--s-ink) ${switcher ? "flex flex-col self-stretch" : ""} ${float ? "min-h-[196px]" : ""} ${className}`}
     >
       <div className={`mx-auto w-full max-w-[400px] ${switcher ? "pt-12" : ""}`}>
       <div className="mb-2.5 flex h-8 items-center justify-between gap-2 px-1">

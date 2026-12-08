@@ -1,0 +1,158 @@
+# Interactive React components for AI products
+
+Copy-in components for React 19 and Tailwind CSS v4. Install with `npx shadcn@latest add <json url>`.
+Each block's JSON holds every source file. Use the "In your app" example: the block page demo runs on sample data.
+
+## Tick (Waiting)
+A split-flap timer, stopwatch and clock.
+Install: https://tactile-beta.vercel.app/r/tick.json
+
+```tsx
+"use client";
+
+import Tick from "@/components/tick/Tick";
+
+export default function Focus() {
+  return <Tick defaultMode="timer" defaultMinutes={25} keyboard="self" />;
+}
+```
+
+## Time Killer (Thinking)
+A tiny game inside the reply box while the agent thinks.
+Install: https://tactile-beta.vercel.app/r/time-killer.json
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import TimeKiller from "@/components/time-killer/TimeKiller";
+
+export default function ReplyBox({ isThinking, send, stop }: { isThinking: boolean; send: (text: string) => void; stop: () => void }) {
+  const [draft, setDraft] = useState("");
+  return <TimeKiller thinking={isThinking} value={draft} onChange={setDraft} onSubmit={send} onStop={stop} />;
+}
+```
+
+## AI running status (Tool use)
+A live list of the steps an AI is working through.
+Install: https://tactile-beta.vercel.app/r/ai-running-status.json
+
+```tsx
+"use client";
+
+import AiRunningStatus from "@/components/ai-running-status/AiRunningStatus";
+
+export default function Progress({ steps }: { steps: string[] }) {
+  return <AiRunningStatus steps={steps} title="Fixing the bug" loop={false} showStyles={false} showReplay={false} />;
+}
+```
+
+## Rewind (History)
+Drag back through a long chat and branch from any moment.
+Install: https://tactile-beta.vercel.app/r/rewind.json
+
+```tsx
+"use client";
+
+import Rewind from "@/components/rewind/Rewind";
+import type { RewindMessage } from "@/components/rewind/data";
+
+export default function Chat({ messages }: { messages: RewindMessage[] }) {
+  return <Rewind messages={messages} showViews={false} onRewind={(to) => console.log("now at message", to)} />;
+}
+```
+
+## Agent Glyph (Thinking)
+A status icon that reshapes itself with each thing the agent does.
+Install: https://tactile-beta.vercel.app/r/agent-glyph.json
+
+```tsx
+"use client";
+
+import AgentGlyph from "@/components/agent-glyph/AgentGlyph";
+
+export default function Status({ state }: { state: "thinking" | "searching" | "done" }) {
+  return <AgentGlyph state={state} compact />;
+}
+```
+
+## Icon Morph (Thinking)
+Line icons that flow into one another, from three strokes to six.
+Install: https://tactile-beta.vercel.app/r/icon-morph.json
+
+```tsx
+"use client";
+
+import IconMorph from "@/components/icon-morph/IconMorph";
+import { search } from "@/components/icon-morph/icons/search";
+
+export default function SearchIcon() {
+  return <IconMorph icon={search} size={48} />;
+}
+```
+
+## Lookup (Streaming)
+Select any words in an answer and ask about them on the side.
+Install: https://tactile-beta.vercel.app/r/lookup.json
+
+```tsx
+"use client";
+
+import LookupLayer from "@/components/lookup/LookupLayer";
+
+export default function Chat({ id, answer }: { id: string; answer: string }) {
+  return (
+    <LookupLayer className="h-full">
+      <div data-message-id={id}>
+        <p tabIndex={0}>{answer}</p>
+      </div>
+    </LookupLayer>
+  );
+}
+```
+
+## Voice Edge (Streaming)
+A light on your reply box that shows what voice is doing.
+Install: https://tactile-beta.vercel.app/r/voice-edge.json
+
+```tsx
+"use client";
+
+import VoiceEdge from "@/components/voice-edge/VoiceEdge";
+
+export default function Composer({ listening }: { listening: boolean }) {
+  return (
+    <VoiceEdge state={listening ? "listening" : "idle"}>
+      <textarea className="w-full rounded-[28px] bg-white p-4 text-black" aria-label="Message" />
+    </VoiceEdge>
+  );
+}
+```
+
+## Approval Bar (Approval)
+One bar that asks before an agent acts, in any domain.
+Install: https://tactile-beta.vercel.app/r/approval-bar.json
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import ApprovalBar from "@/components/approval-bar/ApprovalBar";
+import type { Status } from "@/components/approval-bar/types";
+
+export default function Approve({ run }: { run: () => Promise<void> }) {
+  const [status, setStatus] = useState<Status>("pending");
+  const start = () => {
+    setStatus("running");
+    run().then(() => setStatus("done"), () => setStatus("failed"));
+  };
+  return (
+    <ApprovalBar
+      request={{ icon: "code", title: "Run tests", meta: "npm test", verb: "Run", risk: "low", onceOnly: true, content: { kind: "code", lines: ["$ npm test"] } }}
+      status={status}
+      onDecide={({ approved }) => (approved ? start() : setStatus("denied"))}
+      onRetry={start}
+    />
+  );
+}
+```

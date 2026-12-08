@@ -82,6 +82,16 @@
           "target": "components/time-killer/TimeKiller.tsx"
         },
         {
+          "path": "registry/time-killer/useGameSound.ts",
+          "type": "registry:lib",
+          "target": "components/time-killer/useGameSound.ts"
+        },
+        {
+          "path": "registry/time-killer/useBestScores.ts",
+          "type": "registry:lib",
+          "target": "components/time-killer/useBestScores.ts"
+        },
+        {
           "path": "registry/time-killer/Scenes.tsx",
           "type": "registry:component",
           "target": "components/time-killer/Scenes.tsx"
@@ -182,6 +192,11 @@
           "path": "registry/rewind/Rewind.tsx",
           "type": "registry:component",
           "target": "components/rewind/Rewind.tsx"
+        },
+        {
+          "path": "registry/rewind/useDemoLoop.ts",
+          "type": "registry:lib",
+          "target": "components/rewind/useDemoLoop.ts"
         },
         {
           "path": "registry/rewind/data.ts",
@@ -565,6 +580,11 @@
           "path": "registry/approval-bar/ApprovalBar.tsx",
           "type": "registry:component",
           "target": "components/approval-bar/ApprovalBar.tsx"
+        },
+        {
+          "path": "registry/approval-bar/Actions.tsx",
+          "type": "registry:component",
+          "target": "components/approval-bar/Actions.tsx"
         },
         {
           "path": "registry/approval-bar/ApprovalBarBlock.tsx",

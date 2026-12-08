@@ -36,7 +36,7 @@ export default function CodeView({ block, item, values }: { block: Block; item: 
   const shadcn = `npx shadcn@latest add ${registry.homepage}/r/${block.slug}.json`;
   const manual = `npm install ${block.dependencies.join(" ")}`;
   const install = `${shadcn}`;
-  const usage = item ? usageSnippet(block, values, importPathFor(item)) : "";
+  const usage = item ? usageSnippet(block, values, importPathFor(item, block.component)) : "";
   const how = block.howItWorks.join("\n\n");
   const current = item?.files[file];
 
@@ -51,8 +51,13 @@ export default function CodeView({ block, item, values }: { block: Block; item: 
         <Code label="Install dependencies">{manual}</Code>
       </Section>
 
+      <Section id="code-in-app" title="In your app" copy={block.inApp}>
+        <p className="text-sm text-tactile-muted">Start here: the block wired to your own data.</p>
+        <Code label="In your app">{block.inApp}</Code>
+      </Section>
+
       <Section id="code-usage" title="Usage" copy={usage}>
-        <p className="text-sm text-tactile-muted">Matches the controls you have set.</p>
+        <p className="text-sm text-tactile-muted">The demo on this site, with the controls you have set. It runs on sample data.</p>
         <Code label="Usage">{usage || "Loading…"}</Code>
       </Section>
 

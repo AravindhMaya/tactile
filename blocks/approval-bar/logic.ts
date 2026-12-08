@@ -1,8 +1,8 @@
-import type { ApprovalRequest, Scope } from "./types.ts";
+import type { ApprovalRequest, Scope, ScopeStyle } from "./types.ts";
 
 /** Risky actions are only ever allowed one time. */
 export function scopesFor(request: ApprovalRequest): Scope[] {
-  if (request.risk === "high" || request.content?.kind === "list") return ["once"];
+  if (request.onceOnly || request.risk === "high" || request.content?.kind === "list") return ["once"];
   return request.covers ? ["once", "task", "always"] : ["once", "task"];
 }
 
@@ -23,10 +23,11 @@ export function scopeLong(scope: Scope, covers?: string): string {
   return `Always allow ${covers ?? "this"}`;
 }
 
-export function actionLabel(request: ApprovalRequest, scope: Scope, style: "menu" | "switch", ticked: number): string {
+export function actionLabel(request: ApprovalRequest, scope: Scope, style: ScopeStyle, ticked: number): string {
   if (request.content?.kind === "list") return `${request.risk === "high" ? "Hold to " + request.verb.toLowerCase() : request.verb} ${ticked}`;
   if (request.risk === "high") return `Hold to ${request.verb.toLowerCase()}`;
   if (scopesFor(request).length < 2) return request.verb;
+  if (style === "button") return "Allow once";
   if (style === "switch") return "Allow";
   return { once: "Allow once", task: "Allow for task", always: "Always allow" }[scope];
 }

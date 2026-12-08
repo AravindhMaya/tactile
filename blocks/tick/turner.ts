@@ -8,7 +8,8 @@ const SETTLE = 0.18;
 /** Below this speed (minutes per frame) a flick stops gliding. */
 const MIN_SPEED = 0.06;
 
-export const clampMinutes = (n: number) => Math.min(MAX_MINUTES, Math.max(0, n));
+/** Anything that is not a number counts as zero. */
+export const clampMinutes = (n: number) => Math.min(MAX_MINUTES, Math.max(0, n || 0));
 
 export interface Glide {
   position: number;

@@ -52,6 +52,7 @@
         "motion",
         "lucide-react"
       ],
+      "inApp": "\"use client\";\n\nimport Tick from \"@/components/tick/Tick\";\n\nexport default function Focus() {\n  return <Tick defaultMode=\"timer\" defaultMinutes={25} keyboard=\"self\" />;\n}",
       "component": "Tick",
       "files": [
         {
@@ -420,12 +421,23 @@
         "motion",
         "lucide-react"
       ],
+      "inApp": "\"use client\";\n\nimport { useState } from \"react\";\nimport TimeKiller from \"@/components/time-killer/TimeKiller\";\n\nexport default function ReplyBox({ isThinking, send, stop }: { isThinking: boolean; send: (text: string) => void; stop: () => void }) {\n  const [draft, setDraft] = useState(\"\");\n  return <TimeKiller thinking={isThinking} value={draft} onChange={setDraft} onSubmit={send} onStop={stop} />;\n}",
       "component": "TimeKiller",
       "files": [
         {
           "source": "blocks/time-killer/TimeKiller.tsx",
           "target": "components/time-killer/TimeKiller.tsx",
           "type": "registry:component"
+        },
+        {
+          "source": "blocks/time-killer/useGameSound.ts",
+          "target": "components/time-killer/useGameSound.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/time-killer/useBestScores.ts",
+          "target": "components/time-killer/useBestScores.ts",
+          "type": "registry:lib"
         },
         {
           "source": "blocks/time-killer/Scenes.tsx",
@@ -696,6 +708,7 @@
         "motion",
         "lucide-react"
       ],
+      "inApp": "\"use client\";\n\nimport AiRunningStatus from \"@/components/ai-running-status/AiRunningStatus\";\n\nexport default function Progress({ steps }: { steps: string[] }) {\n  return <AiRunningStatus steps={steps} title=\"Fixing the bug\" loop={false} showStyles={false} showReplay={false} />;\n}",
       "component": "AiRunningStatus",
       "files": [
         {
@@ -1097,12 +1110,18 @@
         "motion",
         "lucide-react"
       ],
+      "inApp": "\"use client\";\n\nimport Rewind from \"@/components/rewind/Rewind\";\nimport type { RewindMessage } from \"@/components/rewind/data\";\n\nexport default function Chat({ messages }: { messages: RewindMessage[] }) {\n  return <Rewind messages={messages} showViews={false} onRewind={(to) => console.log(\"now at message\", to)} />;\n}",
       "component": "Rewind",
       "files": [
         {
           "source": "blocks/rewind/Rewind.tsx",
           "target": "components/rewind/Rewind.tsx",
           "type": "registry:component"
+        },
+        {
+          "source": "blocks/rewind/useDemoLoop.ts",
+          "target": "components/rewind/useDemoLoop.ts",
+          "type": "registry:lib"
         },
         {
           "source": "blocks/rewind/data.ts",
@@ -1422,6 +1441,7 @@
       "license": "MIT",
       "author": "Aravindh Nagarajan",
       "dependencies": [],
+      "inApp": "\"use client\";\n\nimport AgentGlyph from \"@/components/agent-glyph/AgentGlyph\";\n\nexport default function Status({ state }: { state: \"thinking\" | \"searching\" | \"done\" }) {\n  return <AgentGlyph state={state} compact />;\n}",
       "component": "AgentGlyph",
       "files": [
         {
@@ -1614,6 +1634,7 @@
       "license": "MIT",
       "author": "Aravindh Nagarajan",
       "dependencies": [],
+      "inApp": "\"use client\";\n\nimport IconMorph from \"@/components/icon-morph/IconMorph\";\nimport { search } from \"@/components/icon-morph/icons/search\";\n\nexport default function SearchIcon() {\n  return <IconMorph icon={search} size={48} />;\n}",
       "component": "IconMorphBlock",
       "files": [
         {
@@ -2209,6 +2230,7 @@
         "motion",
         "lucide-react"
       ],
+      "inApp": "\"use client\";\n\nimport LookupLayer from \"@/components/lookup/LookupLayer\";\n\nexport default function Chat({ id, answer }: { id: string; answer: string }) {\n  return (\n    <LookupLayer className=\"h-full\">\n      <div data-message-id={id}>\n        <p tabIndex={0}>{answer}</p>\n      </div>\n    </LookupLayer>\n  );\n}",
       "component": "Lookup",
       "files": [
         {
@@ -2512,6 +2534,7 @@
       "dependencies": [
         "lucide-react"
       ],
+      "inApp": "\"use client\";\n\nimport VoiceEdge from \"@/components/voice-edge/VoiceEdge\";\n\nexport default function Composer({ listening }: { listening: boolean }) {\n  return (\n    <VoiceEdge state={listening ? \"listening\" : \"idle\"}>\n      <textarea className=\"w-full rounded-[28px] bg-white p-4 text-black\" aria-label=\"Message\" />\n    </VoiceEdge>\n  );\n}",
       "component": "VoiceEdgeBlock",
       "files": [
         {
@@ -3160,26 +3183,11 @@
       "longDescription": "A bar for approvals that shows exactly what will happen: code, amounts, a transfer, a message, a route or a list. Safe actions can be allowed once, for the task or always. Risky ones need a hold and are only ever allowed once.",
       "howItWorks": [
         "Describe the request: title, verb, risk and one content block. The bar knows nothing about your domain.",
-        "Details are open by default. Low-risk requests offer a scope, in a menu or a switch.",
+        "Details are open by default. Low-risk requests can be allowed once or for the task. A menu or a switch work too.",
         "High-risk requests need a press and hold.",
         "Move status along from your app: running, done, denied, failed or expired."
       ],
-      "presets": [
-        {
-          "name": "Menu",
-          "note": "Slim, scope under the arrow.",
-          "values": {
-            "scopeStyle": "menu"
-          }
-        },
-        {
-          "name": "Switch",
-          "note": "All scopes in view.",
-          "values": {
-            "scopeStyle": "switch"
-          }
-        }
-      ],
+      "presets": [],
       "contexts": [
         {
           "scene": "chat",
@@ -3219,11 +3227,17 @@
         "motion",
         "lucide-react"
       ],
+      "inApp": "\"use client\";\n\nimport { useState } from \"react\";\nimport ApprovalBar from \"@/components/approval-bar/ApprovalBar\";\nimport type { Status } from \"@/components/approval-bar/types\";\n\nexport default function Approve({ run }: { run: () => Promise<void> }) {\n  const [status, setStatus] = useState<Status>(\"pending\");\n  const start = () => {\n    setStatus(\"running\");\n    run().then(() => setStatus(\"done\"), () => setStatus(\"failed\"));\n  };\n  return (\n    <ApprovalBar\n      request={{ icon: \"code\", title: \"Run tests\", meta: \"npm test\", verb: \"Run\", risk: \"low\", onceOnly: true, content: { kind: \"code\", lines: [\"$ npm test\"] } }}\n      status={status}\n      onDecide={({ approved }) => (approved ? start() : setStatus(\"denied\"))}\n      onRetry={start}\n    />\n  );\n}",
       "component": "ApprovalBarBlock",
       "files": [
         {
           "source": "blocks/approval-bar/ApprovalBar.tsx",
           "target": "components/approval-bar/ApprovalBar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/approval-bar/Actions.tsx",
+          "target": "components/approval-bar/Actions.tsx",
           "type": "registry:component"
         },
         {
@@ -3295,13 +3309,17 @@
         },
         {
           "name": "scopeStyle",
-          "type": "\"menu\" | \"switch\"",
-          "default": "menu",
+          "type": "\"button\" | \"menu\" | \"switch\"",
+          "default": "button",
           "description": "How once, this task and always are offered.",
           "control": {
             "kind": "switch",
             "label": "Scope",
             "options": [
+              {
+                "value": "button",
+                "label": "Button"
+              },
               {
                 "value": "menu",
                 "label": "Menu"

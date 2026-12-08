@@ -1,9 +1,14 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { registry } from "@/lib/blocks";
 
 export const metadata: Metadata = { title: "Docs" };
+
+/** Read at build time, so the page always shows the file that CI typechecks. */
+const recipe = (file: string) => readFileSync(join(process.cwd(), "recipes/ai-sdk", file), "utf8");
 
 function Code({ children }: { children: string }) {
   return (
@@ -33,6 +38,18 @@ export default function DocsPage() {
         Every block is plain React and TypeScript you own. Pick the quick way or the by-hand way.
       </p>
 
+      <section className="border-t border-tactile-line py-8">
+        <h2 className="text-xl font-semibold text-tactile-ink">Which block do I need?</h2>
+        <ul className="mt-3 flex flex-col gap-2 text-[15px] text-tactile-ink">
+          {registry.blocks.map((b) => (
+            <li key={b.slug}>
+              <span className="text-tactile-muted">{b.agentState}: </span>
+              <Link href={`/blocks/${b.slug}`} className="font-medium underline">{b.name}</Link>. {b.description}
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <Step n={1} title="Requirements">
         <p>
           A React 19 app (Next.js App Router works out of the box) with Tailwind CSS v4 and the{" "}
@@ -41,7 +58,7 @@ export default function DocsPage() {
       </Step>
 
       <Step n={2} title="Quick: with shadcn">
-        <p>The CLI installs the dependencies, writes the files and adds the design tokens to your global CSS.</p>
+        <p>The CLI installs the dependencies, writes the files and adds the design tokens to your global CSS. In an app that has never used shadcn, it first asks to create <code className="tactile-code">components.json</code>: answer yes.</p>
         <Code>{`npx shadcn@latest add ${registry.homepage}/r/tick.json`}</Code>
         <p className="mt-3 text-sm text-tactile-muted">
           Every block is listed at <a className="underline" href="/r/registry.json">/r/registry.json</a>; each has its own{" "}
@@ -85,6 +102,23 @@ export default function Page() {
         <p className="mt-3">
           Tune it live on <Link href="/blocks/tick" className="underline">the Tick page</Link> — the Usage snippet
           updates as you move the controls.
+        </p>
+      </Step>
+
+      <Step n={6} title="Wire it to your app">
+        <p>
+          Most blocks play a demo until you give them data. On a block page, open <span className="font-medium">Code</span>{" "}
+          and copy <span className="font-medium">In your app</span>. That is the version that uses your data.
+        </p>
+      </Step>
+
+      <Step n={7} title="Recipe: approve tool calls with the AI SDK">
+        <p>A chat that asks before a tool runs. Install Approval Bar, then add these two files. Written for AI SDK 7.</p>
+        <Code>npm install ai @ai-sdk/react zod</Code>
+        <Code>{recipe("route.ts")}</Code>
+        <Code>{recipe("Chat.tsx")}</Code>
+        <p className="mt-3 text-sm text-tactile-muted">
+          Set <code className="tactile-code">AI_MODEL</code> and your provider key. Check who may approve on your server.
         </p>
       </Step>
 

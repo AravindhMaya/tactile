@@ -22,7 +22,7 @@ interface Props {
 }
 
 /** The demo: one bar and a pretend run after you approve. */
-export default function ApprovalBarBlock({ fill, scopeStyle = "menu", checkPosition, detailsPosition, defaultOpen = true, status: start = "auto", sample, risk = "low", compact = false }: Props) {
+export default function ApprovalBarBlock({ fill, scopeStyle = "button", checkPosition, detailsPosition, defaultOpen = true, status: start = "auto", sample, risk = "low", compact = false }: Props) {
   const id: SampleId = sample ?? (risk === "high" ? "finance" : "code");
   const reduced = useReducedMotion();
   const [manual, setManual] = useState<Status>(start === "auto" ? "pending" : start);

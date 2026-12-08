@@ -13,6 +13,7 @@ const list: ApprovalRequest = {
 
 test("risky actions can only be allowed once", () => {
   assert.deepEqual(scopesFor(high), ["once"]);
+  assert.deepEqual(scopesFor({ ...low, onceOnly: true }), ["once"]);
   assert.equal(safeScope(high, "always"), "once");
 });
 
@@ -30,5 +31,6 @@ test("button and receipt wording", () => {
   assert.equal(actionLabel(high, "once", "menu", 0), "Hold to pay");
   assert.equal(actionLabel(low, "task", "menu", 0), "Allow for task");
   assert.equal(actionLabel(low, "task", "switch", 0), "Allow");
+  assert.equal(actionLabel(low, "task", "button", 0), "Allow once");
   assert.equal(receipt(low, "always"), "Always allowing npm test");
 });

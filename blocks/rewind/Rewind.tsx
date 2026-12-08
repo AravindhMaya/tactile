@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
 import { ArrowUp, History, RotateCcw, Undo2 } from "lucide-react";
 import { type RewindMode, type RewindRuler, type RewindProps, DEMO_MESSAGES, COMPACT_MESSAGES } from "./data";
+import { useDemoLoop } from "./useDemoLoop";
 import { tokens, SHADOW, type Msg, type Path, PAD, EASE, VIEWS, RULERS, start, snippet, cannedReply, Segmented, IconButton } from "./parts";
 export { type RewindMode, type RewindCheckpoint, type RewindMessage, type RewindRuler, type RewindProps, DEMO_MESSAGES } from "./data";
 
@@ -85,7 +86,6 @@ export default function Rewind({
   const threadRef = useRef<HTMLDivElement>(null);
   const tickRefs = useRef<(HTMLElement | null)[]>([]);
   const dragRef = useRef<number | null>(null);
-  const touched = useRef(false);
   const timers = useRef<number[]>([]);
   const nextId = useRef(10000);
 
@@ -234,45 +234,7 @@ export default function Rewind({
     if (n >= 1 && n <= span) moveTo(n);
   };
 
-  /* ── demo loop: rewind, let the later messages fold away, undo ── */
-  const demo = useRef({ dragTo, moveTo, undo, pos, len, keys });
-  demo.current = { dragTo, moveTo, undo, pos, len, keys };
-  useEffect(() => {
-    if (!autoplay || reduced) return;
-    let timer = 0;
-    let anim: AnimationPlaybackControls | null = null;
-    const after = (fn: () => void, ms: number) => {
-      timer = window.setTimeout(() => !touched.current && fn(), ms);
-    };
-    const cycle = () => {
-      const { len, keys } = demo.current;
-      const to = keys[1] ?? Math.ceil(len / 3);
-      anim = animate(len, to, {
-        duration: 1.5,
-        ease: [0.4, 0, 0.2, 1],
-        onUpdate: (v) => !touched.current && demo.current.dragTo(Math.round(v)),
-        onComplete: () =>
-          after(() => {
-            demo.current.dragTo(null);
-            demo.current.moveTo(to);
-            after(() => {
-              demo.current.undo();
-              after(cycle, 2400);
-            }, 2600);
-          }, 300),
-      });
-    };
-    after(cycle, 1600);
-    return () => {
-      clearTimeout(timer);
-      anim?.stop();
-    };
-  }, [autoplay, reduced, signature]);
-  const touch = () => {
-    if (touched.current) return;
-    touched.current = true;
-    if (autoplay) dragTo(null);
-  };
+  const touch = useDemoLoop(autoplay && !reduced, signature, { dragTo, moveTo, undo, len, keys });
 
   /* ── what the top row says ── */
   const focus = Math.min(span, drag ?? hover ?? pos);

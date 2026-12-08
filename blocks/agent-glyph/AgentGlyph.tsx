@@ -34,7 +34,8 @@ export default function AgentGlyph({
   const [demo, setDemo] = useState(0);
   const [held, setHeld] = useState<GlyphState | null>(null);
   const [picked, setPicked] = useState<Partial<Record<GlyphState, IconName>>>({});
-  const current = state ?? held ?? DEMO[demo]!;
+  // States often come straight from an API. One we don't know reads as "thinking" instead of crashing.
+  const current: GlyphState = state === undefined ? (held ?? DEMO[demo]!) : state in STATES ? state : "thinking";
   const icon = picked[current] ?? icons?.[current] ?? STATES[current].icons[0]!;
   const line = text ?? STATES[current].text;
 
@@ -95,7 +96,7 @@ export default function AgentGlyph({
   return (
     <div
       data-theme={fill}
-      className={`flex w-full flex-col items-center text-tactile-ink ${compact ? "" : "self-stretch"} ${bare ? "!items-start" : ""} ${className}`}
+      className={`flex w-full min-w-0 flex-col items-center [overflow-wrap:anywhere] text-tactile-ink ${compact ? "" : "self-stretch"} ${bare ? "!items-start" : ""} ${className}`}
       onKeyDown={(e) => {
         if (keyboard === "off" || state || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
         e.preventDefault();
@@ -104,7 +105,7 @@ export default function AgentGlyph({
     >
       <style>{`@keyframes agent-glyph-shimmer{from{background-position:100% 0}to{background-position:-50% 0}}`}</style>
       <div className={compact ? "" : "flex flex-1 items-center"}>
-        <div className={`inline-flex items-center gap-3 ${bare ? "py-1" : `rounded-full bg-tactile-card py-3 ${line ? "pr-6 pl-4" : "px-3"} ${stroke ? "border border-tactile-line" : ""}`}`}>
+        <div className={`inline-flex max-w-full items-center gap-3 ${bare ? "py-1" : `rounded-full bg-tactile-card py-3 ${line ? "pr-6 pl-4" : "px-3"} ${stroke ? "border border-tactile-line" : ""}`}`}>
           <svg ref={svg} viewBox="-28 -28 56 56" width={size} height={size} fill="none" strokeWidth={4.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <defs>
               <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="-22" y1="-22" x2="22" y2="22">
@@ -116,7 +117,7 @@ export default function AgentGlyph({
             {first.map((s, i) => <path key={i} d={s.d} opacity={s.o} stroke="currentColor" />)}
             {first.map((s, i) => <path key={i + 3} d={s.d} opacity={0} stroke={`url(#${gradient})`} />)}
           </svg>
-          <span role="status" className="text-[15px] whitespace-nowrap">
+          <span role="status" className="min-w-0 text-[15px]">
             {line && (
               <span
                 key={line}

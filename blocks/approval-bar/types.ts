@@ -1,6 +1,6 @@
 export type Risk = "low" | "high";
 export type Scope = "once" | "task" | "always";
-export type ScopeStyle = "menu" | "switch";
+export type ScopeStyle = "button" | "menu" | "switch";
 export type CheckPosition = "start" | "end";
 export type DetailsPosition = "below" | "above";
 export type Status = "loading" | "pending" | "running" | "done" | "denied" | "failed" | "expired";
@@ -34,6 +34,8 @@ export interface ApprovalRequest {
   /** What "always" would cover: "npm test". Without it, "always" isn't offered. */
   covers?: string;
   warning?: string;
+  /** Offer only "once". Use it until your app stores the "task" or "always" choice. */
+  onceOnly?: boolean;
   content?: Content;
 }
 

@@ -79,6 +79,8 @@ export interface Block {
   author: string;
   dependencies: string[];
   component: string;
+  /** The block wired to your own data. `usage` shows the demo; this is what a product writes. */
+  inApp: string;
   files: BlockFile[];
   props: BlockProp[];
   tokens?: { light: Record<string, string>; dark: Record<string, string>; theme: Record<string, string> };

@@ -7,6 +7,8 @@ import { SCENE_H, createGame, press, release, shouldExpand, step, type Game, typ
 import { GlideScene, RunnerScene } from "./Scenes";
 import { PixelDigits } from "./Sprites";
 import { Status } from "./Status";
+import { useBestScores } from "./useBestScores";
+import { useGameSound } from "./useGameSound";
 
 export interface TimeKillerProps {
   /** True while the agent is working. Leave unset to run the built-in demo. */
@@ -40,34 +42,9 @@ const GAMES: { id: Kind; label: string; hint: string; short: string }[] = [
   { id: "runner", label: "Runner", hint: "hold longer to jump higher", short: "hold to jump" },
   { id: "glide", label: "Glider", hint: "hold space to fly", short: "hold to fly" },
 ];
-const BEST_KEY = "tactile:time-killer:best";
 const pad = (n: number) => String(n).padStart(5, "0");
 const HEADER = 32;
 const TABS = 40;
-
-/** Two-note square-wave blip. */
-function tone(audio: AudioContext, from: number, to: number, at: number, length: number) {
-  const t = audio.currentTime;
-  const osc = audio.createOscillator();
-  const gain = audio.createGain();
-  osc.type = "square";
-  osc.frequency.setValueAtTime(from, t);
-  osc.frequency.setValueAtTime(to, t + at);
-  gain.gain.setValueAtTime(0.045, t);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
-  osc.connect(gain).connect(audio.destination);
-  osc.start(t);
-  osc.stop(t + length + 0.01);
-}
-
-function loadBest(): Record<Kind, number> {
-  try {
-    const v = JSON.parse(window.localStorage.getItem(BEST_KEY) ?? "{}");
-    return { runner: Number(v.runner) || 0, glide: Number(v.glide) || 0 };
-  } catch {
-    return { runner: 0, glide: 0 };
-  }
-}
 
 export default function TimeKiller({
   thinking, value, onChange, onSubmit, onStop, delay = 3, pace = 100, defaultGame = "runner",
@@ -82,17 +59,7 @@ export default function TimeKiller({
   const text = value ?? ownValue;
   const setText = (v: string) => { setOwnValue(v); onChange?.(v); };
 
-  // Sound is opt-in. Browsers only start audio after a key press or click.
-  const [soundOn, setSoundOn] = useState(sound);
-  useEffect(() => setSoundOn(sound), [sound]);
-  const soundRef = useRef(soundOn);
-  soundRef.current = soundOn && !preview;
-  const audio = useRef<AudioContext | null>(null);
-  const wake = useCallback(() => {
-    if (!soundRef.current) return;
-    try { audio.current ??= new AudioContext(); void audio.current.resume(); } catch { /* sound is optional */ }
-  }, []);
-  useEffect(() => () => { void audio.current?.close(); audio.current = null; }, []);
+  const { soundOn, toggle: toggleSound, wake, play } = useGameSound(sound, preview);
   const flashUntil = useRef(0);
 
   // The close button hides the game until the next reply.
@@ -115,19 +82,8 @@ export default function TimeKiller({
   const game = useRef<Game>(createGame(defaultGame));
   const clock = useRef(0);
   const [, redraw] = useState(0);
-  const [best, setBest] = useState<Record<Kind, number>>({ runner: 0, glide: 0 });
-  useEffect(() => setBest(loadBest()), []);
+  const { best, record } = useBestScores(preview);
   useEffect(() => setKind(defaultGame), [defaultGame]);
-
-  const record = useCallback((g: Game) => {
-    if (preview) return;
-    setBest((b) => {
-      if (g.score <= b[g.kind]) return b;
-      const next = { ...b, [g.kind]: g.score };
-      try { window.localStorage.setItem(BEST_KEY, JSON.stringify(next)); } catch { /* storage is optional */ }
-      return next;
-    });
-  }, [preview]);
 
   // A fresh round each time the box opens or the game changes; the score so far is kept.
   useEffect(() => {
@@ -147,14 +103,13 @@ export default function TimeKiller({
         if (g.phase !== "play" || (near && g.y === 0)) g = press(g);
       }
       const next = step(g, (dt * pace) / 100);
-      const audible = soundRef.current && audio.current?.state === "running" ? audio.current : null;
       if (Math.floor(next.score / 100) > Math.floor(g.score / 100)) {
         flashUntil.current = clock.current + 1;
-        if (audible) tone(audible, 880, 1320, 0.07, 0.16);
+        play(880, 1320, 0.07, 0.16);
       }
       if (next.phase === "over" && g.phase === "play") {
         record(next);
-        if (audible) tone(audible, 220, 147, 0.1, 0.28);
+        play(220, 147, 0.1, 0.28);
       }
       game.current = next;
       redraw((n) => (n + 1) % 1e6);
@@ -162,7 +117,7 @@ export default function TimeKiller({
     };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); record(game.current); };
-  }, [open, kind, pace, preview, record]);
+  }, [open, kind, pace, preview, record, play]);
 
   const down = useCallback(() => { wake(); game.current = press(game.current); }, [wake]);
   const up = useCallback(() => { game.current = release(game.current); }, []);
@@ -244,7 +199,7 @@ export default function TimeKiller({
                 {!preview && (
                   <>
                     <button type="button" className={icon} aria-pressed={soundOn} aria-label="Sound" title={soundOn ? "Mute" : "Unmute"}
-                      onClick={() => { soundRef.current = !soundOn; setSoundOn(!soundOn); wake(); input.current?.focus({ preventScroll: true }); }}>
+                      onClick={() => { toggleSound(); input.current?.focus({ preventScroll: true }); }}>
                       {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
                     </button>
                     <button type="button" className={icon} aria-label="Close game" title="Close"
@@ -289,7 +244,7 @@ export default function TimeKiller({
             <span className="flex items-center gap-1"><AudioLines size={17} /><ChevronDown size={13} className="text-tactile-muted" /></span>
           </span>
           <span className="hidden min-w-0 flex-1 truncate text-center text-tactile-muted @md:block">{note}</span>
-          <span className="ml-auto flex gap-2"><span>{model}</span><span className="text-tactile-muted">{effort}</span><span className="ml-1">Auto</span></span>
+          <span className="ml-auto flex min-w-0 gap-2"><span className="truncate">{model}</span><span className="text-tactile-muted">{effort}</span><span className="ml-1">Auto</span></span>
         </div>
       </div>
 

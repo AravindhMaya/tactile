@@ -15,7 +15,7 @@ interface Props {
 
 function Side({ pair: [label, value] }: { pair: [string, string] }) {
   return (
-    <div className="w-full rounded-2xl @md:w-0 @md:flex-1 bg-(--a-card) px-3.5 py-2.5">
+    <div className="w-full min-w-0 rounded-2xl @md:w-0 @md:flex-1 bg-(--a-card) px-3.5 py-2.5">
       <div className={`text-[13px] ${ui.muted}`}>{label}</div>
       <div className="break-words text-[15px] font-medium tabular-nums">{value}</div>
     </div>
@@ -37,8 +37,8 @@ export function ContentView({ content, ticked, onTick, message, onMessage, locke
     case "rows":
       return (
         <dl className="m-0 text-sm tabular-nums">
-          {content.rows.map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-3 py-0.5">
+          {content.rows.map(([k, v], i) => (
+            <div key={i} className="flex justify-between gap-3 py-0.5">
               <dt className={ui.muted}>{k}</dt>
               <dd className="m-0 text-right">{v}</dd>
             </div>
