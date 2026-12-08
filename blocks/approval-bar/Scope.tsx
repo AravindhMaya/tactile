@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { SCOPE_SHORT, scopeLong } from "./logic";
 import { ui } from "./styles";
-import type { Scope } from "./types";
+import type { CheckPosition, Scope } from "./types";
 
 interface Props {
   scopes: Scope[];
@@ -47,9 +47,22 @@ export function ScopeMenuButton({ open, onToggle }: { open: boolean; onToggle: (
   );
 }
 
-/** Sits in the page flow, so it is never clipped by the card or a scrolling parent. */
-export function ScopeMenu({ scopes, value, covers, onChange, onClose }: Props & { onClose: () => void }) {
+/** Is there too little room under the menu, in the window or a parent that clips? */
+function overflowsBelow(el: HTMLElement): boolean {
+  let limit = window.innerHeight;
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    if (getComputedStyle(p).overflowY !== "visible") limit = Math.min(limit, p.getBoundingClientRect().bottom);
+  }
+  return el.getBoundingClientRect().bottom > limit;
+}
+
+/** Floats over what follows. Opens upwards when there is no room below. */
+export function ScopeMenu({ scopes, value, covers, checkPosition, onChange, onClose }: Props & { checkPosition: CheckPosition; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [up, setUp] = useState(false);
+  useLayoutEffect(() => {
+    if (ref.current && overflowsBelow(ref.current)) setUp(true);
+  }, []);
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
   }, []);
@@ -58,7 +71,8 @@ export function ScopeMenu({ scopes, value, covers, onChange, onClose }: Props & 
       ref={ref}
       role="menu"
       aria-label="How long to allow"
-      className="ml-auto w-full rounded-2xl bg-(--a-soft) p-1 @md:w-fit @md:min-w-[200px] @md:max-w-full"
+      data-placement={up ? "above" : "below"}
+      className={`absolute right-0 z-20 w-full rounded-2xl border border-(--a-line) bg-(--a-soft) p-1 shadow-[0_10px_24px_-10px_light-dark(rgba(0,0,0,0.16),rgba(0,0,0,0.65))] @md:w-max @md:min-w-[200px] @md:max-w-[320px] ${up ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}
       onKeyDown={(e) => {
         if (e.key === "Escape") onClose();
         if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
@@ -75,10 +89,10 @@ export function ScopeMenu({ scopes, value, covers, onChange, onClose }: Props & 
           role="menuitemradio"
           aria-checked={s === value}
           onClick={() => onChange(s)}
-          className={`flex min-h-10 w-full cursor-pointer items-center justify-between gap-4 rounded-xl px-2.5 text-left text-[13px] @md:min-h-8 ${ui.focus} ${s === value ? "bg-(--a-card)" : "hover:bg-(--a-card)"}`}
+          className={`flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 text-left text-[13px] @md:min-h-8 ${ui.focus} ${s === value ? "bg-(--a-card)" : "hover:bg-(--a-card)"}`}
         >
+          <Check size={14} aria-hidden className={`shrink-0 ${checkPosition === "end" ? "order-last ml-auto" : ""} ${s === value ? "" : "invisible"}`} />
           <span className="min-w-0 break-words">{scopeLong(s, covers)}</span>
-          {s === value && <Check size={14} aria-hidden className="shrink-0" />}
         </button>
       ))}
     </div>

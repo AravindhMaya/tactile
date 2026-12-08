@@ -3309,6 +3309,66 @@
           }
         },
         {
+          "name": "checkPosition",
+          "type": "\"start\" | \"end\"",
+          "default": "start",
+          "description": "Where the tick sits in the scope menu.",
+          "control": {
+            "kind": "switch",
+            "label": "Tick",
+            "options": [
+              {
+                "value": "start",
+                "label": "Front"
+              },
+              {
+                "value": "end",
+                "label": "Trail"
+              }
+            ]
+          }
+        },
+        {
+          "name": "detailsPosition",
+          "type": "\"below\" | \"above\"",
+          "default": "below",
+          "description": "Details under the bar, or over it.",
+          "control": {
+            "kind": "switch",
+            "label": "Details",
+            "options": [
+              {
+                "value": "below",
+                "label": "Below"
+              },
+              {
+                "value": "above",
+                "label": "Above"
+              }
+            ]
+          }
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": true,
+          "description": "Show the details to begin with.",
+          "control": {
+            "kind": "switch",
+            "label": "Open",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
           "name": "risk",
           "type": "\"low\" | \"high\"",
           "default": "low",

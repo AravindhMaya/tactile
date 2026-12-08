@@ -43,6 +43,8 @@ These are interface rules only. Enforce permissions on your server.
 | `request` | `ApprovalRequest` | required |
 | `status` | `"loading" \| "pending" \| "running" \| "done" \| "denied" \| "failed" \| "expired"` | `"pending"` |
 | `scopeStyle` | `"menu" \| "switch"` | `"menu"` |
+| `checkPosition` | `"start" \| "end"` | `"start"` |
+| `detailsPosition` | `"below" \| "above"` | `"below"` |
 | `defaultOpen` | `boolean` | `true` |
 | `fill` | `"light" \| "dark"` | inherit |
 | `onDecide`, `onRetry`, `onUndo` | callbacks | – |

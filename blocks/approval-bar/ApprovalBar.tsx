@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Banknote, Bot, Check, ChevronDown, ChevronUp, CircleAlert, Clock, Code, Landmark, LoaderCircle, Mail, Users, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { ContentView } from "./Content";
@@ -8,7 +8,7 @@ import { HoldButton } from "./HoldButton";
 import { ScopeMenu, ScopeMenuButton, ScopeSwitch } from "./Scope";
 import { actionLabel, receipt, safeScope, scopesFor, startingTicks } from "./logic";
 import { ui } from "./styles";
-import type { ApprovalRequest, Decision, IconName, Scope, ScopeStyle, Status } from "./types";
+import type { ApprovalRequest, CheckPosition, Decision, DetailsPosition, IconName, Scope, ScopeStyle, Status } from "./types";
 
 export type * from "./types";
 
@@ -17,6 +17,10 @@ export interface ApprovalBarProps {
   /** Where the request is. Your app moves it on after onDecide. */
   status?: Status;
   scopeStyle?: ScopeStyle;
+  /** Where the tick sits in the scope menu. */
+  checkPosition?: CheckPosition;
+  /** Details under the bar, or over it. */
+  detailsPosition?: DetailsPosition;
   /** Show the details to begin with. Pass false for a slim bar. */
   defaultOpen?: boolean;
   fill?: "light" | "dark";
@@ -43,7 +47,7 @@ function tokens(fill?: "light" | "dark"): CSSProperties {
 }
 
 /** Remount with a new `key` when the request changes, so ticks and edits start fresh. */
-export default function ApprovalBar({ request, status = "pending", scopeStyle = "menu", defaultOpen = true, fill, onDecide, onRetry, onUndo, className = "" }: ApprovalBarProps) {
+export default function ApprovalBar({ request, status = "pending", scopeStyle = "menu", defaultOpen = true, checkPosition = "start", detailsPosition = "below", fill, onDecide, onRetry, onUndo, className = "" }: ApprovalBarProps) {
   const risky = request.risk === "high";
   const [expanded, setExpanded] = useState(defaultOpen);
   const [menu, setMenu] = useState(false);
@@ -52,6 +56,19 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
   const [message, setMessage] = useState(request.content?.kind === "message" ? request.content.text : "");
   const reduced = useReducedMotion();
   const bodyId = useId();
+  const actions = useRef<HTMLDivElement>(null);
+  const closeMenu = () => {
+    setMenu(false);
+    actions.current?.querySelector<HTMLElement>("[aria-haspopup]")?.focus();
+  };
+  useEffect(() => {
+    if (!menu) return;
+    const outside = (e: PointerEvent) => {
+      if (!actions.current?.contains(e.target as Node)) setMenu(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [menu]);
 
   const scopes = scopesFor(request);
   const scope = safeScope(request, picked);
@@ -94,8 +111,26 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
     expired: "Expired before anyone answered",
   }[status];
 
+  const above = detailsPosition === "above";
+  const details = (
+    <div id={bodyId}>
+      {expanded && hasBody && status !== "loading" && (
+        <motion.div initial={reduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className={`rounded-[20px] bg-(--a-soft) px-4 py-3.5 ${above ? "mb-2.5" : "mt-2.5"}`}>
+          {request.content && <ContentView content={request.content} ticked={ticked} onTick={setTicked} message={message} onMessage={setMessage} locked={!pending} />}
+          {request.warning && (
+            <p className={`m-0 flex items-start gap-1.5 text-[13px] ${request.content ? "mt-2.5" : ""} ${ui.warn}`}>
+              <CircleAlert size={15} aria-hidden className="mt-0.5 shrink-0" />
+              {request.warning}
+            </p>
+          )}
+        </motion.div>
+      )}
+    </div>
+  );
+
   return (
     <div style={tokens(fill)} data-theme={fill} data-status={status} className={`@container w-full min-w-0 max-w-[600px] rounded-[30px] border border-(--a-line) bg-(--a-card) p-2.5 text-(--a-ink) ${className}`}>
+      {above && details}
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-(--a-soft)">
           <Icon size={18} aria-hidden className={spinning && !reduced ? "animate-spin" : undefined} />
@@ -105,7 +140,7 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
           <div className={`text-[13px] tabular-nums ${status === "failed" ? ui.warn : ui.muted}`}>{meta}</div>
         </div>
 
-        <div className="ml-auto flex w-full items-center justify-end gap-1.5 @md:w-auto">
+        <div ref={actions} className="relative ml-auto flex w-full items-center justify-end gap-1.5 @md:w-auto">
           {hasBody && status !== "loading" && (
             <button type="button" aria-label={expanded ? "Hide details" : "Show details"} aria-expanded={expanded} aria-controls={bodyId} onClick={() => setExpanded(!expanded)} className={`grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-(--a-soft) @md:size-10 ${ui.focus}`}>
               {expanded ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
@@ -142,6 +177,9 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
               {status === "done" && scope === "always" ? "Undo always" : "Reset"}
             </button>
           )}
+          {pending && !review && useMenu && menu && (
+            <ScopeMenu scopes={scopes} value={scope} covers={request.covers} checkPosition={checkPosition} onClose={closeMenu} onChange={(v) => { setPicked(v); closeMenu(); }} />
+          )}
         </div>
       </div>
 
@@ -149,25 +187,9 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
         <div className="mt-2.5">
           <ScopeSwitch scopes={scopes} value={scope} covers={request.covers} onChange={setPicked} />
         </div>
-      ) : menu ? (
-        <div className="mt-2.5">
-          <ScopeMenu scopes={scopes} value={scope} covers={request.covers} onClose={() => setMenu(false)} onChange={(s) => { setPicked(s); setMenu(false); }} />
-        </div>
       ) : null)}
 
-      <div id={bodyId}>
-        {expanded && hasBody && status !== "loading" && (
-          <motion.div initial={reduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="mt-2.5 rounded-[20px] bg-(--a-soft) px-4 py-3.5">
-            {request.content && <ContentView content={request.content} ticked={ticked} onTick={setTicked} message={message} onMessage={setMessage} locked={!pending} />}
-            {request.warning && (
-              <p className={`m-0 flex items-start gap-1.5 text-[13px] ${request.content ? "mt-2.5" : ""} ${ui.warn}`}>
-                <CircleAlert size={15} aria-hidden className="mt-0.5 shrink-0" />
-                {request.warning}
-              </p>
-            )}
-          </motion.div>
-        )}
-      </div>
+      {!above && details}
     </div>
   );
 }
