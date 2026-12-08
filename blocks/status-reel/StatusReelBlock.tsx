@@ -9,7 +9,7 @@ interface Props {
   fill?: "light" | "dark";
   shimmer?: boolean;
   sound?: boolean;
-  /** "label" shows the single pill, as it sits in a product. */
+  /** "label" shows the single status line, as it sits in a chat. */
   view?: "reel" | "label";
   compact?: boolean;
 }
@@ -33,9 +33,9 @@ export default function StatusReelBlock({ fill, shimmer = true, sound = true, vi
   const state = useCycle(view === "label" ? RUN : STATES, single && !stopped);
 
   return (
-    <div data-theme={fill} className={`flex w-full min-w-0 justify-center text-tactile-ink ${compact ? "" : "items-center self-stretch"}`}>
+    <div data-theme={fill} className={`flex w-full min-w-0 text-tactile-ink ${view === "label" ? "justify-start" : "justify-center"} ${compact ? "" : "items-center self-stretch"}`}>
       {single ? (
-        <StatusLabel state={stopped ? "stopped" : state} shimmer={shimmer} onStop={view === "label" ? () => setStopped(true) : undefined} announce={false} />
+        <StatusLabel state={stopped ? "stopped" : state} variant={view === "label" ? "plain" : "pill"} shimmer={shimmer} onStop={view === "label" ? () => setStopped(true) : undefined} announce={false} />
       ) : (
         <StatusReel shimmer={shimmer} sound={sound} />
       )}

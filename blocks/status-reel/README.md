@@ -18,6 +18,9 @@ By hand: copy every `.ts`, `.tsx` and `.css` file here (not the test). No extra 
 import StatusLabel from "@/components/status-reel/StatusLabel";
 
 <StatusLabel state="working" label="Reading files" onStop={stop} />
+
+// In a chat, as the agent's own line:
+<StatusLabel state="thinking" variant="plain" />
 ```
 
 ## Props: `StatusLabel`
@@ -25,6 +28,7 @@ import StatusLabel from "@/components/status-reel/StatusLabel";
 | Prop | Type | Default |
 | --- | --- | --- |
 | `state` | `"queued" \| "thinking" \| "working" \| "responding" \| "needs-input" \| "completed" \| "failed" \| "retrying" \| "paused" \| "stopped"` | required |
+| `variant` | `"pill" \| "plain"` | `"pill"` |
 | `label` | `string` | the state's name |
 | `shimmer` | `boolean` | `true` |
 | `timerAfter` | `number \| false` (seconds) | `10` |

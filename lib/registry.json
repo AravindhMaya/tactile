@@ -3588,7 +3588,7 @@
         {
           "scene": "chat",
           "title": "In a chat",
-          "description": "The label sits under the message. Hold it to stop.",
+          "description": "A plain line under the message, in the agent's voice. Hold it to stop.",
           "props": {
             "view": "label",
             "compact": true
@@ -3603,7 +3603,7 @@
         {
           "scene": "phone",
           "title": "On a phone",
-          "description": "Same pill, 44px tall for a thumb.",
+          "description": "Same line, with a 44px area for a thumb.",
           "props": {
             "view": "label",
             "compact": true
