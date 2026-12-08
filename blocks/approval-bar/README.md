@@ -1,0 +1,56 @@
+# Approval bar
+
+One bar for "may I?" moments in any product. Agent state: **Approval**. Gesture: **Press**.
+
+Idea from: the Run / Always / Skip prompts in coding agents, made domain-free so the same bar works for money, messages, robots and admin.
+
+## Install
+
+```bash
+npx shadcn@latest add https://tactile.dev/r/approval-bar.json
+```
+
+By hand: `npm install motion lucide-react`, copy every `.ts` and `.tsx` file here (not the test). Needs Tailwind CSS v4.
+
+## Usage
+
+```tsx
+import ApprovalBar from "@/components/approval-bar/ApprovalBar";
+
+<ApprovalBar
+  request={{ icon: "code", title: "Run tests", meta: "npm test", verb: "Run", risk: "low", covers: "npm test" }}
+  status={status}
+  scopeStyle="menu"
+  onDecide={({ approved, scope }) => respond(approved, scope)}
+/>
+```
+
+Give it a new `key` for each new request.
+
+## Rules built in
+
+- Details are open by default; `defaultOpen={false}` gives a slim bar.
+- `risk: "high"` needs a hold, and can only be allowed once. Collapsed, its button reads Review.
+- "Always" only appears when `covers` says what it covers.
+- In lists, flagged items start unticked.
+
+These are interface rules only. Enforce permissions on your server.
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| `request` | `ApprovalRequest` | required |
+| `status` | `"loading" \| "pending" \| "running" \| "done" \| "denied" \| "failed" \| "expired"` | `"pending"` |
+| `scopeStyle` | `"menu" \| "switch"` | `"menu"` |
+| `checkPosition` | `"start" \| "end"` | `"start"` |
+| `detailsPosition` | `"below" \| "above"` | `"below"` |
+| `defaultOpen` | `boolean` | `true` |
+| `fill` | `"light" \| "dark"` | inherit |
+| `onDecide`, `onRetry`, `onUndo` | callbacks | – |
+
+`request.content.kind`: `code`, `rows`, `move`, `message` (editable), `route`, `list`.
+
+## Accessibility
+
+Everything works by keyboard. Hold with Space or Enter; screen readers press twice. The scope menu takes arrow keys and Escape. Status changes are announced. Reduced motion stops the spinner and the entrance.

@@ -548,6 +548,77 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "approval-bar",
+      "type": "registry:block",
+      "title": "Approval Bar",
+      "description": "One bar that asks before an agent acts, in any domain.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/approval-bar/ApprovalBar.tsx",
+          "type": "registry:component",
+          "target": "components/approval-bar/ApprovalBar.tsx"
+        },
+        {
+          "path": "registry/approval-bar/ApprovalBarBlock.tsx",
+          "type": "registry:component",
+          "target": "components/approval-bar/ApprovalBarBlock.tsx"
+        },
+        {
+          "path": "registry/approval-bar/Content.tsx",
+          "type": "registry:component",
+          "target": "components/approval-bar/Content.tsx"
+        },
+        {
+          "path": "registry/approval-bar/HoldButton.tsx",
+          "type": "registry:component",
+          "target": "components/approval-bar/HoldButton.tsx"
+        },
+        {
+          "path": "registry/approval-bar/Scope.tsx",
+          "type": "registry:component",
+          "target": "components/approval-bar/Scope.tsx"
+        },
+        {
+          "path": "registry/approval-bar/logic.ts",
+          "type": "registry:lib",
+          "target": "components/approval-bar/logic.ts"
+        },
+        {
+          "path": "registry/approval-bar/styles.ts",
+          "type": "registry:lib",
+          "target": "components/approval-bar/styles.ts"
+        },
+        {
+          "path": "registry/approval-bar/types.ts",
+          "type": "registry:lib",
+          "target": "components/approval-bar/types.ts"
+        },
+        {
+          "path": "registry/approval-bar/samples.ts",
+          "type": "registry:lib",
+          "target": "components/approval-bar/samples.ts"
+        },
+        {
+          "path": "registry/approval-bar/autoplay.ts",
+          "type": "registry:lib",
+          "target": "components/approval-bar/autoplay.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Approval",
+        "gesture": "Press",
+        "added": "2026-12-07",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

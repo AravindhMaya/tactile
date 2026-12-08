@@ -67,6 +67,8 @@ export interface Block {
   tile: { height: number };
   presets: Preset[];
   contexts: ContextScene[];
+  /** A switcher above the scenes that changes one prop and the scene copy, e.g. the domain. */
+  contextOptions?: { label: string; prop: string; options: { value: string; label: string; scene: Partial<ContextScene> }[] };
   keyboard: string;
   reducedMotion: string;
   description: string;
