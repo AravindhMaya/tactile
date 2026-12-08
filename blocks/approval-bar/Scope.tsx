@@ -23,7 +23,7 @@ export function ScopeSwitch({ scopes, value, covers, onChange }: Props) {
           aria-pressed={s === value}
           title={scopeLong(s, covers)}
           onClick={() => onChange(s)}
-          className={`h-8 flex-1 cursor-pointer rounded-full text-[13px] font-medium ${ui.focus} ${s === value ? "bg-(--a-card)" : ui.muted}`}
+          className={`h-10 flex-1 @md:h-8 cursor-pointer rounded-full text-[13px] font-medium ${ui.focus} ${s === value ? "bg-(--a-card)" : ui.muted}`}
         >
           {SCOPE_SHORT[s]}
         </button>

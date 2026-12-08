@@ -24,6 +24,10 @@ export interface ApprovalBarProps {
   /** Show the details to begin with. Pass false for a slim bar. */
   defaultOpen?: boolean;
   fill?: "light" | "dark";
+  /** Draw a button as being pressed, for demos. */
+  pressing?: "approve" | "deny";
+  /** Announce status changes to screen readers. */
+  announce?: boolean;
   onDecide?: (decision: Decision) => void;
   onRetry?: () => void;
   /** Take back an "always allow", or reopen in a demo. */
@@ -47,7 +51,7 @@ function tokens(fill?: "light" | "dark"): CSSProperties {
 }
 
 /** Remount with a new `key` when the request changes, so ticks and edits start fresh. */
-export default function ApprovalBar({ request, status = "pending", scopeStyle = "menu", defaultOpen = true, checkPosition = "start", detailsPosition = "below", fill, onDecide, onRetry, onUndo, className = "" }: ApprovalBarProps) {
+export default function ApprovalBar({ request, status = "pending", scopeStyle = "menu", defaultOpen = true, checkPosition = "start", detailsPosition = "below", fill, pressing, announce = true, onDecide, onRetry, onUndo, className = "" }: ApprovalBarProps) {
   const risky = request.risk === "high";
   const [expanded, setExpanded] = useState(defaultOpen);
   const [menu, setMenu] = useState(false);
@@ -113,9 +117,9 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
 
   const above = detailsPosition === "above";
   const details = (
-    <div id={bodyId}>
+    <div id={bodyId} className={`basis-full empty:hidden ${above ? "order-first" : "@md:order-last"}`}>
       {expanded && hasBody && status !== "loading" && (
-        <motion.div initial={reduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className={`rounded-[20px] bg-(--a-soft) px-4 py-3.5 ${above ? "mb-2.5" : "mt-2.5"}`}>
+        <motion.div initial={reduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className={`rounded-[20px] bg-(--a-soft) px-4 py-3.5`}>
           {request.content && <ContentView content={request.content} ticked={ticked} onTick={setTicked} message={message} onMessage={setMessage} locked={!pending} />}
           {request.warning && (
             <p className={`m-0 flex items-start gap-1.5 text-[13px] ${request.content ? "mt-2.5" : ""} ${ui.warn}`}>
@@ -129,36 +133,43 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
   );
 
   return (
-    <div style={tokens(fill)} data-theme={fill} data-status={status} className={`@container w-full min-w-0 max-w-[600px] rounded-[30px] border border-(--a-line) bg-(--a-card) p-2.5 text-(--a-ink) ${className}`}>
-      {above && details}
+    <div style={tokens(fill)} data-theme={fill} data-status={status} className={`@container w-full min-w-0 max-w-[600px] rounded-[26px] border border-(--a-line) bg-(--a-card) p-2.5 text-(--a-ink) @md:rounded-[30px] ${className}`}>
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-(--a-soft)">
           <Icon size={18} aria-hidden className={spinning && !reduced ? "animate-spin" : undefined} />
         </span>
-        <div className="min-w-0 flex-1 basis-[150px]" aria-live="polite">
+        <div className="min-w-0 flex-1 basis-0" aria-live={announce ? "polite" : "off"}>
           <div className="text-[15px] font-medium leading-5">{title}</div>
           <div className={`text-[13px] tabular-nums ${status === "failed" ? ui.warn : ui.muted}`}>{meta}</div>
         </div>
+        {hasBody && status !== "loading" && (
+          <button type="button" aria-label={expanded ? "Hide details" : "Show details"} aria-expanded={expanded} aria-controls={bodyId} onClick={() => setExpanded(!expanded)} className={`grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-(--a-soft) @md:size-10 ${ui.focus}`}>
+            {expanded ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
+          </button>
+        )}
 
-        <div ref={actions} className="relative ml-auto flex w-full items-center justify-end gap-1.5 @md:w-auto">
-          {hasBody && status !== "loading" && (
-            <button type="button" aria-label={expanded ? "Hide details" : "Show details"} aria-expanded={expanded} aria-controls={bodyId} onClick={() => setExpanded(!expanded)} className={`grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-(--a-soft) @md:size-10 ${ui.focus}`}>
-              {expanded ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
-            </button>
-          )}
+        {/* Narrow: details first, then the choices at the bottom, within thumb reach. */}
+        {pending && !review && scopes.length > 1 && scopeStyle === "switch" && (
+          <div className="basis-full @md:order-last">
+            <ScopeSwitch scopes={scopes} value={scope} covers={request.covers} onChange={setPicked} />
+          </div>
+        )}
+        {details}
+
+        <div ref={actions} className="relative flex basis-full items-center justify-end gap-1.5 empty:hidden @md:basis-auto">
           {pending && (
             <>
-              <button type="button" className={ui.secondary} onClick={() => decide(false)}>
+              <button type="button" className={`${ui.secondary} flex-1 @md:flex-none ${pressing === "deny" ? "scale-95 bg-(--a-soft)" : ""}`} onClick={() => decide(false)}>
                 Deny
               </button>
               {review ? (
-                <button type="button" className={`${ui.primary} flex-1 @md:flex-none`} onClick={() => setExpanded(true)}>
+                <button type="button" className={`${ui.primary} flex-[2] @md:flex-none`} onClick={() => setExpanded(true)}>
                   Review
                 </button>
               ) : risky ? (
-                <HoldButton label={label} disabled={empty} onConfirm={() => decide(true)} />
+                <HoldButton label={label} disabled={empty} pressed={pressing === "approve"} onConfirm={() => decide(true)} />
               ) : (
-                <span className="flex flex-1 gap-0.5 @md:flex-none">
+                <span className={`flex flex-[2] gap-0.5 transition-transform @md:flex-none ${pressing === "approve" ? "scale-95" : ""}`}>
                   <button type="button" disabled={empty} className={`${ui.primary} flex-1 ${useMenu ? "!rounded-r-md" : ""}`} onClick={() => decide(true)}>
                     {label}
                   </button>
@@ -168,12 +179,12 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
             </>
           )}
           {status === "failed" && onRetry && (
-            <button type="button" className={ui.primary} onClick={onRetry}>
+            <button type="button" className={`${ui.primary} flex-1 @md:flex-none`} onClick={onRetry}>
               Try again
             </button>
           )}
           {(status === "done" || status === "denied") && onUndo && (
-            <button type="button" className={ui.secondary} onClick={onUndo}>
+            <button type="button" className={`${ui.secondary} flex-1 @md:flex-none`} onClick={onUndo}>
               {status === "done" && scope === "always" ? "Undo always" : "Reset"}
             </button>
           )}
@@ -182,14 +193,6 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
           )}
         </div>
       </div>
-
-      {pending && !review && scopes.length > 1 && (scopeStyle === "switch" ? (
-        <div className="mt-2.5">
-          <ScopeSwitch scopes={scopes} value={scope} covers={request.covers} onChange={setPicked} />
-        </div>
-      ) : null)}
-
-      {!above && details}
     </div>
   );
 }

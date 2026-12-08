@@ -3265,6 +3265,11 @@
           "source": "blocks/approval-bar/samples.ts",
           "target": "components/approval-bar/samples.ts",
           "type": "registry:lib"
+        },
+        {
+          "source": "blocks/approval-bar/autoplay.ts",
+          "target": "components/approval-bar/autoplay.ts",
+          "type": "registry:lib"
         }
       ],
       "props": [
@@ -3390,13 +3395,17 @@
         },
         {
           "name": "status",
-          "type": "Status",
-          "default": "pending",
-          "description": "Where the request is.",
+          "type": "Status | \"auto\"",
+          "default": "auto",
+          "description": "Demo: Auto plays the states until you touch the bar.",
           "control": {
             "kind": "switch",
             "label": "State",
             "options": [
+              {
+                "value": "auto",
+                "label": "Auto"
+              },
               {
                 "value": "loading",
                 "label": "Loading"

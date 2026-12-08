@@ -605,6 +605,11 @@
           "path": "registry/approval-bar/samples.ts",
           "type": "registry:lib",
           "target": "components/approval-bar/samples.ts"
+        },
+        {
+          "path": "registry/approval-bar/autoplay.ts",
+          "type": "registry:lib",
+          "target": "components/approval-bar/autoplay.ts"
         }
       ],
       "meta": {
