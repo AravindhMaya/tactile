@@ -17,3 +17,9 @@ A status icon that reshapes itself as the agent moves from one thing to the next
 Add an icon in `glyph.ts`: three strokes of 64 points, same grid, closed shapes starting at the top.
 
 Inspiration: spoke spinners in AI chat apps, and hamburger-to-X button morphs. MIT.
+
+## Install
+
+```bash
+npx shadcn@latest add https://tactile-beta.vercel.app/r/agent-glyph.json
+```

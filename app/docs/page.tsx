@@ -88,6 +88,13 @@ export default function Page() {
         </p>
       </Step>
 
+      <Step n={6} title="Wire it to your app">
+        <p>
+          Most blocks play a demo until you give them data. On a block page, open <span className="font-medium">Code</span>{" "}
+          and copy <span className="font-medium">In your app</span>. That is the version that uses your data.
+        </p>
+      </Step>
+
       <p className="border-t border-tactile-line pt-8 text-sm text-tactile-muted">All blocks are free under MIT.</p>
     </div>
   );

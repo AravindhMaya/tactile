@@ -52,3 +52,52 @@ export function useStopwatch(autoStart: boolean) {
     },
   };
 }
+
+/** A countdown in milliseconds that keeps true time by remembering when it ends. */
+export function useCountdown(initialSeconds: number, autoStart: boolean, onEnd: () => void) {
+  const [setTo, setSetTo] = useState(initialSeconds);
+  const [left, setLeft] = useState(initialSeconds * 1000);
+  const [running, setRunning] = useState(autoStart && initialSeconds > 0);
+  const endsAt = useRef(0);
+  const latest = useRef({ left, onEnd });
+  latest.current = { left, onEnd };
+
+  useEffect(() => {
+    if (!running) return;
+    endsAt.current = performance.now() + latest.current.left;
+    const id = window.setInterval(() => {
+      const next = Math.max(0, endsAt.current - performance.now());
+      setLeft(next);
+      if (next > 0) return;
+      setRunning(false);
+      latest.current.onEnd();
+    }, 50);
+    return () => window.clearInterval(id);
+  }, [running]);
+
+  return {
+    setTo,
+    left,
+    running,
+    set(seconds: number) {
+      setRunning(false);
+      setSetTo(seconds);
+      setLeft(seconds * 1000);
+    },
+    toggle() {
+      if (running) {
+        setLeft(Math.max(0, endsAt.current - performance.now()));
+        setRunning(false);
+      } else if (left > 0) {
+        setRunning(true);
+      } else if (setTo > 0) {
+        setLeft(setTo * 1000);
+        setRunning(true);
+      }
+    },
+    reset() {
+      setRunning(false);
+      setLeft(setTo * 1000);
+    },
+  };
+}

@@ -52,10 +52,20 @@ export default function Page() {
 
 To match your design system, point the tokens at your own variables, e.g. `--tactile-ink: var(--foreground)`. Dark mode follows `data-theme="dark"` on any ancestor.
 
-## Add a second block
+## Working on the code
+
+```bash
+npm run typecheck && npm run lint && npm test   # rules and maths
+npm run check:install                           # every block installs and typechecks on its own
+npm run build && npm run test:e2e               # clicks and keys in a real browser
+```
+
+First time for the browser tests: `npx playwright install chromium`.
+
+## Add a block
 
 1. **Copy Tick's folder pattern.** Create `blocks/<slug>/` with the component (`<Name>.tsx`, default export, `"use client"`) and a `README.md` (props, usage, install). Read colours from the `--tactile-*` tokens.
-2. **Add one registry entry** to `lib/registry.json`: `name`, `slug`, `agentState`, `gesture`, `added` (date), `tile.height` (each block picks its own tile height, so the wall stays uneven), `description`, `longDescription`, `howItWorks`, `presets`, `contexts` (In context scenes: `chat`, `dialog` or `phone`, with the props to use), `keyboard`, `reducedMotion`, `free`, `license`, `author`, `dependencies`, `component`, the `files` to ship (`source` in this repo, `target` in the user's app), and `props` with defaults. Give a prop a `control` (`{ "kind": "switch", "options": […] }` or `{ "kind": "level", "min", "max", "unit" }`) and it appears on the block page and in the URL automatically.
+2. **Add one registry entry** to `lib/registry.json`: `name`, `slug`, `agentState`, `gesture`, `added` (date), `tile.height` (each block picks its own tile height, so the wall stays uneven), `description`, `longDescription`, `howItWorks`, `presets`, `contexts` (In context scenes: `chat`, `dialog` or `phone`, with the props to use), `keyboard`, `reducedMotion`, `free`, `license`, `author`, `dependencies`, `component`, `inApp` (the block wired to real data), the `files` to ship (`source` in this repo, `target` in the user's app), and `props` with defaults. Give a prop a `control` (`{ "kind": "switch", "options": […] }` or `{ "kind": "level", "min", "max", "unit" }`) and it appears on the block page and in the URL automatically.
 3. **Register the live component** with one line in `blocks/index.ts`: `<slug>: <Name>,`.
 4. **Add a changelog entry** to `lib/changelog.json`.
 

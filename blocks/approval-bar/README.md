@@ -7,7 +7,7 @@ Idea from: the Run / Always / Skip prompts in coding agents, made domain-free so
 ## Install
 
 ```bash
-npx shadcn@latest add https://tactile.dev/r/approval-bar.json
+npx shadcn@latest add https://tactile-beta.vercel.app/r/approval-bar.json
 ```
 
 By hand: `npm install motion lucide-react`, copy every `.ts` and `.tsx` file here (not the test). Needs Tailwind CSS v4.
@@ -26,6 +26,8 @@ import ApprovalBar from "@/components/approval-bar/ApprovalBar";
 ```
 
 Give it a new `key` for each new request.
+
+Each status takes one answer: after a press, `onDecide` won't fire again until you change `status` (or the `key`). Move it to `"running"` or `"failed"` when your request returns.
 
 ## Rules built in
 

@@ -15,3 +15,9 @@ import { search } from "./icons/search";
 - Respects reduced motion and pauses off screen.
 - Style: weight, ends, dashes, faded strokes, three-colour gradient, flow.
 - Effects: draw off and on, trails, glow. `svg.ts` also exports a still SVG.
+
+## Install
+
+```bash
+npx shadcn@latest add https://tactile-beta.vercel.app/r/icon-morph.json
+```

@@ -18,3 +18,9 @@ A chat reply box that grows into a one-key game while the agent works. Agent sta
 Rules live in `game.ts` (tests: `npm test`). Drawing is in `Scenes.tsx` and `Sprites.tsx`.
 
 Inspiration: the Chrome offline dino game and Jetpack Joyride. MIT.
+
+## Install
+
+```bash
+npx shadcn@latest add https://tactile-beta.vercel.app/r/time-killer.json
+```

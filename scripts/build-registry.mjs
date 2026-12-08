@@ -21,7 +21,9 @@ const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json";
  */
 function rewriteImports(code, block) {
   const targets = new Map(block.files.map((f) => [f.source.replace(/\.tsx?$/, ""), f.target]));
-  return code.replace(/from "@\/([^"]+)"/g, (match, spec) => {
+  // Apps without allowImportingTsExtensions reject "./x.ts", so drop the extension.
+  const bare = code.replace(/(from "\.{1,2}\/[^"]+?)\.tsx?"/g, '$1"');
+  return bare.replace(/from "@\/([^"]+)"/g, (match, spec) => {
     const target = targets.get(spec);
     if (!target) return match;
     return `from "./${posix.basename(target).replace(/\.(tsx?)$/, "")}"`;

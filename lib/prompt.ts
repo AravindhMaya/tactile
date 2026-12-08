@@ -65,8 +65,8 @@ export default function Example() {
 }`;
 }
 
-export function importPathFor(item: RegistryItem): string {
-  const main = item.files[0]?.target ?? "";
+export function importPathFor(item: RegistryItem, component: string): string {
+  const main = (item.files.find((f) => f.target.endsWith(`/${component}.tsx`)) ?? item.files[0])?.target ?? "";
   return "@/" + main.replace(/\.(tsx?)$/, "");
 }
 
@@ -117,7 +117,13 @@ wrapper from the "fill" prop), so it does not depend on a .dark class.
 ## 4. Use it
 
 \`\`\`tsx
-${usageSnippet(block, values, importPathFor(item))}
+${usageSnippet(block, values, importPathFor(item, block.component))}
+\`\`\`
+
+In a real product, wire it to your own data like this:
+
+\`\`\`tsx
+${block.inApp}
 \`\`\`
 
 ## 5. File contents

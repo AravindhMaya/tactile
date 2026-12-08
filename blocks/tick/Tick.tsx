@@ -8,7 +8,7 @@ import FlipDisplay from "./FlipDisplay";
 import { formatTime } from "./time";
 import { clampMinutes } from "./turner";
 import { useAudio } from "./useAudio";
-import { useClock, useStopwatch } from "./useClocks";
+import { useClock, useCountdown, useStopwatch } from "./useClocks";
 import "./tick.css";
 
 const DARK_COLOURS: TickColor[] = ["teal", "aubergine", "midnight"];
@@ -79,28 +79,15 @@ export default function Tick({
   const stopwatch = useStopwatch(autoStart && defaultMode === "stopwatch");
   const initial = Math.round(clampMinutes(defaultMinutes)) * 60;
 
-  const [setTo, setSetTo] = useState(initial);
-  const [left, setLeft] = useState(initial * 1000);
-  const [running, setRunning] = useState(autoStart && defaultMode === "timer" && initial > 0);
-  const endsAt = useRef(0);
+  const timer = useCountdown(initial, autoStart && defaultMode === "timer", () => {
+    if (!latest.current.reducedMotion) audio.beep(latest.current.volume / 100);
+  });
+  const { setTo, left, running } = timer;
   const timerSeconds = Math.ceil(left / 1000);
   const seconds = mode === "clock" ? clock : mode === "stopwatch" ? stopwatch.seconds : timerSeconds;
 
-  const latest = useRef({ left, sound, volume, reducedMotion });
-  latest.current = { left, sound, volume, reducedMotion };
-
-  useEffect(() => {
-    if (!running) return;
-    endsAt.current = performance.now() + latest.current.left;
-    const id = window.setInterval(() => {
-      const next = Math.max(0, endsAt.current - performance.now());
-      setLeft(next);
-      if (next > 0) return;
-      setRunning(false);
-      if (!latest.current.reducedMotion) audio.beep(latest.current.volume / 100);
-    }, 50);
-    return () => window.clearInterval(id);
-  }, [running, audio]);
+  const latest = useRef({ sound, volume, reducedMotion });
+  latest.current = { sound, volume, reducedMotion };
 
   const lastShown = useRef(seconds);
   useEffect(() => {
@@ -112,32 +99,18 @@ export default function Tick({
 
   const turnTo = (minutes: number) => {
     audio.unlock();
-    setRunning(false);
-    setSetTo(minutes * 60);
-    setLeft(minutes * 60_000);
+    timer.set(minutes * 60);
   };
 
   const toggle = () => {
     audio.unlock();
-    if (mode === "clock") return;
-    if (mode === "stopwatch") {
-      stopwatch.toggle();
-    } else if (running) {
-      setLeft(Math.max(0, endsAt.current - performance.now()));
-      setRunning(false);
-    } else if (left > 0) {
-      setRunning(true);
-    } else if (setTo > 0) {
-      setLeft(setTo * 1000);
-      setRunning(true);
-    }
+    if (mode === "stopwatch") stopwatch.toggle();
+    if (mode === "timer") timer.toggle();
   };
 
   const reset = () => {
     if (mode === "stopwatch") stopwatch.reset();
-    if (mode !== "timer") return;
-    setRunning(false);
-    setLeft(setTo * 1000);
+    if (mode === "timer") timer.reset();
   };
 
   const active = mode === "stopwatch" ? stopwatch.running : mode === "timer" && running;
