@@ -3164,29 +3164,7 @@
         "High-risk requests need a press and hold.",
         "Move status along from your app: running, done, denied, failed or expired."
       ],
-      "presets": [
-        {
-          "name": "Button",
-          "note": "Always allow, one press.",
-          "values": {
-            "scopeStyle": "button"
-          }
-        },
-        {
-          "name": "Menu",
-          "note": "Slim, scope under the arrow.",
-          "values": {
-            "scopeStyle": "menu"
-          }
-        },
-        {
-          "name": "Switch",
-          "note": "All scopes in view.",
-          "values": {
-            "scopeStyle": "switch"
-          }
-        }
-      ],
+      "presets": [],
       "contexts": [
         {
           "scene": "chat",
