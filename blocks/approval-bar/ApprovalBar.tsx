@@ -51,7 +51,7 @@ function tokens(fill?: "light" | "dark"): CSSProperties {
 }
 
 /** Remount with a new `key` when the request changes, so ticks and edits start fresh. */
-export default function ApprovalBar({ request, status = "pending", scopeStyle = "menu", defaultOpen = true, checkPosition = "start", detailsPosition = "below", fill, pressing, announce = true, onDecide, onRetry, onUndo, className = "" }: ApprovalBarProps) {
+export default function ApprovalBar({ request, status = "pending", scopeStyle = "button", defaultOpen = true, checkPosition = "start", detailsPosition = "below", fill, pressing, announce = true, onDecide, onRetry, onUndo, className = "" }: ApprovalBarProps) {
   const risky = request.risk === "high";
   const [expanded, setExpanded] = useState(defaultOpen);
   const [menu, setMenu] = useState(false);
@@ -83,12 +83,15 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
   const label = actionLabel(request, scope, scopeStyle, ticked.length);
   const empty = list && ticked.length === 0;
   const useMenu = scopes.length > 1 && scopeStyle === "menu";
+  /** "Always allow for this task" as its own button; the main one then only means once. */
+  const taskButton = scopeStyle === "button" && scopes.includes("task");
 
-  const decide = (approved: boolean) => {
+  const decide = (approved: boolean, as: Scope = scopeStyle === "button" ? "once" : scope) => {
     setMenu(false);
+    setPicked(as);
     onDecide?.({
       approved,
-      scope: approved ? scope : "once",
+      scope: approved ? as : "once",
       ...(list && approved && { items: ticked }),
       ...(request.content?.kind === "message" && approved && { message }),
     });
@@ -133,12 +136,12 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
   );
 
   return (
-    <div style={tokens(fill)} data-theme={fill} data-status={status} className={`@container w-full min-w-0 max-w-[600px] rounded-[26px] border border-(--a-line) bg-(--a-card) p-2.5 text-(--a-ink) @md:rounded-[30px] ${className}`}>
+    <div style={tokens(fill)} data-theme={fill} data-status={status} className={`@container w-full min-w-0 max-w-[600px] rounded-[26px] border border-(--a-line) bg-(--a-card) p-2.5 text-(--a-ink) @md:rounded-[30px] ${scopeStyle === "button" ? "!max-w-[660px]" : ""} ${className}`}>
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-(--a-soft)">
           <Icon size={18} aria-hidden className={spinning && !reduced ? "animate-spin" : undefined} />
         </span>
-        <div className="min-w-0 flex-1 basis-0" aria-live={announce ? "polite" : "off"}>
+        <div className={`min-w-0 flex-1 ${scopeStyle === "button" ? "basis-0 @md:basis-[120px]" : "basis-0"}`} aria-live={announce ? "polite" : "off"}>
           <div className="text-[15px] font-medium leading-5">{title}</div>
           <div className={`text-[13px] tabular-nums ${status === "failed" ? ui.warn : ui.muted}`}>{meta}</div>
         </div>
@@ -156,12 +159,17 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
         )}
         {details}
 
-        <div ref={actions} className="relative flex basis-full items-center justify-end gap-1.5 empty:hidden @md:basis-auto">
+        <div ref={actions} className="relative flex basis-full flex-wrap items-center justify-end gap-1.5 empty:hidden @md:ml-auto @md:basis-auto">
           {pending && (
             <>
               <button type="button" className={`${ui.secondary} flex-1 @md:flex-none ${pressing === "deny" ? "scale-95 bg-(--a-soft)" : ""}`} onClick={() => decide(false)}>
                 Deny
               </button>
+              {!review && taskButton && (
+                <button type="button" className={`${ui.secondary} order-first basis-full @md:order-none @md:basis-auto`} onClick={() => decide(true, "task")}>
+                  Always allow for this task
+                </button>
+              )}
               {review ? (
                 <button type="button" className={`${ui.primary} flex-[2] @md:flex-none`} onClick={() => setExpanded(true)}>
                   Review

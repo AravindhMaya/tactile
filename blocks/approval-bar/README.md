@@ -20,7 +20,7 @@ import ApprovalBar from "@/components/approval-bar/ApprovalBar";
 <ApprovalBar
   request={{ icon: "code", title: "Run tests", meta: "npm test", verb: "Run", risk: "low", covers: "npm test" }}
   status={status}
-  scopeStyle="menu"
+  scopeStyle="button"
   onDecide={({ approved, scope }) => respond(approved, scope)}
 />
 ```
@@ -31,6 +31,7 @@ Give it a new `key` for each new request.
 
 - Details are open by default; `defaultOpen={false}` gives a slim bar.
 - `risk: "high"` needs a hold, and can only be allowed once. Collapsed, its button reads Review.
+- `"button"` (default): Allow once, plus "Always allow for this task". `"menu"` and `"switch"` offer every scope.
 - "Always" only appears when `covers` says what it covers.
 - In lists, flagged items start unticked.
 
@@ -42,7 +43,7 @@ These are interface rules only. Enforce permissions on your server.
 | --- | --- | --- |
 | `request` | `ApprovalRequest` | required |
 | `status` | `"loading" \| "pending" \| "running" \| "done" \| "denied" \| "failed" \| "expired"` | `"pending"` |
-| `scopeStyle` | `"menu" \| "switch"` | `"menu"` |
+| `scopeStyle` | `"button" \| "menu" \| "switch"` | `"button"` |
 | `checkPosition` | `"start" \| "end"` | `"start"` |
 | `detailsPosition` | `"below" \| "above"` | `"below"` |
 | `defaultOpen` | `boolean` | `true` |

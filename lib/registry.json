@@ -3160,11 +3160,18 @@
       "longDescription": "A bar for approvals that shows exactly what will happen: code, amounts, a transfer, a message, a route or a list. Safe actions can be allowed once, for the task or always. Risky ones need a hold and are only ever allowed once.",
       "howItWorks": [
         "Describe the request: title, verb, risk and one content block. The bar knows nothing about your domain.",
-        "Details are open by default. Low-risk requests offer a scope, in a menu or a switch.",
+        "Details are open by default. Low-risk requests can be allowed once or for the task. A menu or a switch work too.",
         "High-risk requests need a press and hold.",
         "Move status along from your app: running, done, denied, failed or expired."
       ],
       "presets": [
+        {
+          "name": "Button",
+          "note": "Always allow, one press.",
+          "values": {
+            "scopeStyle": "button"
+          }
+        },
         {
           "name": "Menu",
           "note": "Slim, scope under the arrow.",
@@ -3295,13 +3302,17 @@
         },
         {
           "name": "scopeStyle",
-          "type": "\"menu\" | \"switch\"",
-          "default": "menu",
+          "type": "\"button\" | \"menu\" | \"switch\"",
+          "default": "button",
           "description": "How once, this task and always are offered.",
           "control": {
             "kind": "switch",
             "label": "Scope",
             "options": [
+              {
+                "value": "button",
+                "label": "Button"
+              },
               {
                 "value": "menu",
                 "label": "Menu"
