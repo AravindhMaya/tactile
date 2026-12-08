@@ -16,8 +16,6 @@ button.sr-pill { cursor: pointer; user-select: none; -webkit-user-select: none; 
 /* No pill: the padding is cancelled by the margin, so the icon lines up with the message text. */
 .sr-pill[data-variant="plain"] { margin: 0 -12px; padding: 0 12px; background: transparent; }
 .sr-pill[data-variant="plain"][data-settle="true"] { animation-name: sr-settle-plain; }
-.sr-pill.sr-small { height: 20px; font-size: 12px; }
-.sr-small .sr-icon { width: 12px; height: 12px; }
 .sr-content { position: relative; display: inline-flex; align-items: center; gap: 9px; width: max-content; height: 100%; }
 .sr-text { max-width: min(220px, 52vw); overflow: hidden; text-overflow: ellipsis; animation: sr-rise 0.3s; }
 .sr-time { font-variant-numeric: tabular-nums; opacity: 0.65; }

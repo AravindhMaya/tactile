@@ -23,7 +23,7 @@ function Scene({ block, scene }: { block: Block; scene: ContextScene }) {
   if (scene.scene === "app" || scene.scene === "app-phone") {
     const screen = (
       <div className="flex h-full min-h-0 w-full flex-col bg-tactile-card">
-        {scene.heading && <TitleBar title={scene.heading} subtitle={scene.caption} />}
+        <TitleBar title={scene.heading} subtitle={scene.caption} />
         <div className="mx-auto min-h-0 w-full max-w-[640px] flex-1">{live}</div>
       </div>
     );
