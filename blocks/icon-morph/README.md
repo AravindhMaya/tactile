@@ -21,3 +21,12 @@ import { search } from "./icons/search";
 ```bash
 npx shadcn@latest add https://tactile-beta.vercel.app/r/icon-morph.json
 ```
+
+## Props
+
+| Prop | Default | What it does |
+| --- | --- | --- |
+| `icon` | required | An icon from `icons/`. |
+| `size` | `24` | Pixels. |
+| `change` | `"morph"` | `"morph"` or `"draw"`. |
+| `label` | – | Accessible name. Leave unset if decorative. |

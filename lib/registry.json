@@ -708,7 +708,7 @@
         "motion",
         "lucide-react"
       ],
-      "inApp": "\"use client\";\n\nimport AiRunningStatus from \"@/components/ai-running-status/AiRunningStatus\";\n\nexport default function Progress({ steps }: { steps: string[] }) {\n  return <AiRunningStatus steps={steps} title=\"Fixing the bug\" loop={false} />;\n}",
+      "inApp": "\"use client\";\n\nimport AiRunningStatus from \"@/components/ai-running-status/AiRunningStatus\";\n\nexport default function Progress({ steps }: { steps: string[] }) {\n  return <AiRunningStatus steps={steps} title=\"Fixing the bug\" loop={false} showStyles={false} showReplay={false} />;\n}",
       "component": "AiRunningStatus",
       "files": [
         {
@@ -1110,7 +1110,7 @@
         "motion",
         "lucide-react"
       ],
-      "inApp": "\"use client\";\n\nimport Rewind from \"@/components/rewind/Rewind\";\nimport type { RewindMessage } from \"@/components/rewind/data\";\n\nexport default function Chat({ messages }: { messages: RewindMessage[] }) {\n  return <Rewind messages={messages} onRewind={(to) => console.log(\"now at message\", to)} />;\n}",
+      "inApp": "\"use client\";\n\nimport Rewind from \"@/components/rewind/Rewind\";\nimport type { RewindMessage } from \"@/components/rewind/data\";\n\nexport default function Chat({ messages }: { messages: RewindMessage[] }) {\n  return <Rewind messages={messages} showViews={false} onRewind={(to) => console.log(\"now at message\", to)} />;\n}",
       "component": "Rewind",
       "files": [
         {
@@ -3227,7 +3227,7 @@
         "motion",
         "lucide-react"
       ],
-      "inApp": "\"use client\";\n\nimport { useState } from \"react\";\nimport ApprovalBar from \"@/components/approval-bar/ApprovalBar\";\nimport type { Status } from \"@/components/approval-bar/types\";\n\nexport default function Approve({ run }: { run: () => Promise<void> }) {\n  const [status, setStatus] = useState<Status>(\"pending\");\n  const start = () => {\n    setStatus(\"running\");\n    run().then(() => setStatus(\"done\"), () => setStatus(\"failed\"));\n  };\n  return (\n    <ApprovalBar\n      request={{ icon: \"code\", title: \"Run tests\", meta: \"npm test\", verb: \"Run\", risk: \"low\" }}\n      status={status}\n      onDecide={({ approved }) => (approved ? start() : setStatus(\"denied\"))}\n      onRetry={start}\n    />\n  );\n}",
+      "inApp": "\"use client\";\n\nimport { useState } from \"react\";\nimport ApprovalBar from \"@/components/approval-bar/ApprovalBar\";\nimport type { Status } from \"@/components/approval-bar/types\";\n\nexport default function Approve({ run }: { run: () => Promise<void> }) {\n  const [status, setStatus] = useState<Status>(\"pending\");\n  const start = () => {\n    setStatus(\"running\");\n    run().then(() => setStatus(\"done\"), () => setStatus(\"failed\"));\n  };\n  return (\n    <ApprovalBar\n      request={{ icon: \"code\", title: \"Run tests\", meta: \"npm test\", verb: \"Run\", risk: \"low\", onceOnly: true, content: { kind: \"code\", lines: [\"$ npm test\"] } }}\n      status={status}\n      onDecide={({ approved }) => (approved ? start() : setStatus(\"denied\"))}\n      onRetry={start}\n    />\n  );\n}",
       "component": "ApprovalBarBlock",
       "files": [
         {

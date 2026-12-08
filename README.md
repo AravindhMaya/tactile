@@ -57,7 +57,7 @@ To match your design system, point the tokens at your own variables, e.g. `--tac
 ```bash
 npm run typecheck && npm run lint && npm test   # rules and maths
 npm run check:install                           # every block installs and typechecks on its own
-npm run build && npm run test:e2e               # clicks and keys in a real browser
+npm run test:e2e                                # clicks and keys in a real browser
 ```
 
 First time for the browser tests: `npx playwright install chromium`.

@@ -244,7 +244,7 @@ export default function TimeKiller({
             <span className="flex items-center gap-1"><AudioLines size={17} /><ChevronDown size={13} className="text-tactile-muted" /></span>
           </span>
           <span className="hidden min-w-0 flex-1 truncate text-center text-tactile-muted @md:block">{note}</span>
-          <span className="ml-auto flex gap-2"><span>{model}</span><span className="text-tactile-muted">{effort}</span><span className="ml-1">Auto</span></span>
+          <span className="ml-auto flex min-w-0 gap-2"><span className="truncate">{model}</span><span className="text-tactile-muted">{effort}</span><span className="ml-1">Auto</span></span>
         </div>
       </div>
 

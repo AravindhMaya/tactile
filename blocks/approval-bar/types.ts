@@ -34,6 +34,8 @@ export interface ApprovalRequest {
   /** What "always" would cover: "npm test". Without it, "always" isn't offered. */
   covers?: string;
   warning?: string;
+  /** Offer only "once". Use it until your app stores the "task" or "always" choice. */
+  onceOnly?: boolean;
   content?: Content;
 }
 

@@ -102,7 +102,7 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
 
   const above = detailsPosition === "above";
   const details = (
-    <div id={bodyId} className={`basis-full empty:hidden ${above ? "order-first" : "@md:order-last"}`}>
+    <div id={bodyId} className={`min-w-0 basis-full empty:hidden ${above ? "order-first" : "@md:order-last"}`}>
       {expanded && hasBody && status !== "loading" && (
         <motion.div initial={reduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className={`rounded-[20px] bg-(--a-soft) px-4 py-3.5`}>
           {request.content && <ContentView content={request.content} ticked={ticked} onTick={setTicked} message={message} onMessage={setMessage} locked={!pending} />}
@@ -118,7 +118,7 @@ export default function ApprovalBar({ request, status = "pending", scopeStyle = 
   );
 
   return (
-    <div style={tokens(fill)} data-theme={fill} data-status={status} className={`@container w-full min-w-0 rounded-[26px] border border-(--a-line) bg-(--a-card) p-2.5 text-(--a-ink) @md:rounded-[30px] ${scopeStyle === "button" ? "max-w-[660px]" : "max-w-[600px]"} ${className}`}>
+    <div style={tokens(fill)} data-theme={fill} data-status={status} className={`@container w-full min-w-0 [overflow-wrap:anywhere] rounded-[26px] border border-(--a-line) bg-(--a-card) p-2.5 text-(--a-ink) @md:rounded-[30px] ${scopeStyle === "button" ? "max-w-[660px]" : "max-w-[600px]"} ${className}`}>
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-(--a-soft)">
           <Icon size={18} aria-hidden className={spinning && !reduced ? "animate-spin" : undefined} />

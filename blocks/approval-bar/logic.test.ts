@@ -13,6 +13,7 @@ const list: ApprovalRequest = {
 
 test("risky actions can only be allowed once", () => {
   assert.deepEqual(scopesFor(high), ["once"]);
+  assert.deepEqual(scopesFor({ ...low, onceOnly: true }), ["once"]);
   assert.equal(safeScope(high, "always"), "once");
 });
 

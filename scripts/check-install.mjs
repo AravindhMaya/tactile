@@ -25,6 +25,8 @@ for (const name of readdirSync(join(root, "public/r"))) {
   }
   // The "In your app" example on the block page must compile against the installed files.
   writeFileSync(join(app, "components/Example.tsx"), blocks.find((b) => `${b.slug}.json` === name).inApp);
+  // The AI SDK recipe is copied by people too, so it has to compile against the installed block.
+  if (name === "approval-bar.json") for (const f of ["Chat.tsx", "route.ts"]) writeFileSync(join(app, "components", f), readFileSync(join(root, "recipes/ai-sdk", f), "utf8"));
   writeFileSync(join(app, "global.d.ts"), 'declare module "*.css";\n');
   writeFileSync(join(app, "tsconfig.json"), JSON.stringify({ compilerOptions: { ...compilerOptions, paths: { "@/*": ["./*"] } }, include: ["components", "global.d.ts"] }));
   try {

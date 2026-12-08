@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { step, type Glide } from "./turner.ts";
+import { step, type Glide, clampMinutes } from "./turner.ts";
 
 function rest(start: Glide) {
   let g = { ...start, done: false };
@@ -19,4 +19,8 @@ test("it never leaves 0 to 99", () => {
 });
 test("a key press settles on its target", () => {
   assert.equal(rest({ position: 5, speed: 0, target: 6 }), 6);
+});
+
+test("a minutes value that is not a number counts as zero", () => {
+  assert.equal(clampMinutes(Number.NaN), 0);
 });

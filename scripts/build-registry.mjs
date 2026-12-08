@@ -72,6 +72,20 @@ const registry = {
 };
 writeFileSync(join(outDir, "registry.json"), JSON.stringify(registry, null, 2) + "\n");
 
+// A plain-text index for AI coding assistants.
+const home = source.homepage;
+writeFileSync(
+  join(root, "public/llms.txt"),
+  [
+    "# Interactive React components for AI products",
+    "",
+    "Copy-in components for React 19 and Tailwind CSS v4. Install with `npx shadcn@latest add <json url>`.",
+    "Each block's JSON holds every source file. Use the \"In your app\" example: the block page demo runs on sample data.",
+    "",
+    ...source.blocks.flatMap((b) => [`## ${b.name} (${b.agentState})`, b.description, `Install: ${home}/r/${b.slug}.json`, "", "```tsx", b.inApp, "```", ""]),
+  ].join("\n"),
+);
+
 console.log(
   `registry: wrote ${relative(root, outDir)}/registry.json and ${source.blocks.length} block file(s)`,
 );

@@ -2,7 +2,7 @@
   "name": "tactile",
   "version": "1.0.0",
   "private": true,
-  "description": "Tactile \u2014 interactive components for AI products.",
+  "description": "Tactile — interactive components for AI products.",
   "author": "Aravindh Nagarajan",
   "license": "MIT",
   "scripts": {
@@ -16,7 +16,7 @@
     "test": "node --experimental-strip-types --test \"blocks/**/*.test.ts\" \"lib/**/*.test.ts\"",
     "lint": "eslint .",
     "check:install": "node scripts/check-install.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "NEXT_PUBLIC_STRESS=1 next build && playwright test"
   },
   "dependencies": {
     "lucide-react": "^1.84.0",
@@ -26,15 +26,18 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@ai-sdk/react": "^4.0.196",
     "@playwright/test": "~1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "ai": "^7.1.1",
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.74.0",
+    "zod": "^4.6.7"
   }
 }

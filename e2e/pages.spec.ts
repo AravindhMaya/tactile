@@ -15,3 +15,11 @@ for (const block of registry.blocks) {
     await expect(main.locator('pre[aria-label="Usage"]')).toContainText(`import ${block.component} from "@/components/${block.slug}/${block.component}"`);
   });
 }
+
+test("docs: the guide, the recipe and llms.txt are there", async ({ page, request }) => {
+  await page.goto("/docs");
+  await expect(page.getByRole("heading", { name: "Which block do I need?" })).toBeVisible();
+  await expect(page.getByText("lastAssistantMessageIsCompleteWithApprovalResponses").first()).toBeVisible();
+  const llms = await (await request.get("/llms.txt")).text();
+  for (const block of registry.blocks) expect(llms).toContain(`/r/${block.slug}.json`);
+});

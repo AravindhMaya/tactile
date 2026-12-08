@@ -23,3 +23,15 @@ Inspiration: spoke spinners in AI chat apps, and hamburger-to-X button morphs. M
 ```bash
 npx shadcn@latest add https://tactile-beta.vercel.app/r/agent-glyph.json
 ```
+
+## Props
+
+| Prop | Default | What it does |
+| --- | --- | --- |
+| `state` | demo | `thinking`, `searching`, `reading`, `writing`, `running`, `done`, `approval`, `error`. Anything else reads as thinking. |
+| `text` | per state | Status line. `""` shows the icon alone. |
+| `icons` | – | Pick the icon per state. |
+| `compact` | `false` | Hide the pickers. Use it in a product. |
+| `bare` | `false` | No pill. |
+| `size` | `28` | Icon size in px. |
+| `fill` | `"light"` | `"light"` or `"dark"`. |

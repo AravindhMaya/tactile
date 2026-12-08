@@ -2,7 +2,7 @@ import type { ApprovalRequest, Scope, ScopeStyle } from "./types.ts";
 
 /** Risky actions are only ever allowed one time. */
 export function scopesFor(request: ApprovalRequest): Scope[] {
-  if (request.risk === "high" || request.content?.kind === "list") return ["once"];
+  if (request.onceOnly || request.risk === "high" || request.content?.kind === "list") return ["once"];
   return request.covers ? ["once", "task", "always"] : ["once", "task"];
 }
 

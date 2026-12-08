@@ -7,6 +7,9 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      # Builds the /stress test page used by the browser tests.
+      NEXT_PUBLIC_STRESS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -29,6 +29,14 @@ Give it a new `key` for each new request.
 
 Each status takes one answer: after a press, `onDecide` won't fire again until you change `status` (or the `key`). Move it to `"running"` or `"failed"` when your request returns.
 
+## With the AI SDK
+
+Two files in [`recipes/ai-sdk`](../../recipes/ai-sdk) give you a working chat that asks before a tool runs, including "Always allow for this task". Written for AI SDK 7. Set `AI_MODEL` and your provider key.
+
+```bash
+npm install ai @ai-sdk/react zod
+```
+
 ## Rules built in
 
 - Details are open by default; `defaultOpen={false}` gives a slim bar.
