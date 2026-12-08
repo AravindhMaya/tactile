@@ -8,7 +8,7 @@
       "name": "tick",
       "type": "registry:block",
       "title": "Tick",
-      "description": "A split-flap clock, stopwatch and timer.",
+      "description": "A split-flap timer, stopwatch and clock.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "motion",

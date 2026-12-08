@@ -11,8 +11,8 @@
       "tile": {
         "height": 480
       },
-      "description": "A split-flap clock, stopwatch and timer.",
-      "longDescription": "Clock, stopwatch and timer on a split-flap board. In Timer, turn the arc dial to set the minutes: flick it and it glides, then settles.",
+      "description": "A split-flap timer, stopwatch and clock.",
+      "longDescription": "Timer, stopwatch and clock on a split-flap board. In Timer, turn the arc dial to set the minutes: flick it and it glides, then settles.",
       "howItWorks": [
         "Each digit is one flap with four halves. When a number changes, the old top half falls and the new bottom half lands, once, using the browser's own animation. Bounce sets how far it rebounds and Stagger the wait between columns, units first.",
         "The dial is the top of a large hidden circle drawn in SVG. Dragging moves it one minute every 10px. A flick keeps gliding with friction, then eases onto a whole minute, from 0 to 99.",
@@ -248,7 +248,7 @@
           "name": "showModes",
           "type": "boolean",
           "default": true,
-          "description": "Show the Clock / Stopwatch / Timer tabs."
+          "description": "Show the Timer / Stopwatch / Clock tabs."
         },
         {
           "name": "defaultMinutes",

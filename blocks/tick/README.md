@@ -1,6 +1,6 @@
 # Tick
 
-A split-flap clock, stopwatch and timer. Agent state: **Waiting**. Gesture: **Drag**.
+A split-flap timer, stopwatch and clock. Agent state: **Waiting**. Gesture: **Drag**.
 
 Idea from: split-flap departure boards and the dial of a kitchen timer.
 
@@ -34,7 +34,7 @@ export default function Page() {
 | `stagger` | `number` | `45` | Wait between one flipping column and the next, in ms. Units roll first. |
 | `volume` | `number` | `100` | Volume for ticks and the timer beep, 0–100. |
 | `defaultMode` | `"clock" \| "stopwatch" \| "timer"` | `"timer"` | Mode shown first. |
-| `showModes` | `boolean` | `true` | Show the Clock / Stopwatch / Timer tabs. |
+| `showModes` | `boolean` | `true` | Show the Timer / Stopwatch / Clock tabs. |
 | `defaultMinutes` | `number` | `5` | Minutes set at the start, 0–99. |
 | `autoStart` | `boolean` | `false` | Start the stopwatch or timer as soon as it appears. |
 | `compact` | `boolean` | `false` | Smaller digits, for cards and tight spaces. |

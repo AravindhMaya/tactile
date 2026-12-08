@@ -18,9 +18,9 @@ export type TickColor = "oxblood" | "teal" | "aubergine" | "olive" | "midnight" 
 export type TickMode = "clock" | "stopwatch" | "timer";
 
 const MODES: { id: TickMode; label: string }[] = [
-  { id: "clock", label: "Clock" },
-  { id: "stopwatch", label: "Stopwatch" },
   { id: "timer", label: "Timer" },
+  { id: "stopwatch", label: "Stopwatch" },
+  { id: "clock", label: "Clock" },
 ];
 
 export interface TickProps {
@@ -40,7 +40,7 @@ export interface TickProps {
   volume?: number;
   /** Mode shown first. */
   defaultMode?: TickMode;
-  /** Show the Clock / Stopwatch / Timer tabs. */
+  /** Show the Timer / Stopwatch / Clock tabs. */
   showModes?: boolean;
   /** Minutes set at the start, 0–99. */
   defaultMinutes?: number;
