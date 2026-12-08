@@ -8,7 +8,7 @@
       "name": "tick",
       "type": "registry:block",
       "title": "Tick",
-      "description": "A split-flap timer you set with a dial.",
+      "description": "A split-flap clock, stopwatch and timer.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "motion",
@@ -44,6 +44,16 @@
           "path": "registry/tick/tick.css",
           "type": "registry:file",
           "target": "components/tick/tick.css"
+        },
+        {
+          "path": "registry/tick/time.ts",
+          "type": "registry:lib",
+          "target": "components/tick/time.ts"
+        },
+        {
+          "path": "registry/tick/useClocks.ts",
+          "type": "registry:hook",
+          "target": "components/tick/useClocks.ts"
         }
       ],
       "meta": {

@@ -1,6 +1,6 @@
 # Tick
 
-A split-flap timer you set with a dial. Agent state: **Waiting**. Gesture: **Drag**.
+A split-flap clock, stopwatch and timer. Agent state: **Waiting**. Gesture: **Drag**.
 
 Idea from: split-flap departure boards and the dial of a kitchen timer.
 
@@ -26,15 +26,17 @@ export default function Page() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `color` | `"oxblood" \| "teal" \| "aubergine" \| "olive" \| "midnight" \| "clay" \| "classic"` | `"oxblood"` | Colour pairing. Classic is black and white and follows fill. |
+| `color` | `"oxblood" \| "teal" \| "aubergine" \| "olive" \| "midnight" \| "clay" \| "classic"` | `"classic"` | Colour pairing. Classic is black and white and follows fill. |
 | `fill` | `"light" \| "dark"` | `"light"` | Light or dark card, for the Classic colour. |
 | `stroke` | `boolean` | `false` | Thin border around the card. |
 | `sound` | `boolean` | `false` | Soft click on every change. |
-| `bounce` | `number` | `45` | How lively a flap lands. 0 lands dead, 100 overshoots well past. |
+| `bounce` | `number` | `45` | How far a flap rebounds when it lands, 0–100. |
 | `stagger` | `number` | `45` | Wait between one flipping column and the next, in ms. Units roll first. |
 | `volume` | `number` | `100` | Volume for ticks and the timer beep, 0–100. |
+| `defaultMode` | `"clock" \| "stopwatch" \| "timer"` | `"timer"` | Mode shown first. |
+| `showModes` | `boolean` | `true` | Show the Clock / Stopwatch / Timer tabs. |
 | `defaultMinutes` | `number` | `5` | Minutes set at the start, 0–99. |
-| `autoStart` | `boolean` | `false` | Start counting down as soon as it appears. |
+| `autoStart` | `boolean` | `false` | Start the stopwatch or timer as soon as it appears. |
 | `compact` | `boolean` | `false` | Smaller digits, for cards and tight spaces. |
 | `keyboard` | `"page" \| "self" \| "off"` | `"page"` | Where Space (Start/Pause) and R (Reset) work: anywhere, only while Tick has focus, or nowhere. |
 | `showHint` | `boolean` | `false` | Rock the dial gently until it is first turned. |
@@ -42,7 +44,8 @@ export default function Page() {
 
 ## Behaviour
 
-- Drag or flick the dial to set 0–99 minutes. Turning it stops the countdown.
+- Clock shows local time; Stopwatch counts up.
+- Timer: drag or flick the dial to set 0–99 minutes. Turning it stops the countdown.
 - At 00:00 it stops and beeps. Start runs the same time again.
 - Keyboard: on the dial, arrows turn 1 minute and Page Up / Page Down 5. Space starts and pauses, R resets.
 - Reduced motion: numbers change instantly, with no flip, glide or beep.

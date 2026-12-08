@@ -11,10 +11,10 @@
       "tile": {
         "height": 480
       },
-      "description": "A split-flap timer you set with a dial.",
-      "longDescription": "A countdown on a split-flap board. Turn the arc dial under it to set the minutes: flick it and it glides, then settles. Numbers flip over leaf by leaf.",
+      "description": "A split-flap clock, stopwatch and timer.",
+      "longDescription": "Clock, stopwatch and timer on a split-flap board. In Timer, turn the arc dial to set the minutes: flick it and it glides, then settles.",
       "howItWorks": [
-        "Each digit is one flap with four halves: the next number's top and the current number's bottom stay still, and a leaf falls between them. A Motion spring drives it; Bounce sets the overshoot and Stagger the wait between columns, units first.",
+        "Each digit is one flap with four halves. When a number changes, the old top half falls and the new bottom half lands, once, using the browser's own animation. Bounce sets how far it rebounds and Stagger the wait between columns, units first.",
         "The dial is the top of a large hidden circle drawn in SVG. Dragging moves it one minute every 10px. A flick keeps gliding with friction, then eases onto a whole minute, from 0 to 99.",
         "Turning the dial stops the countdown and sets a new time. Arrow keys turn it by 1 minute, Page Up and Page Down by 5, Space starts and pauses, R resets. With prefers-reduced-motion on, numbers change instantly with no glide or beep."
       ],
@@ -83,18 +83,32 @@
           "source": "blocks/tick/tick.css",
           "target": "components/tick/tick.css",
           "type": "registry:file"
+        },
+        {
+          "source": "blocks/tick/time.ts",
+          "target": "components/tick/time.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/tick/useClocks.ts",
+          "target": "components/tick/useClocks.ts",
+          "type": "registry:hook"
         }
       ],
       "props": [
         {
           "name": "color",
           "type": "\"oxblood\" | \"teal\" | \"aubergine\" | \"olive\" | \"midnight\" | \"clay\" | \"classic\"",
-          "default": "oxblood",
+          "default": "classic",
           "description": "Colour pairing. Classic is black and white and follows fill.",
           "control": {
             "kind": "switch",
             "label": "Colour",
             "options": [
+              {
+                "value": "classic",
+                "label": "Classic"
+              },
               {
                 "value": "oxblood",
                 "label": "Oxblood"
@@ -118,10 +132,6 @@
               {
                 "value": "clay",
                 "label": "Clay"
-              },
-              {
-                "value": "classic",
-                "label": "Classic"
               }
             ]
           }
@@ -193,7 +203,7 @@
           "name": "bounce",
           "type": "number",
           "default": 45,
-          "description": "How lively a flap lands. 0 lands dead, 100 overshoots well past.",
+          "description": "How far a flap rebounds when it lands, 0–100.",
           "control": {
             "kind": "level",
             "label": "Bounce",
@@ -229,6 +239,18 @@
           }
         },
         {
+          "name": "defaultMode",
+          "type": "\"clock\" | \"stopwatch\" | \"timer\"",
+          "default": "timer",
+          "description": "Mode shown first."
+        },
+        {
+          "name": "showModes",
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Clock / Stopwatch / Timer tabs."
+        },
+        {
           "name": "defaultMinutes",
           "type": "number",
           "default": 5,
@@ -238,7 +260,7 @@
           "name": "autoStart",
           "type": "boolean",
           "default": false,
-          "description": "Start counting down as soon as it appears."
+          "description": "Start the stopwatch or timer as soon as it appears."
         },
         {
           "name": "compact",

@@ -38,7 +38,7 @@ This installs `motion` and `lucide-react`, writes five files to `components/tick
 **By hand**
 
 1. `npm install motion lucide-react`
-2. Open `/blocks/tick`, switch to **Code**, and copy each file into `components/tick/` (`Tick.tsx`, `FlipDisplay.tsx`, `ArcTurner.tsx`, `turner.ts`, `useAudio.ts`, `tick.css`).
+2. Open `/blocks/tick`, switch to **Code**, and copy each file into `components/tick/` (`Tick.tsx`, `FlipDisplay.tsx`, `ArcTurner.tsx`, `turner.ts`, `useAudio.ts`, `useClocks.ts`, `time.ts`, `tick.css`).
 3. Add the tokens to your global CSS. **Copy prompt** on the block page gives you all of it in one go: licence, file paths, install command, every file and the CSS. You can paste it into an AI coding assistant.
 4. Use it:
 

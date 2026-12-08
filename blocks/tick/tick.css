@@ -97,8 +97,17 @@
   transform: translateY(-0.05em);
 }
 
+/* A falling leaf rests out of sight, folded away. */
+.tick-half[data-leaf="falling"] {
+  transform: rotateX(-90deg);
+}
+
+.tick-display[data-long="true"] {
+  --tick-digit-size: min(52px, 10vw);
+}
+
 .tick-compact .tick-display {
-  --tick-digit-size: min(40px, 9vw);
+  --tick-digit-size: min(40px, 8vw);
 }
 
 .tick-turner {
