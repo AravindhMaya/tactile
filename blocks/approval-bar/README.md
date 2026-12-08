@@ -29,7 +29,8 @@ Give it a new `key` for each new request.
 
 ## Rules built in
 
-- `risk: "high"` opens expanded, needs a hold, and can only be allowed once. Collapsed, its button reads Review.
+- Details are open by default; `defaultOpen={false}` gives a slim bar.
+- `risk: "high"` needs a hold, and can only be allowed once. Collapsed, its button reads Review.
 - "Always" only appears when `covers` says what it covers.
 - In lists, flagged items start unticked.
 
@@ -42,6 +43,7 @@ These are interface rules only. Enforce permissions on your server.
 | `request` | `ApprovalRequest` | required |
 | `status` | `"loading" \| "pending" \| "running" \| "done" \| "denied" \| "failed" \| "expired"` | `"pending"` |
 | `scopeStyle` | `"menu" \| "switch"` | `"menu"` |
+| `defaultOpen` | `boolean` | `true` |
 | `fill` | `"light" \| "dark"` | inherit |
 | `onDecide`, `onRetry`, `onUndo` | callbacks | – |
 

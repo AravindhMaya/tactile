@@ -17,6 +17,8 @@ export interface ApprovalBarProps {
   /** Where the request is. Your app moves it on after onDecide. */
   status?: Status;
   scopeStyle?: ScopeStyle;
+  /** Show the details to begin with. Pass false for a slim bar. */
+  defaultOpen?: boolean;
   fill?: "light" | "dark";
   onDecide?: (decision: Decision) => void;
   onRetry?: () => void;
@@ -41,9 +43,9 @@ function tokens(fill?: "light" | "dark"): CSSProperties {
 }
 
 /** Remount with a new `key` when the request changes, so ticks and edits start fresh. */
-export default function ApprovalBar({ request, status = "pending", scopeStyle = "menu", fill, onDecide, onRetry, onUndo, className = "" }: ApprovalBarProps) {
+export default function ApprovalBar({ request, status = "pending", scopeStyle = "menu", defaultOpen = true, fill, onDecide, onRetry, onUndo, className = "" }: ApprovalBarProps) {
   const risky = request.risk === "high";
-  const [expanded, setExpanded] = useState(risky || request.content?.kind === "list");
+  const [expanded, setExpanded] = useState(defaultOpen);
   const [menu, setMenu] = useState(false);
   const [picked, setPicked] = useState<Scope>("once");
   const [ticked, setTicked] = useState(() => startingTicks(request));

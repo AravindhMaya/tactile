@@ -3157,11 +3157,11 @@
         "height": 300
       },
       "description": "One bar that asks before an agent acts, in any domain.",
-      "longDescription": "A slim bar for approvals that opens to show exactly what will happen: code, amounts, a transfer, a message, a route or a list. Safe actions can be allowed once, for the task or always. Risky ones need a hold and are only ever allowed once.",
+      "longDescription": "A bar for approvals that shows exactly what will happen: code, amounts, a transfer, a message, a route or a list. Safe actions can be allowed once, for the task or always. Risky ones need a hold and are only ever allowed once.",
       "howItWorks": [
         "Describe the request: title, verb, risk and one content block. The bar knows nothing about your domain.",
-        "Low-risk requests stay slim, with the scope in a menu or a switch.",
-        "High-risk requests open expanded and need a press and hold.",
+        "Details are open by default. Low-risk requests offer a scope, in a menu or a switch.",
+        "High-risk requests need a press and hold.",
         "Move status along from your app: running, done, denied, failed or expired."
       ],
       "presets": [
