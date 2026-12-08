@@ -1,20 +1,16 @@
 # Tick
 
-A simple digital time counter. Agent state: **Waiting**. Gesture: **Drag**.
+A split-flap timer, stopwatch and clock. Agent state: **Waiting**. Gesture: **Drag**.
 
-Idea from: odometer-style rolling numbers (e.g. NumberFlow) and flip clocks, made hands-on by letting you drag the digits.
-
-Clock, stopwatch and timer in one `HH:MM:SS` counter. Each digit rolls like an odometer when it changes, carries ripple across columns with a stagger, and in Timer mode you can drag a digit up or down to set the time.
+Idea from: split-flap departure boards and the dial of a kitchen timer.
 
 ## Install
-
-With shadcn:
 
 ```bash
 npx shadcn@latest add https://tactile-beta.vercel.app/r/tick.json
 ```
 
-By hand: `npm install motion lucide-react`, then copy `Tick.tsx`, `DigitalCounter.tsx`, `DigitalCounter.css`, `Controls.tsx` and `time.ts` into one folder (e.g. `components/tick/`). Add the `--tactile-*` tokens to your global CSS; **Copy prompt** on `/blocks/tick` gives you the exact CSS.
+By hand: `npm install motion lucide-react`, copy the files in this folder (not the test) into e.g. `components/tick/`, and add the `--tactile-*` tokens to your global CSS (**Copy prompt** on `/blocks/tick` gives them).
 
 ## Usage
 
@@ -22,7 +18,7 @@ By hand: `npm install motion lucide-react`, then copy `Tick.tsx`, `DigitalCounte
 import Tick from "@/components/tick/Tick";
 
 export default function Page() {
-  return <Tick fill="dark" stroke bounce={45} stagger={45} defaultMode="timer" />;
+  return <Tick color="midnight" defaultMinutes={25} />;
 }
 ```
 
@@ -30,25 +26,28 @@ export default function Page() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `fill` | `"light" \| "dark"` | `"light"` | Colour scheme of the card. |
+| `color` | `"oxblood" \| "teal" \| "aubergine" \| "olive" \| "midnight" \| "clay" \| "classic"` | `"classic"` | Colour pairing. Classic is black and white and follows fill. |
+| `fill` | `"light" \| "dark"` | `"light"` | Light or dark card, for the Classic colour. |
 | `stroke` | `boolean` | `false` | Thin border around the card. |
-| `sound` | `boolean` | `false` | Soft tick on every change. |
-| `bounce` | `number` | `45` | How lively a digit lands, 0–100. 0 lands dead, 100 overshoots well past. |
-| `stagger` | `number` | `45` | Wait between one rolling column and the next, 0–120 ms. Units roll first. |
+| `sound` | `boolean` | `false` | Soft click on every change. |
+| `bounce` | `number` | `45` | How far a flap rebounds when it lands, 0–100. |
+| `stagger` | `number` | `45` | Wait between one flipping column and the next, in ms. Units roll first. |
 | `volume` | `number` | `100` | Volume for ticks and the timer beep, 0–100. |
-| `defaultMode` | `"clock" \| "stopwatch" \| "timer"` | `"clock"` | Mode shown first. |
+| `defaultMode` | `"clock" \| "stopwatch" \| "timer"` | `"timer"` | Mode shown first. |
+| `showModes` | `boolean` | `true` | Show the Timer / Stopwatch / Clock tabs. |
+| `defaultMinutes` | `number` | `5` | Minutes set at the start, 0–99. |
+| `autoStart` | `boolean` | `false` | Start the stopwatch or timer as soon as it appears. |
 | `compact` | `boolean` | `false` | Smaller digits, for cards and tight spaces. |
-| `showModes` | `boolean` | `true` | Show the Clock / Stopwatch / Timer tabs. |
-| `keyboard` | `"page" \| "self" \| "off"` | `"page"` | Where Space (Start/Pause) and R (Reset) work. |
-| `showHint` | `boolean` | `false` | Show the drag hint under the card. |
+| `keyboard` | `"page" \| "self" \| "off"` | `"page"` | Where Space (Start/Pause) and R (Reset) work: anywhere, only while Tick has focus, or nowhere. |
+| `showHint` | `boolean` | `false` | Rock the dial gently until it is first turned. |
 | `className` | `string` | `""` | Extra classes on the wrapper. |
 
 ## Behaviour
 
-- **Clock**: live local time, every second.
-- **Stopwatch**: Start / Pause / Reset; no upper limit.
-- **Timer**: defaults to 05:00; set it by dragging a digit (1:1, holding for 380 ms makes it repeat faster and faster) or with the 1 / 5 / 10 / 25 min presets. At 00:00:00 it stops, flashes three times and beeps (800 Hz, 0.4 s). Reset returns to the last set time. Max 99:59:59.
-- **Keyboard**: click or Tab to the display; ArrowLeft / ArrowRight pick a column, ArrowUp / ArrowDown change it, Space starts/pauses, R resets.
-- **Reduced motion**: digits change instantly, with no roll, flash or beep.
+- Clock shows local time; Stopwatch counts up.
+- Timer: drag or flick the dial to set 0–99 minutes. Turning it stops the countdown.
+- At 00:00 it stops and beeps. Start runs the same time again.
+- Keyboard: on the dial, arrows turn 1 minute and Page Up / Page Down 5. Space starts and pauses, R resets.
+- Reduced motion: numbers change instantly, with no flip, glide or beep.
 
 Free under MIT © 2026 Aravindh Nagarajan.

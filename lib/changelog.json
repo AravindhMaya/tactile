@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-07",
+    "slug": "tick",
+    "title": "Tick, now split-flap",
+    "note": "Clock, stopwatch and timer on a split-flap board, with an arc dial to set the timer."
+  },
+  {
     "date": "2026-12-05",
     "slug": "voice-edge",
     "title": "Voice Edge",

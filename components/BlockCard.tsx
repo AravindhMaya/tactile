@@ -28,7 +28,7 @@ export default function BlockCard({ block }: { block: Block }) {
     >
       <div className="grid flex-1 place-items-center py-4">
         <div className="w-full max-w-sm">
-          {Live ? <Live {...defaultValues(block)} fill={theme} compact float keyboard="off" /> : null}
+          {Live ? <Live {...defaultValues(block)} fill={theme} compact float keyboard="off" autoStart={block.slug === "tick"} /> : null}
         </div>
       </div>
 

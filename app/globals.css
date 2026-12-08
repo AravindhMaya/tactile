@@ -70,7 +70,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Range inputs, styled to the tokens (used by Tick and the controls panel). */
+/* Range inputs, styled to the tokens (used by the controls panel). */
 .tick-range {
   -webkit-appearance: none;
   appearance: none;
@@ -115,43 +115,12 @@ body {
   cursor: not-allowed;
 }
 
-/* Smaller Tick for cards on the wall. */
-.tactile-compact .tick-display {
-  --tick-digit-size: 44px;
-}
-
 /* Code blocks on the block page and docs. */
 .tactile-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   font-size: 13px;
   line-height: 1.6;
   tab-size: 2;
-}
-
-/* Compact Tick (wall tiles, scenes) and phones: mode tabs show icons only so the card fits. */
-.tactile-compact [aria-label="Mode"] button > span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.tactile-compact [aria-label="Mode"] button {
-  padding-inline: 18px;
-}
-@media (max-width: 520px) {
-  .tick-root [aria-label="Mode"] button > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .tick-root [aria-label="Mode"] button {
-    padding-inline: 18px;
-  }
 }
 
 /* The homepage wall is full width; the header and footer line up with its edges. */

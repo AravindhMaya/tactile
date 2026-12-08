@@ -1,0 +1,198 @@
+/* Tick: split-flap board (black in Classic) and the arc turner. */
+
+.tick-display {
+  --tick-digit-size: min(64px, 12vw);
+  --tick-window-w: 0.74em;
+  --tick-window-h: 1.32em;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0.24em;
+  border-radius: 16px;
+  background: var(--tick-board, #111111);
+  font-size: var(--tick-digit-size);
+  font-weight: 500;
+  font-family: var(--tactile-font-digits);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  line-height: 1;
+  color: var(--tick-digit, #f4f4f4);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tick-digits {
+  display: flex;
+  align-items: center;
+  gap: 0.07em;
+}
+
+.tick-window {
+  position: relative;
+  width: var(--tick-window-w);
+  height: var(--tick-window-h);
+  perspective: 4em;
+}
+
+/* The hinge. */
+.tick-window::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.5px);
+  height: 1px;
+  background: var(--tick-board, #000000);
+}
+
+.tick-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: var(--tick-flap, #232426);
+  backface-visibility: hidden;
+}
+
+.tick-half > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tick-half[data-half="top"] {
+  top: 0;
+  border-radius: 0.14em 0.14em 0 0;
+  transform-origin: bottom;
+}
+
+.tick-half[data-half="top"] > span {
+  top: 0;
+}
+
+.tick-half[data-half="bottom"] {
+  bottom: 0;
+  border-radius: 0 0 0.14em 0.14em;
+  transform-origin: top;
+}
+
+.tick-half[data-half="bottom"] > span {
+  bottom: 0;
+}
+
+.tick-colon {
+  width: 0.24em;
+  text-align: center;
+  color: var(--tick-digit, #8a8b8f);
+  opacity: 0.55;
+  transform: translateY(-0.05em);
+}
+
+/* A falling leaf rests out of sight, folded away. */
+.tick-half[data-leaf="falling"] {
+  transform: rotateX(-90deg);
+}
+
+.tick-display[data-long="true"] {
+  --tick-digit-size: min(52px, 10vw);
+}
+
+.tick-compact .tick-display {
+  --tick-digit-size: min(40px, 8vw);
+}
+
+.tick-turner {
+  max-width: 100%;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 12px;
+}
+
+.tick-turner:active {
+  cursor: grabbing;
+}
+
+/* Colour pairings. Classic has none: it follows `fill` and your own tokens. */
+[data-theme][data-tick-color="oxblood"] {
+  --tactile-card: #f1e9dc;
+  --tactile-ink: #4a1620;
+  --tactile-muted: #7a3a42;
+  --tactile-soft: #e5d9c8;
+  --tactile-line: #d9cab6;
+  --tactile-focus: #4a1620;
+  --tick-board: #4a1620;
+  --tick-flap: #5b1f2a;
+  --tick-digit: #f3dfc4;
+}
+
+[data-theme][data-tick-color="teal"] {
+  --tactile-card: #0f2a2e;
+  --tactile-ink: #f2b48a;
+  --tactile-muted: #8fb0b0;
+  --tactile-soft: #17393f;
+  --tactile-line: #24484d;
+  --tactile-focus: #f2b48a;
+  --tick-board: #081a1d;
+  --tick-flap: #12363b;
+  --tick-digit: #f2b48a;
+}
+
+[data-theme][data-tick-color="aubergine"] {
+  --tactile-card: #2a1b2e;
+  --tactile-ink: #cfe0a8;
+  --tactile-muted: #b29bbb;
+  --tactile-soft: #3a2640;
+  --tactile-line: #4b3452;
+  --tactile-focus: #cfe0a8;
+  --tick-board: #170e1a;
+  --tick-flap: #3a2640;
+  --tick-digit: #cfe0a8;
+}
+
+[data-theme][data-tick-color="olive"] {
+  --tactile-card: #ece8da;
+  --tactile-ink: #3b3d24;
+  --tactile-muted: #62613f;
+  --tactile-soft: #dfdac7;
+  --tactile-line: #d2ccb6;
+  --tactile-focus: #3b3d24;
+  --tick-board: #3b3d24;
+  --tick-flap: #484a2c;
+  --tick-digit: #ece6cf;
+}
+
+[data-theme][data-tick-color="midnight"] {
+  --tactile-card: #141a2e;
+  --tactile-ink: #e6cf9c;
+  --tactile-muted: #989db8;
+  --tactile-soft: #1f2742;
+  --tactile-line: #2c3454;
+  --tactile-focus: #e6cf9c;
+  --tick-board: #0a0e1c;
+  --tick-flap: #1d2540;
+  --tick-digit: #e6cf9c;
+}
+
+[data-theme][data-tick-color="clay"] {
+  --tactile-card: #dfe6ec;
+  --tactile-ink: #8a3f2a;
+  --tactile-muted: #4f6070;
+  --tactile-soft: #cfd9e2;
+  --tactile-line: #bfcbd6;
+  --tactile-focus: #8a3f2a;
+  --tick-board: #9a4a32;
+  --tick-flap: #a6513a;
+  --tick-digit: #fbf5ee;
+}
