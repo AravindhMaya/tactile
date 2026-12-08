@@ -8,7 +8,7 @@
       "name": "tick",
       "type": "registry:block",
       "title": "Tick",
-      "description": "A split-flap time counter.",
+      "description": "A split-flap timer you set with a dial.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "motion",
@@ -21,24 +21,29 @@
           "target": "components/tick/Tick.tsx"
         },
         {
-          "path": "registry/tick/DigitalCounter.tsx",
+          "path": "registry/tick/FlipDisplay.tsx",
           "type": "registry:component",
-          "target": "components/tick/DigitalCounter.tsx"
+          "target": "components/tick/FlipDisplay.tsx"
         },
         {
-          "path": "registry/tick/DigitalCounter.css",
-          "type": "registry:file",
-          "target": "components/tick/DigitalCounter.css"
-        },
-        {
-          "path": "registry/tick/Controls.tsx",
+          "path": "registry/tick/ArcTurner.tsx",
           "type": "registry:component",
-          "target": "components/tick/Controls.tsx"
+          "target": "components/tick/ArcTurner.tsx"
         },
         {
-          "path": "registry/tick/time.ts",
+          "path": "registry/tick/turner.ts",
           "type": "registry:lib",
-          "target": "components/tick/time.ts"
+          "target": "components/tick/turner.ts"
+        },
+        {
+          "path": "registry/tick/useAudio.ts",
+          "type": "registry:hook",
+          "target": "components/tick/useAudio.ts"
+        },
+        {
+          "path": "registry/tick/tick.css",
+          "type": "registry:file",
+          "target": "components/tick/tick.css"
         }
       ],
       "meta": {

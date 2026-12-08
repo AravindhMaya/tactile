@@ -1,7 +1,7 @@
-/* Tick — split-flap display. Each digit is its own flap, 0–9 (or 0–5). The board is black in both themes. */
+/* Tick: split-flap board (black in both themes) and the arc turner. */
 
 .tick-display {
-  --tick-digit-size: min(48px, 9vw);
+  --tick-digit-size: min(64px, 12vw);
   --tick-window-w: 0.74em;
   --tick-window-h: 1.32em;
 
@@ -19,14 +19,9 @@
   font-feature-settings: "tnum" 1;
   line-height: 1;
   color: #f4f4f4;
-  outline: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-}
-
-.tick-display:focus-visible {
-  box-shadow: 0 0 0 2px var(--tactile-focus);
 }
 
 .tick-digits {
@@ -40,15 +35,6 @@
   width: var(--tick-window-w);
   height: var(--tick-window-h);
   perspective: 4em;
-  touch-action: none;
-}
-
-.tick-window[data-editable="true"] {
-  cursor: ns-resize;
-}
-
-.tick-window[data-editable="true"]:hover .tick-half {
-  background: #2e2f32;
 }
 
 /* The hinge. */
@@ -103,29 +89,6 @@
   bottom: 0;
 }
 
-/* Focused column marker for keyboard use. */
-.tick-window::after {
-  content: "";
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  z-index: 2;
-  bottom: 3px;
-  height: 3px;
-  border-radius: 2px;
-  background: #f4f4f4;
-  opacity: 0;
-  transition: opacity 120ms ease;
-}
-
-.tick-window[data-focused="true"][data-editable="true"]::after {
-  opacity: 0.85;
-}
-
-.tick-window[data-focused="true"][data-editable="false"]::after {
-  opacity: 0.2;
-}
-
 .tick-colon {
   width: 0.24em;
   text-align: center;
@@ -133,28 +96,20 @@
   transform: translateY(-0.05em);
 }
 
-/* Colour fuse under the digits: one flap per slice of time left. */
-.tick-fuse {
-  display: grid;
-  grid-template-columns: repeat(15, 1fr);
-  gap: 3px;
-  margin-top: 0.18em;
+.tick-compact .tick-display {
+  --tick-digit-size: min(40px, 9vw);
 }
 
-.tick-fuse > span {
-  height: 12px;
-  border-radius: 3px;
-  background: #232426;
-  transition: transform 240ms ease, background-color 0ms 120ms;
+.tick-turner {
+  max-width: 100%;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 12px;
 }
 
-.tick-fuse > span[data-on="false"] {
-  transform: rotateX(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tick-window::after,
-  .tick-fuse > span {
-    transition: none;
-  }
+.tick-turner:active {
+  cursor: grabbing;
 }

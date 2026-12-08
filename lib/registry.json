@@ -11,12 +11,12 @@
       "tile": {
         "height": 480
       },
-      "description": "A split-flap time counter.",
-      "longDescription": "Timer, stopwatch and clock on a split-flap board. Numbers flip over leaf by leaf, a row of coloured flaps turns off as time runs out, and in Timer mode you can drag a digit up or down to set the time.",
+      "description": "A split-flap timer you set with a dial.",
+      "longDescription": "A countdown on a split-flap board. Turn the arc dial under it to set the minutes: flick it and it glides, then settles. Numbers flip over leaf by leaf.",
       "howItWorks": [
-        "Each digit is one flap with four halves: the next number's top and the current number's bottom stay still, and a leaf falls between them. Every column keeps an ever-growing position; its whole part picks the number and its fraction is how far the leaf has fallen. Only numbers are printed, 0–9 (0–5 for the tens of minutes and seconds).",
-        "When the time changes, only the columns that changed flip, units first, each waiting the Stagger time after the one to its right. A Motion spring drives the position; Bounce sets how far the leaf overshoots before it settles. Under the digits, 15 coloured flaps turn off as the timer runs down (for clock and stopwatch, as the minute passes).",
-        "In Timer mode, dragging a digit turns its leaf with the pointer and commits a step every digit-height. Hold it away from where you grabbed it and, after 380 ms, it repeats on its own, faster and faster. ArrowUp / ArrowDown do the same for the focused column, Space starts and pauses, R resets. With prefers-reduced-motion on, digits change instantly with no flash or beep."
+        "Each digit is one flap with four halves: the next number's top and the current number's bottom stay still, and a leaf falls between them. A Motion spring drives it; Bounce sets the overshoot and Stagger the wait between columns, units first.",
+        "The dial is the top of a large hidden circle drawn in SVG. Dragging moves it one minute every 10px. A flick keeps gliding with friction, then eases onto a whole minute, from 0 to 99.",
+        "Turning the dial stops the countdown and sets a new time. Arrow keys turn it by 1 minute, Page Up and Page Down by 5, Space starts and pauses, R resets. With prefers-reduced-motion on, numbers change instantly with no glide or beep."
       ],
       "presets": [
         {
@@ -60,24 +60,29 @@
           "type": "registry:component"
         },
         {
-          "source": "components/DigitalCounter.tsx",
-          "target": "components/tick/DigitalCounter.tsx",
+          "source": "blocks/tick/FlipDisplay.tsx",
+          "target": "components/tick/FlipDisplay.tsx",
           "type": "registry:component"
         },
         {
-          "source": "components/DigitalCounter.css",
-          "target": "components/tick/DigitalCounter.css",
-          "type": "registry:file"
-        },
-        {
-          "source": "components/Controls.tsx",
-          "target": "components/tick/Controls.tsx",
+          "source": "blocks/tick/ArcTurner.tsx",
+          "target": "components/tick/ArcTurner.tsx",
           "type": "registry:component"
         },
         {
-          "source": "lib/time.ts",
-          "target": "components/tick/time.ts",
+          "source": "blocks/tick/turner.ts",
+          "target": "components/tick/turner.ts",
           "type": "registry:lib"
+        },
+        {
+          "source": "blocks/tick/useAudio.ts",
+          "target": "components/tick/useAudio.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/tick/tick.css",
+          "target": "components/tick/tick.css",
+          "type": "registry:file"
         }
       ],
       "props": [
@@ -125,7 +130,7 @@
           "name": "sound",
           "type": "boolean",
           "default": false,
-          "description": "Soft tick on every change.",
+          "description": "Soft click on every change.",
           "control": {
             "kind": "switch",
             "label": "Sound",
@@ -181,28 +186,22 @@
           }
         },
         {
-          "name": "defaultMode",
-          "type": "\"clock\" | \"stopwatch\" | \"timer\"",
-          "default": "timer",
-          "description": "Mode shown first."
+          "name": "defaultMinutes",
+          "type": "number",
+          "default": 5,
+          "description": "Minutes set at the start, 0–99."
         },
         {
           "name": "autoStart",
           "type": "boolean",
           "default": false,
-          "description": "Start the stopwatch or timer as soon as it appears."
+          "description": "Start counting down as soon as it appears."
         },
         {
           "name": "compact",
           "type": "boolean",
           "default": false,
           "description": "Smaller digits, for cards and tight spaces."
-        },
-        {
-          "name": "showModes",
-          "type": "boolean",
-          "default": true,
-          "description": "Show the Clock / Stopwatch / Timer tabs."
         },
         {
           "name": "keyboard",
@@ -214,7 +213,7 @@
           "name": "showHint",
           "type": "boolean",
           "default": false,
-          "description": "Show the drag hint under the card."
+          "description": "Rock the dial gently until it is first turned."
         },
         {
           "name": "className",
@@ -255,7 +254,7 @@
         }
       },
       "keyboard": "Full support: arrows, Space, R",
-      "reducedMotion": "Respected: no roll, flash or beep"
+      "reducedMotion": "Respected: no flip, glide or beep"
     },
     {
       "name": "Time Killer",

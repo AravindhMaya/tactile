@@ -15,62 +15,6 @@ mkdirSync(outDir, { recursive: true });
 const ITEM_SCHEMA = "https://ui.shadcn.com/schema/registry-item.json";
 const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json";
 
-// Shared range-input styles that Tick's sliders use.
-const RANGE_CSS = {
-  ".tick-range": {
-    "-webkit-appearance": "none",
-    appearance: "none",
-    width: "100%",
-    height: "24px",
-    background: "transparent",
-    cursor: "pointer",
-  },
-  ".tick-range::-webkit-slider-runnable-track": {
-    height: "4px",
-    "border-radius": "999px",
-    background: "linear-gradient(to right, var(--tactile-ink) var(--fill, 50%), var(--tactile-line) var(--fill, 50%))",
-  },
-  ".tick-range::-webkit-slider-thumb": {
-    "-webkit-appearance": "none",
-    width: "18px",
-    height: "18px",
-    "margin-top": "-7px",
-    "border-radius": "50%",
-    background: "var(--tactile-card)",
-    border: "2px solid var(--tactile-ink)",
-  },
-  ".tick-range::-moz-range-track": { height: "4px", "border-radius": "999px", background: "var(--tactile-line)" },
-  ".tick-range::-moz-range-progress": { height: "4px", "border-radius": "999px", background: "var(--tactile-ink)" },
-  ".tick-range::-moz-range-thumb": {
-    width: "14px",
-    height: "14px",
-    "border-radius": "50%",
-    background: "var(--tactile-card)",
-    border: "2px solid var(--tactile-ink)",
-  },
-  ".tactile-compact .tick-display": { "--tick-digit-size": "min(36px, 8vw)" },
-  '.tactile-compact [aria-label="Mode"] button > span': {
-    position: "absolute",
-    width: "1px",
-    height: "1px",
-    overflow: "hidden",
-    "clip-path": "inset(50%)",
-    "white-space": "nowrap",
-  },
-  '.tactile-compact [aria-label="Mode"] button': { "padding-inline": "18px" },
-  "@media (max-width: 520px)": {
-    '.tick-root [aria-label="Mode"] button > span': {
-      position: "absolute",
-      width: "1px",
-      height: "1px",
-      overflow: "hidden",
-      "clip-path": "inset(50%)",
-      "white-space": "nowrap",
-    },
-    '.tick-root [aria-label="Mode"] button': { "padding-inline": "18px" },
-  },
-};
-
 /**
  * The block's files are installed side by side in one folder, so rewrite
  * project-alias imports ("@/components/X", "@/lib/X") to relative ones.
@@ -109,7 +53,6 @@ function buildItem(block, withContent) {
     item.css = {
       ':root, [data-theme="light"]': { ...prefix(block.tokens.light), "color-scheme": "light" },
       '[data-theme="dark"]': { ...prefix(block.tokens.dark), "color-scheme": "dark" },
-      ...(block.slug === "tick" ? RANGE_CSS : {}),
     };
   }
   return item;
