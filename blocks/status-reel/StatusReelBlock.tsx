@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Fleet, HeaderChat } from "./Scenes";
 import StatusLabel from "./StatusLabel";
 import StatusReel from "./StatusReel";
 import { STATES, type StatusState } from "./states";
@@ -9,12 +10,10 @@ interface Props {
   fill?: "light" | "dark";
   shimmer?: boolean;
   sound?: boolean;
-  /** "label" shows the single status line, as it sits in a chat. */
-  view?: "reel" | "label";
+  /** "fleet" and "header" are the product screens in the In context tab. */
+  view?: "reel" | "fleet" | "header";
   compact?: boolean;
 }
-
-const RUN: StatusState[] = ["queued", "thinking", "working", "responding", "completed"];
 
 /** Demo only: moves through a list of states. */
 function useCycle(states: readonly StatusState[], playing: boolean) {
@@ -28,17 +27,19 @@ function useCycle(states: readonly StatusState[], playing: boolean) {
 }
 
 export default function StatusReelBlock({ fill, shimmer = true, sound = true, view = "reel", compact = false }: Props) {
-  const [stopped, setStopped] = useState(false);
-  const single = view === "label" || compact;
-  const state = useCycle(view === "label" ? RUN : STATES, single && !stopped);
+  const state = useCycle(STATES, compact);
+
+  if (view !== "reel") {
+    return (
+      <div data-theme={fill} className="h-full w-full min-w-0 text-tactile-ink">
+        {view === "fleet" ? <Fleet shimmer={shimmer} /> : <HeaderChat shimmer={shimmer} />}
+      </div>
+    );
+  }
 
   return (
-    <div data-theme={fill} className={`flex w-full min-w-0 text-tactile-ink ${view === "label" ? "justify-start" : "justify-center"} ${compact ? "" : "items-center self-stretch"}`}>
-      {single ? (
-        <StatusLabel state={stopped ? "stopped" : state} variant={view === "label" ? "plain" : "pill"} shimmer={shimmer} onStop={view === "label" ? () => setStopped(true) : undefined} announce={false} />
-      ) : (
-        <StatusReel shimmer={shimmer} sound={sound} />
-      )}
+    <div data-theme={fill} className={`flex w-full min-w-0 justify-center text-tactile-ink ${compact ? "" : "items-center self-stretch"}`}>
+      {compact ? <StatusLabel state={state} shimmer={shimmer} announce={false} /> : <StatusReel shimmer={shimmer} sound={sound} />}
     </div>
   );
 }

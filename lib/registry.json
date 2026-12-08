@@ -3586,34 +3586,22 @@
       "presets": [],
       "contexts": [
         {
-          "scene": "chat",
-          "title": "In a chat",
-          "description": "A plain line under the message, in the agent's voice. Hold it to stop.",
+          "scene": "app",
+          "title": "A fleet of agents",
+          "description": "Scan one column to see who is working, who failed and who needs you. Hold a running one to stop it.",
           "props": {
-            "view": "label",
-            "compact": true
+            "view": "fleet"
           },
-          "app": {
-            "title": "Research agent",
-            "subtitle": "Q4 report"
-          },
-          "lead": "Summarise this quarter.",
-          "reply": "Reading the files now."
+          "heading": "Agents",
+          "caption": "6 in this workspace"
         },
         {
-          "scene": "phone",
+          "scene": "app-phone",
           "title": "On a phone",
-          "description": "Same line, with a 44px area for a thumb.",
+          "description": "The state sits under the agent's name, out of the way of the conversation.",
           "props": {
-            "view": "label",
-            "compact": true
-          },
-          "app": {
-            "title": "Research agent",
-            "subtitle": "Q4 report"
-          },
-          "lead": "Summarise this quarter.",
-          "reply": "Reading the files now."
+            "view": "header"
+          }
         }
       ],
       "keyboard": "Full support: arrows turn the dial; hold Space or Enter to stop",
@@ -3674,6 +3662,11 @@
           "source": "blocks/status-reel/status.css",
           "target": "components/status-reel/status.css",
           "type": "registry:file"
+        },
+        {
+          "source": "blocks/status-reel/Scenes.tsx",
+          "target": "components/status-reel/Scenes.tsx",
+          "type": "registry:component"
         }
       ],
       "props": [

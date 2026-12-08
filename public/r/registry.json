@@ -698,6 +698,11 @@
           "path": "registry/status-reel/status.css",
           "type": "registry:file",
           "target": "components/status-reel/status.css"
+        },
+        {
+          "path": "registry/status-reel/Scenes.tsx",
+          "type": "registry:component",
+          "target": "components/status-reel/Scenes.tsx"
         }
       ],
       "meta": {

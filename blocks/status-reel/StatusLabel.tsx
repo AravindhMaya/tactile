@@ -44,7 +44,7 @@ export default function StatusLabel({ state: raw, variant = "pill", label, shimm
   const text = label?.trim() || fallback;
   const seconds = useSeconds(live && timerAfter !== false, state);
   const stoppable = Boolean(onStop) && live;
-  const { holding, armed, handlers } = useHold(onStop, state);
+  const { holding, armed, handlers } = useHold(onStop, live ? "live" : state);
   const content = useRef<HTMLSpanElement>(null);
   const [width, setWidth] = useState<number>();
 
