@@ -9,8 +9,14 @@ import { clampMinutes } from "./turner";
 import { useAudio } from "./useAudio";
 import "./tick.css";
 
+const DARK_COLOURS: TickColor[] = ["teal", "aubergine", "midnight"];
+
+export type TickColor = "oxblood" | "teal" | "aubergine" | "olive" | "midnight" | "clay" | "classic";
+
 export interface TickProps {
-  /** Colour scheme of the card. */
+  /** Colour pairing. "classic" is black and white and follows `fill`. */
+  color?: TickColor;
+  /** Light or dark card, for the classic colour. */
   fill?: "light" | "dark";
   /** Thin border around the card. */
   stroke?: boolean;
@@ -36,6 +42,7 @@ export interface TickProps {
 }
 
 export default function Tick({
+  color = "oxblood",
   fill = "light",
   stroke = false,
   bounce = 45,
@@ -133,7 +140,10 @@ export default function Tick({
   }, [keyboard, handleKey]);
 
   return (
-    <div data-theme={fill} className={`flex justify-center ${className}`} onKeyDown={keyboard === "self" ? handleKey : undefined}>
+    <div
+      data-theme={color === "classic" ? fill : DARK_COLOURS.includes(color) ? "dark" : "light"}
+      data-tick-color={color}
+      className={`flex justify-center ${className}`} onKeyDown={keyboard === "self" ? handleKey : undefined}>
       <section
         aria-label="Tick"
         className={`@container flex w-full max-w-[400px] flex-col items-center gap-4 rounded-[32px] border bg-tick-card text-tick-ink ${

@@ -87,10 +87,50 @@
       ],
       "props": [
         {
+          "name": "color",
+          "type": "\"oxblood\" | \"teal\" | \"aubergine\" | \"olive\" | \"midnight\" | \"clay\" | \"classic\"",
+          "default": "oxblood",
+          "description": "Colour pairing. Classic is black and white and follows fill.",
+          "control": {
+            "kind": "switch",
+            "label": "Colour",
+            "options": [
+              {
+                "value": "oxblood",
+                "label": "Oxblood"
+              },
+              {
+                "value": "teal",
+                "label": "Ink teal"
+              },
+              {
+                "value": "aubergine",
+                "label": "Aubergine"
+              },
+              {
+                "value": "olive",
+                "label": "Olive"
+              },
+              {
+                "value": "midnight",
+                "label": "Midnight"
+              },
+              {
+                "value": "clay",
+                "label": "Clay"
+              },
+              {
+                "value": "classic",
+                "label": "Classic"
+              }
+            ]
+          }
+        },
+        {
           "name": "fill",
           "type": "\"light\" | \"dark\"",
           "default": "light",
-          "description": "Colour scheme of the card.",
+          "description": "Light or dark card, for the Classic colour.",
           "control": {
             "kind": "switch",
             "label": "Fill",
@@ -103,7 +143,10 @@
                 "value": "dark",
                 "label": "Dark"
               }
-            ]
+            ],
+            "when": {
+              "color": "classic"
+            }
           }
         },
         {

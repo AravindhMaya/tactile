@@ -18,7 +18,7 @@ By hand: `npm install motion lucide-react`, copy the files in this folder (not t
 import Tick from "@/components/tick/Tick";
 
 export default function Page() {
-  return <Tick fill="dark" defaultMinutes={25} />;
+  return <Tick color="midnight" defaultMinutes={25} />;
 }
 ```
 
@@ -26,7 +26,8 @@ export default function Page() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `fill` | `"light" \| "dark"` | `"light"` | Colour scheme of the card. |
+| `color` | `"oxblood" \| "teal" \| "aubergine" \| "olive" \| "midnight" \| "clay" \| "classic"` | `"oxblood"` | Colour pairing. Classic is black and white and follows fill. |
+| `fill` | `"light" \| "dark"` | `"light"` | Light or dark card, for the Classic colour. |
 | `stroke` | `boolean` | `false` | Thin border around the card. |
 | `sound` | `boolean` | `false` | Soft click on every change. |
 | `bounce` | `number` | `45` | How lively a flap lands. 0 lands dead, 100 overshoots well past. |
