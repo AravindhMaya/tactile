@@ -9,6 +9,7 @@ interface Props {
   fill?: "light" | "dark";
   shimmer?: boolean;
   sound?: boolean;
+  radius?: number;
   /** "label" shows the single status line, as it sits in a chat. */
   view?: "reel" | "label";
   compact?: boolean;
@@ -27,7 +28,7 @@ function useCycle(states: readonly StatusState[], playing: boolean) {
   return states[index % states.length] ?? "working";
 }
 
-export default function StatusReelBlock({ fill, shimmer = true, sound = true, view = "reel", compact = false }: Props) {
+export default function StatusReelBlock({ fill, shimmer = true, sound = true, radius = 999, view = "reel", compact = false }: Props) {
   const [stopped, setStopped] = useState(false);
   const single = view === "label" || compact;
   const state = useCycle(view === "label" ? RUN : STATES, single && !stopped);
@@ -37,7 +38,7 @@ export default function StatusReelBlock({ fill, shimmer = true, sound = true, vi
       {single ? (
         <StatusLabel state={stopped ? "stopped" : state} variant={view === "label" ? "plain" : "pill"} shimmer={shimmer} onStop={view === "label" ? () => setStopped(true) : undefined} announce={false} />
       ) : (
-        <StatusReel shimmer={shimmer} sound={sound} />
+        <StatusReel shimmer={shimmer} sound={sound} radius={radius} />
       )}
     </div>
   );

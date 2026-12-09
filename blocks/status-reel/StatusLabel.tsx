@@ -8,6 +8,8 @@ import "./status.css";
 
 export interface StatusLabelProps {
   state: StatusState;
+  /** Corner radius in px. The default is a full pill. */
+  radius?: number;
   /** "plain" has no pill: icon and words, to sit in a message as the agent's own line. */
   variant?: "pill" | "plain";
   /** Your own wording, e.g. "Reading files". */
@@ -38,7 +40,7 @@ function useSeconds(running: boolean, resetKey: string) {
 }
 
 /** One pill that says what the agent is doing. It stretches to fit each state. */
-export default function StatusLabel({ state: raw, variant = "pill", label, shimmer = true, timerAfter = 10, settle = true, onStop, announce = true, className = "" }: StatusLabelProps) {
+export default function StatusLabel({ state: raw, variant = "pill", radius = 999, label, shimmer = true, timerAfter = 10, settle = true, onStop, announce = true, className = "" }: StatusLabelProps) {
   const state = toState(raw);
   const { tone, live, label: fallback } = STATUS[state];
   const text = label?.trim() || fallback;
@@ -65,7 +67,7 @@ export default function StatusLabel({ state: raw, variant = "pill", label, shimm
       {live && timerAfter !== false && seconds >= timerAfter && <span className="sr-time">{elapsed(seconds)}</span>}
     </span>
   );
-  const shared = { className: `sr-pill ${className}`, "data-tone": tone, "data-variant": variant, "data-settle": settle && state === "completed", style: { width } };
+  const shared = { className: `sr-pill ${className}`, "data-tone": tone, "data-variant": variant, "data-settle": settle && state === "completed", style: { width, borderRadius: variant === "pill" ? Math.max(0, radius) : undefined } };
 
   return (
     <span className="sr-label">

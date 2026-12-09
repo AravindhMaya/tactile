@@ -18,12 +18,14 @@ export interface StatusReelProps {
   onChange?: (state: StatusState) => void;
   shimmer?: boolean;
   sound?: boolean;
+  /** Corner radius of each label, in px. */
+  radius?: number;
 }
 
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Every state on a drum, turned by an upright dial. */
-export default function StatusReel({ defaultState = "working", onChange, shimmer = true, sound = true }: StatusReelProps) {
+export default function StatusReel({ defaultState = "working", onChange, shimmer = true, sound = true, radius }: StatusReelProps) {
   const last = STATES.length - 1;
   const [position, setPosition] = useState(() => Math.max(0, STATES.indexOf(defaultState)));
   const glide = useRef<Glide>({ position, speed: 0, target: null });
@@ -101,7 +103,7 @@ export default function StatusReel({ defaultState = "working", onChange, shimmer
       <div className="sr-drum" aria-hidden="true">
         {STATES.map((item, i) => (
           <div key={item} className="sr-slot" data-active={i === active} style={place(i - position)}>
-            <StatusLabel state={item} shimmer={shimmer} timerAfter={false} settle={false} announce={false} />
+            <StatusLabel state={item} shimmer={shimmer} radius={radius} timerAfter={false} settle={false} announce={false} />
           </div>
         ))}
       </div>

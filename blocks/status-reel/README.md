@@ -28,6 +28,7 @@ import StatusLabel from "@/components/status-reel/StatusLabel";
 | Prop | Type | Default |
 | --- | --- | --- |
 | `state` | `"queued" \| "thinking" \| "working" \| "responding" \| "needs-input" \| "completed" \| "failed" \| "retrying" \| "paused" \| "stopped"` | required |
+| `radius` | `number` (px) | `999`, a full pill |
 | `variant` | `"pill" \| "plain"` | `"pill"` |
 | `label` | `string` | the state's name |
 | `shimmer` | `boolean` | `true` |

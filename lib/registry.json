@@ -3736,6 +3736,34 @@
               }
             ]
           }
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "default": 999,
+          "description": "Corner radius of the labels in px. 999 is a full pill.",
+          "control": {
+            "kind": "switch",
+            "label": "Corners",
+            "options": [
+              {
+                "value": 4,
+                "label": "Square"
+              },
+              {
+                "value": 12,
+                "label": "Soft"
+              },
+              {
+                "value": 22,
+                "label": "Round"
+              },
+              {
+                "value": 999,
+                "label": "Pill"
+              }
+            ]
+          }
         }
       ],
       "tokens": {
