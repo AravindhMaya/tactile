@@ -10,6 +10,7 @@ import Lookup from "./lookup/Lookup";
 import VoiceEdgeBlock from "./voice-edge/VoiceEdgeBlock";
 import ApprovalBarBlock from "./approval-bar/ApprovalBarBlock";
 import StatusReelBlock from "./status-reel/StatusReelBlock";
+import AnswerBlock from "./answer/AnswerBlock";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const blockComponents: Record<string, ComponentType<any>> = {
@@ -23,4 +24,5 @@ export const blockComponents: Record<string, ComponentType<any>> = {
   "voice-edge": VoiceEdgeBlock,
   "approval-bar": ApprovalBarBlock,
   "status-reel": StatusReelBlock,
+  answer: AnswerBlock,
 };

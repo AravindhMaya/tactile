@@ -707,6 +707,86 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "answer",
+      "type": "registry:block",
+      "title": "Answer",
+      "description": "An agent's answer that shows where every claim came from, what it used, and what to do next.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/answer/Answer.tsx",
+          "type": "registry:component",
+          "target": "components/answer/Answer.tsx"
+        },
+        {
+          "path": "registry/answer/SourcePill.tsx",
+          "type": "registry:component",
+          "target": "components/answer/SourcePill.tsx"
+        },
+        {
+          "path": "registry/answer/Detail.tsx",
+          "type": "registry:component",
+          "target": "components/answer/Detail.tsx"
+        },
+        {
+          "path": "registry/answer/Footer.tsx",
+          "type": "registry:component",
+          "target": "components/answer/Footer.tsx"
+        },
+        {
+          "path": "registry/answer/SourceCard.tsx",
+          "type": "registry:component",
+          "target": "components/answer/SourceCard.tsx"
+        },
+        {
+          "path": "registry/answer/StatusLine.tsx",
+          "type": "registry:component",
+          "target": "components/answer/StatusLine.tsx"
+        },
+        {
+          "path": "registry/answer/Favicon.tsx",
+          "type": "registry:component",
+          "target": "components/answer/Favicon.tsx"
+        },
+        {
+          "path": "registry/answer/AnswerBlock.tsx",
+          "type": "registry:component",
+          "target": "components/answer/AnswerBlock.tsx"
+        },
+        {
+          "path": "registry/answer/logic.ts",
+          "type": "registry:lib",
+          "target": "components/answer/logic.ts"
+        },
+        {
+          "path": "registry/answer/types.ts",
+          "type": "registry:lib",
+          "target": "components/answer/types.ts"
+        },
+        {
+          "path": "registry/answer/samples.ts",
+          "type": "registry:lib",
+          "target": "components/answer/samples.ts"
+        },
+        {
+          "path": "registry/answer/answer.css",
+          "type": "registry:file",
+          "target": "components/answer/answer.css"
+        }
+      ],
+      "meta": {
+        "agentState": "Streaming",
+        "gesture": "Hover",
+        "added": "2026-12-08",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

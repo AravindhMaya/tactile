@@ -13,6 +13,7 @@ import Lookup from "@/blocks/lookup/Lookup";
 import Layer from "@/blocks/lookup/LookupLayer";
 import Label from "@/blocks/status-reel/StatusLabel";
 import Reel from "@/blocks/status-reel/StatusReel";
+import Answer from "@/blocks/answer/Answer";
 const long = "supercalifragilistic".repeat(15);
 const base = { icon: "code", title: long, meta: long, verb: "Run", risk: "low" } as const;
 const CASES: Record<string, ReactNode> = {
@@ -42,6 +43,11 @@ const CASES: Record<string, ReactNode> = {
   "label-bad": <Label state={"nope" as never} label="" />,
   "label-long": <Label state="working" label={long} onStop={() => {}} />,
   "reel-bad": <Reel defaultState={"nope" as never} />,
+  "answer-empty": <Answer sentences={[]} />,
+  "answer-bad": <Answer sentences={[null, 5, { text: 3 }, { text: "Fine.", sources: "no" }, { text: "Odd.", sources: [null, { title: 1, url: 2 }] }] as never} status={"nope" as never} blur={NaN} tailWords={-4} />,
+  "answer-long": <Answer sentences={[{ text: long, sources: [{ title: long, url: `https://${long}.example/x`, siteName: long, date: long, passage: long, match: long, icon: null }, { title: "", url: "javascript:alert(1)", passage: "x", match: "nope", icon: "javascript:x" }] }, { text: "No source here." }]} status="writing" statusText={long} onStop={() => {}} />,
+  "answer-apps": <Answer sentences={[{ text: long, sources: [{ title: long, url: "https://a.example", origin: "you", read: long }] }, { text: "No source." }]} status="done" connected={[null, { name: long, state: "off", note: long }, { name: "X", state: "nope" }, 4] as never} actions={[null, { label: long }, { label: "", onClick: () => {} }, { label: "Go", href: "javascript:alert(1)" }] as never} checked={long} onConnect={() => {}} />,
+  "answer-cutoff": <Answer sentences={[{ text: "Half an answer, then", calculated: long }]} status="cutoff" />,
 };
 class Catch extends Component<{ children: ReactNode }, { e?: string }> {
   state: { e?: string } = {};
