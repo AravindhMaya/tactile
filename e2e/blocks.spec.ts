@@ -72,3 +72,14 @@ test("voice edge: voice can be started and ended", async ({ page }) => {
   await hold.click();
   await expect(hold).toHaveAttribute("aria-pressed", "true");
 });
+
+test("status reel: arrow keys turn the dial", async ({ page }) => {
+  const main = await open(page, "status-reel");
+  const dial = main.getByRole("slider", { name: "Agent state" });
+  await expect(dial).toHaveAttribute("aria-valuetext", "Working");
+  await dial.focus();
+  await dial.press("ArrowDown");
+  await expect(dial).toHaveAttribute("aria-valuetext", "Responding");
+  await dial.press("End");
+  await expect(dial).toHaveAttribute("aria-valuetext", "Stopped");
+});

@@ -24,6 +24,9 @@ const CASES = [
   "killer-long",
   "lookup-empty",
   "layer-empty",
+  "label-bad",
+  "label-long",
+  "reel-bad",
 ];
 
 for (const id of CASES) {

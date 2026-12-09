@@ -1,0 +1,59 @@
+/* Status label and reel. */
+.sr-label { display: inline-flex; max-width: 100%; min-width: 0; }
+.sr-pill {
+  --sr-tone: var(--tactile-ink);
+  position: relative; display: inline-flex; max-width: 100%; height: 44px; overflow: hidden; box-sizing: content-box;
+  border: 0; border-radius: 999px; padding: 0 18px; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap;
+  color: var(--sr-tone); background: color-mix(in srgb, var(--sr-tone) 12%, var(--tactile-card));
+  transition: width 0.45s cubic-bezier(0.3, 1.4, 0.5, 1), color 0.4s, background-color 0.4s;
+}
+.sr-pill[data-tone="quiet"] { --sr-tone: var(--tactile-muted); }
+.sr-pill[data-tone="attention"] { --sr-tone: light-dark(#8a5700, #e0a85c); }
+.sr-pill[data-tone="success"] { --sr-tone: light-dark(#23703a, #8fcf9b); }
+.sr-pill[data-tone="danger"] { --sr-tone: light-dark(#ad2f29, #e8908a); }
+.sr-pill[data-settle="true"] { animation: sr-settle 0.6s 2s forwards; }
+button.sr-pill { cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+/* No pill: the padding is cancelled by the margin, so the icon lines up with the message text. */
+.sr-pill[data-variant="plain"] { margin: 0 -12px; padding: 0 12px; background: transparent; }
+.sr-pill[data-variant="plain"][data-settle="true"] { animation-name: sr-settle-plain; }
+.sr-content { position: relative; display: inline-flex; align-items: center; gap: 9px; width: max-content; height: 100%; }
+.sr-text { max-width: min(220px, 52vw); overflow: hidden; text-overflow: ellipsis; animation: sr-rise 0.3s; }
+.sr-time { font-variant-numeric: tabular-nums; opacity: 0.65; }
+.sr-fill { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; background: color-mix(in srgb, #e5554d 28%, transparent); transition: transform linear; }
+.sr-fill[data-holding="true"] { transform: scaleX(1); }
+.sr-icon { flex: none; width: 16px; height: 16px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sr-spin, .sr-breathe { transform-origin: 8px 8px; }
+.sr-spin { animation: sr-spin 0.9s linear infinite; }
+.sr-breathe { animation: sr-breathe 1.8s ease-in-out infinite; }
+.sr-bars line { transform-origin: center; animation: sr-bars 0.8s ease-in-out infinite alternate; }
+.sr-bars line:nth-child(2) { animation-delay: -0.3s; }
+.sr-bars line:nth-child(3) { animation-delay: -0.6s; }
+.sr-draw { stroke-dasharray: 24; animation: sr-draw 0.5s; }
+.sr-shimmer {
+  background: linear-gradient(90deg, var(--sr-tone) 35%, color-mix(in srgb, var(--sr-tone) 30%, transparent) 50%, var(--sr-tone) 65%) 0 0 / 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: sr-sweep 1.6s linear infinite;
+}
+
+.sr-reel { display: flex; align-items: center; width: 100%; max-width: 400px; }
+.sr-drum { position: relative; flex: 1; min-width: 0; height: 380px; overflow: hidden; perspective: 700px; }
+.sr-slot { position: absolute; inset: 168px 0 auto; display: flex; justify-content: center; backface-visibility: hidden; }
+/* Only the centre label moves. */
+.sr-slot[data-active="false"] * { animation: none !important; }
+.sr-slot[data-active="false"] .sr-shimmer { color: var(--sr-tone); background: none; }
+.sr-turner { flex: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 12px; color: var(--tactile-ink); }
+.sr-turner:active { cursor: grabbing; }
+
+@keyframes sr-spin { to { transform: rotate(360deg); } }
+@keyframes sr-breathe { 50% { transform: scale(0.6); opacity: 0.5; } }
+@keyframes sr-bars { to { transform: scaleY(0.3); } }
+@keyframes sr-draw { from { stroke-dashoffset: 24; } }
+@keyframes sr-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes sr-sweep { to { background-position: -200% 0; } }
+@keyframes sr-settle-plain { to { color: var(--tactile-muted); } }
+@keyframes sr-settle { to { color: var(--tactile-muted); background-color: var(--tactile-soft); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-label *, .sr-pill { animation: none !important; transition: none !important; }
+  .sr-pill[data-settle="true"] { color: var(--tactile-muted) !important; }
+  .sr-shimmer { color: var(--sr-tone); background: none; }
+}

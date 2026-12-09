@@ -639,6 +639,74 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "status-reel",
+      "type": "registry:block",
+      "title": "Status Reel",
+      "description": "One label for every agent state, on a reel you can turn.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/status-reel/StatusReel.tsx",
+          "type": "registry:component",
+          "target": "components/status-reel/StatusReel.tsx"
+        },
+        {
+          "path": "registry/status-reel/StatusLabel.tsx",
+          "type": "registry:component",
+          "target": "components/status-reel/StatusLabel.tsx"
+        },
+        {
+          "path": "registry/status-reel/StatusIcon.tsx",
+          "type": "registry:component",
+          "target": "components/status-reel/StatusIcon.tsx"
+        },
+        {
+          "path": "registry/status-reel/Turner.tsx",
+          "type": "registry:component",
+          "target": "components/status-reel/Turner.tsx"
+        },
+        {
+          "path": "registry/status-reel/StatusReelBlock.tsx",
+          "type": "registry:component",
+          "target": "components/status-reel/StatusReelBlock.tsx"
+        },
+        {
+          "path": "registry/status-reel/states.ts",
+          "type": "registry:lib",
+          "target": "components/status-reel/states.ts"
+        },
+        {
+          "path": "registry/status-reel/reel.ts",
+          "type": "registry:lib",
+          "target": "components/status-reel/reel.ts"
+        },
+        {
+          "path": "registry/status-reel/useHold.ts",
+          "type": "registry:hook",
+          "target": "components/status-reel/useHold.ts"
+        },
+        {
+          "path": "registry/status-reel/useClick.ts",
+          "type": "registry:hook",
+          "target": "components/status-reel/useClick.ts"
+        },
+        {
+          "path": "registry/status-reel/status.css",
+          "type": "registry:file",
+          "target": "components/status-reel/status.css"
+        }
+      ],
+      "meta": {
+        "agentState": "Thinking",
+        "gesture": "Drag",
+        "added": "2026-12-08",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

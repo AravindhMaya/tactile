@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-08",
+    "slug": "status-reel",
+    "title": "Status Reel",
+    "note": "One label for ten agent states, on a reel you turn with an upright dial. Hold the label to stop a run."
+  },
+  {
     "date": "2026-12-07",
     "slug": "approval-bar",
     "title": "Approval Bar",

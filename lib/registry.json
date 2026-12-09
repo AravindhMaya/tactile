@@ -3565,6 +3565,238 @@
           }
         ]
       }
+    },
+    {
+      "name": "Status Reel",
+      "slug": "status-reel",
+      "gesture": "Drag",
+      "agentState": "Thinking",
+      "added": "2026-12-08",
+      "tile": {
+        "height": 300
+      },
+      "description": "One label for every agent state, on a reel you can turn.",
+      "longDescription": "A status pill for ten agent states, each with its own shape and motion. Turn the upright dial to roll through them. In your app, use the single label: it stretches to fit, can shimmer, shows time on long steps and stops on a press and hold.",
+      "howItWorks": [
+        "Pass a state. The pill picks the icon, colour and wording.",
+        "In-progress states move and can shimmer. The rest stay still.",
+        "Give it onStop and a press and hold ends the run.",
+        "On the reel, drag or flick the dial; it settles on one state."
+      ],
+      "presets": [],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "In a chat",
+          "description": "A plain line under the message, in the agent's voice. Hold it to stop.",
+          "props": {
+            "view": "label",
+            "compact": true
+          },
+          "app": {
+            "title": "Research agent",
+            "subtitle": "Q4 report"
+          },
+          "lead": "Summarise this quarter.",
+          "reply": "Reading the files now."
+        },
+        {
+          "scene": "phone",
+          "title": "On a phone",
+          "description": "Same line, with a 44px area for a thumb.",
+          "props": {
+            "view": "label",
+            "compact": true
+          },
+          "app": {
+            "title": "Research agent",
+            "subtitle": "Q4 report"
+          },
+          "lead": "Summarise this quarter.",
+          "reply": "Reading the files now."
+        }
+      ],
+      "keyboard": "Full support: arrows turn the dial; hold Space or Enter to stop",
+      "reducedMotion": "Respected: no spin, shimmer or glide",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "inApp": "\"use client\";\n\nimport StatusLabel from \"@/components/status-reel/StatusLabel\";\nimport type { StatusState } from \"@/components/status-reel/states\";\n\nexport default function Status({ state, stop }: { state: StatusState; stop: () => void }) {\n  return <StatusLabel state={state} onStop={stop} />;\n}",
+      "component": "StatusReelBlock",
+      "files": [
+        {
+          "source": "blocks/status-reel/StatusReel.tsx",
+          "target": "components/status-reel/StatusReel.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/status-reel/StatusLabel.tsx",
+          "target": "components/status-reel/StatusLabel.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/status-reel/StatusIcon.tsx",
+          "target": "components/status-reel/StatusIcon.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/status-reel/Turner.tsx",
+          "target": "components/status-reel/Turner.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/status-reel/StatusReelBlock.tsx",
+          "target": "components/status-reel/StatusReelBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/status-reel/states.ts",
+          "target": "components/status-reel/states.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/status-reel/reel.ts",
+          "target": "components/status-reel/reel.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/status-reel/useHold.ts",
+          "target": "components/status-reel/useHold.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/status-reel/useClick.ts",
+          "target": "components/status-reel/useClick.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/status-reel/status.css",
+          "target": "components/status-reel/status.css",
+          "type": "registry:file"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shimmer",
+          "type": "boolean",
+          "default": true,
+          "description": "Light sweeps across in-progress words.",
+          "control": {
+            "kind": "switch",
+            "label": "Shimmer",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sound",
+          "type": "boolean",
+          "default": true,
+          "description": "A click as each state passes.",
+          "control": {
+            "kind": "switch",
+            "label": "Sound",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "name": "radius",
+          "type": "number",
+          "default": 999,
+          "description": "Corner radius of the labels in px. 999 is a full pill.",
+          "control": {
+            "kind": "switch",
+            "label": "Corners",
+            "options": [
+              {
+                "value": 4,
+                "label": "Square"
+              },
+              {
+                "value": 12,
+                "label": "Soft"
+              },
+              {
+                "value": 22,
+                "label": "Round"
+              },
+              {
+                "value": 999,
+                "label": "Pill"
+              }
+            ]
+          }
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }
