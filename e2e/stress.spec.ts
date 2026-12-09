@@ -27,6 +27,11 @@ const CASES = [
   "label-bad",
   "label-long",
   "reel-bad",
+  "answer-empty",
+  "answer-bad",
+  "answer-long",
+  "answer-apps",
+  "answer-cutoff",
 ];
 
 for (const id of CASES) {

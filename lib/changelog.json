@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-08",
+    "slug": "answer",
+    "title": "Answer",
+    "note": "An agent's answer with a status line, new sentences that settle in at the end, source pills by origin, and a summary line with next steps. Open it to see your connected apps, the web pages, and what was only a guess."
+  },
+  {
+    "date": "2026-12-08",
     "slug": "status-reel",
     "title": "Status Reel",
     "note": "One label for ten agent states, on a reel you turn with an upright dial. Hold the label to stop a run."

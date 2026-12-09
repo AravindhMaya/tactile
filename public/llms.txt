@@ -171,3 +171,18 @@ export default function Status({ state, stop }: { state: StatusState; stop: () =
   return <StatusLabel state={state} onStop={stop} />;
 }
 ```
+
+## Answer (Streaming)
+An agent's answer that shows where every claim came from, what it used, and what to do next.
+Install: https://tactile-beta.vercel.app/r/answer.json
+
+```tsx
+"use client";
+
+import Answer from "@/components/answer/Answer";
+import type { AnswerAction, AnswerStatus, ConnectedApp, Sentence } from "@/components/answer/types";
+
+export default function Reply({ sentences, status, apps, next, stop, retry, connect }: { sentences: Sentence[]; status: AnswerStatus; apps: ConnectedApp[]; next: AnswerAction[]; stop: () => void; retry: () => void; connect: (name: string) => void }) {
+  return <Answer sentences={sentences} status={status} connected={apps} actions={next} checked="2h ago" onStop={stop} onRetry={retry} onConnect={connect} />;
+}
+```
