@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Bell, BellRing, Phone, RotateCcw } from "lucide-react";
 import Answer from "./Answer";
 import { APPS, PHRASES, SAMPLE } from "./samples";
@@ -46,18 +46,20 @@ export default function AnswerBlock({ fill, blur = 4, showName = true, pills = "
   const step: Beat = steps[Math.min(beat, steps.length - 1)] ?? { status: "done", count: sample.length, ms: 0 };
   const last = beat >= steps.length - 1;
 
-  useEffect(() => {
-    if (ready || stopped) return;
-    if (last && !compact) return;
-    const id = window.setTimeout(() => (last ? replay() : setBeat((b) => b + 1)), step.ms);
-    return () => window.clearTimeout(id);
-  });
-
-  const replay = () => {
+  const replay = useCallback(() => {
     setBeat(0);
     setStopped(false);
     setRound((r) => r + 1);
-  };
+  }, []);
+
+  // Depends only on the beat, so a parent that re-renders often never restarts the timer.
+  const wait = step.ms;
+  useEffect(() => {
+    if (ready || stopped) return;
+    if (last && !compact) return;
+    const id = window.setTimeout(() => (last ? replay() : setBeat((b) => b + 1)), wait);
+    return () => window.clearTimeout(id);
+  }, [beat, ready, stopped, last, compact, wait, replay]);
 
   const status: AnswerStatus = ready ? "done" : stopped ? "stopped" : step.status;
   const actions: AnswerAction[] = compact
