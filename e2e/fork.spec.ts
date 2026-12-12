@@ -55,13 +55,43 @@ test("fork: an open question is a text field, and the chat ends", async ({ page 
   await expect(thread).toContainText("Nothing is booked");
 });
 
-test("fork: something else lets you type your own answer", async ({ page }) => {
+test("fork: the pill at the end of the row is a field you type into, with no extra tap", async ({ page }) => {
   const { thread } = await trip(page);
   await thread.getByRole("button", { name: "Yes, Lisbon" }).click();
-  await thread.getByRole("button", { name: "Something else…" }).click();
-  await thread.getByRole("textbox", { name: "Your own answer" }).fill("Just my sister");
-  await thread.getByRole("textbox", { name: "Your own answer" }).press("Enter");
+  const own = thread.getByRole("textbox", { name: "Your own answer" });
+  await own.fill("Just my sister");
+  await expect(thread.getByRole("button", { name: /Two of us/ })).toHaveAttribute("aria-pressed", "false");
+  await own.press("Enter");
   await expect(thread.getByText("Just my sister", { exact: true })).toBeVisible();
+});
+
+test("fork: the send arrow on the pill field sends too", async ({ page }) => {
+  const { thread } = await trip(page);
+  await thread.getByRole("button", { name: "Yes, Lisbon" }).click();
+  await thread.getByRole("textbox", { name: "Your own answer" }).fill("Me and Sam");
+  await thread.getByRole("button", { name: "Send answer" }).click();
+  await expect(thread.getByText("Me and Sam", { exact: true })).toBeVisible();
+});
+
+test("fork: in a list the own answer is a field, not a checkbox, and typing replaces the pick", async ({ page }) => {
+  const { thread } = await trip(page);
+  await thread.getByRole("button", { name: "Show other places" }).click();
+  await expect(thread.getByRole("radio")).toHaveCount(3);
+  const own = thread.getByRole("textbox", { name: "Your own answer" });
+  await own.fill("Vienna");
+  await expect(thread.getByRole("radio", { name: /Lisbon/ })).not.toBeChecked();
+  await thread.getByRole("button", { name: "Send answer" }).click();
+  await expect(thread.getByText("Vienna", { exact: true })).toBeVisible();
+});
+
+test("fork: in a checklist what you type is added to your ticks", async ({ page }) => {
+  const { thread } = await trip(page);
+  await thread.getByRole("button", { name: "Yes, Lisbon" }).click();
+  await thread.getByRole("button", { name: /Two of us/ }).click();
+  await expect(thread.getByRole("checkbox")).toHaveCount(4);
+  await thread.getByRole("textbox", { name: "Your own answer" }).fill("Fado night");
+  await thread.getByRole("button", { name: "Continue with 3" }).click();
+  await expect(thread.getByText("Food, Beaches and Fado night")).toBeVisible();
 });
 
 test("fork: skip, then change the last answer", async ({ page }) => {

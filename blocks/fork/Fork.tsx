@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Chips, Field, OptionList } from "./Options";
+import { ChipField, Chips, Field, OptionList } from "./Options";
 import { Receipt } from "./Receipt";
 import { buildAnswer, buttonLabel, lookOf, optionsOf, problem, recommendedIds, sentenceOf, splitAround, startingText, typeOf, yesLabel } from "./logic";
 import { tokens, ui } from "./styles";
@@ -46,7 +46,6 @@ export default function Fork({ question, status, answer, look: lookProp = "auto"
   const [mine, setMine] = useState(recommended);
   const [typing, setTyping] = useState(() => startingText(question));
   const [opened, setOpened] = useState(false);
-  const [own, setOwn] = useState(false);
   const [local, setLocal] = useState<{ status: ForkStatus; answer?: ForkAnswer }>({ status: "asking" });
   const [error, setError] = useState("");
   const reduced = useReducedMotion();
@@ -107,7 +106,6 @@ export default function Fork({ question, status, answer, look: lookProp = "auto"
   const undo = () => {
     setLocal({ status: "asking" });
     setOpened(false);
-    setOwn(false);
     setMine(recommended);
     setTyping(startingText(question));
     onUndo?.();
@@ -139,7 +137,7 @@ export default function Fork({ question, status, answer, look: lookProp = "auto"
         {question.question}
       </p>
     );
-  const ownField = <Field value={text} onChange={type} onEnter={() => send(picked, text)} placeholder={question.placeholder || "Type your own answer"} label="Your own answer" on={text.trim().length > 0} square={kind === "many"} />;
+  const ownField = <Field value={text} onChange={type} onEnter={() => send(picked, text)} placeholder={question.placeholder || "Type your own answer"} label="Your own answer" />;
 
   return (
     <div ref={root} style={tokens(fill)} data-theme={fill} data-status={shown} data-look={look} role="group" aria-labelledby={titleId} className={`w-full min-w-0 text-(--f-ink) ${className}`}>
@@ -165,15 +163,11 @@ export default function Fork({ question, status, answer, look: lookProp = "auto"
 
             {look === "chips" && (
               <div className="mt-3">
-                <Chips options={options} selected={picked} recommended={recommended} label={question.question} pressing={pressing} onPick={(id) => send([id], "")} onOwn={() => setOwn(true)} ownLabel="Something else…" />
-                {own && <div className="mt-2">{ownField}</div>}
+                <Chips options={options} selected={picked} recommended={recommended} label={question.question} pressing={pressing} onPick={(id) => send([id], "")}>
+                  <ChipField value={text} onChange={type} onSend={() => send([], text)} placeholder="Something else…" label="Your own answer" />
+                </Chips>
                 {alert}
                 <div className="mt-1 flex items-center gap-1">
-                  {own && (
-                    <button type="button" onClick={() => send([], text)} className={ui.primary}>
-                      Send answer
-                    </button>
-                  )}
                   {skipButton}
                 </div>
               </div>
@@ -195,7 +189,7 @@ export default function Fork({ question, status, answer, look: lookProp = "auto"
 
             {look === "text" && (
               <div className="mt-3">
-                <Field bare value={text} onChange={type} onEnter={() => send([], text)} placeholder={question.placeholder || "Type your answer"} label={question.question} on />
+                <Field bare value={text} onChange={type} onEnter={() => send([], text)} placeholder={question.placeholder || "Type your answer"} label={question.question} />
                 {alert}
                 <div className="mt-2 flex items-center gap-1">
                   <button type="button" data-pressed={pressed} onClick={() => send([], text)} className={go}>

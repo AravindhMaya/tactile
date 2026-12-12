@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, type KeyboardEvent } from "react";
-import { Check } from "lucide-react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { ArrowUp, Check, Pencil } from "lucide-react";
 import { ui } from "./styles";
 import type { ForkOption } from "./types";
 
@@ -81,18 +81,16 @@ interface FieldProps {
   onEnter: () => void;
   placeholder: string;
   label: string;
-  /** Lit when the typed text is the answer. */
-  on: boolean;
-  square?: boolean;
-  /** The whole answer is this field (a text question), so no mark is drawn. */
+  /** The whole answer is this field (a text question), so it is drawn as a box and not as a row. */
   bare?: boolean;
 }
 
-/** The type-your-own row, or the only field of a text question. */
-export function Field({ value, onChange, onEnter, placeholder, label, on, square, bare }: FieldProps) {
+/** The type-your-own row at the end of a list, or the only field of a text question. It is typed into, never ticked. */
+export function Field({ value, onChange, onEnter, placeholder, label, bare }: FieldProps) {
+  const typed = value.trim().length > 0;
   return (
-    <label className={`${ROW} cursor-text rounded-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--f-ink) ${bare ? "rounded-xl border border-(--f-line) bg-(--f-card) px-3" : ""}`}>
-      {!bare && <Mark on={on} square={square} />}
+    <label className={`${ROW} cursor-text rounded-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--f-ink) ${bare ? "rounded-xl border border-(--f-line) bg-(--f-card) px-3" : ""} ${typed && !bare ? "bg-(--f-soft)" : ""}`}>
+      {!bare && <Pencil size={16} aria-hidden="true" className={`shrink-0 ${typed ? "" : "text-current/50"}`} />}
       <input
         type="text"
         value={value}
@@ -106,7 +104,7 @@ export function Field({ value, onChange, onEnter, placeholder, label, on, square
             onEnter();
           }
         }}
-        className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-current/50"
+        className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none! placeholder:text-current/50"
       />
     </label>
   );
@@ -119,12 +117,12 @@ interface ChipsProps {
   label: string;
   pressing?: boolean;
   onPick: (id: string) => void;
-  onOwn: () => void;
-  ownLabel: string;
+  /** The type-your-own pill at the end of the row. */
+  children?: ReactNode;
 }
 
 /** Short options as pills. Choosing one sends it, so the highlighted one is the fast path. */
-export function Chips({ options, selected, recommended, label, pressing, onPick, onOwn, ownLabel }: ChipsProps) {
+export function Chips({ options, selected, recommended, label, pressing, onPick, children }: ChipsProps) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => {
@@ -136,9 +134,44 @@ export function Chips({ options, selected, recommended, label, pressing, onPick,
           </button>
         );
       })}
-      <button type="button" onClick={onOwn} className={ui.chip}>
-        {ownLabel}
-      </button>
+      {children}
+    </div>
+  );
+}
+
+interface ChipFieldProps {
+  value: string;
+  onChange: (v: string) => void;
+  onSend: () => void;
+  placeholder: string;
+  label: string;
+}
+
+/** A pill you type into. A send arrow appears once there is text, and Enter sends too. */
+export function ChipField({ value, onChange, onSend, placeholder, label }: ChipFieldProps) {
+  const typed = value.trim().length > 0;
+  return (
+    <div className={`${ui.chip} min-w-40 flex-1 cursor-text gap-1 pr-1.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--f-ink) ${typed ? "border-(--f-ink)" : ""}`}>
+      <input
+        type="text"
+        value={value}
+        placeholder={placeholder}
+        aria-label={label}
+        autoComplete="off"
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            onSend();
+          }
+        }}
+        className="h-9 min-w-0 flex-1 bg-transparent text-sm outline-none! placeholder:text-current/50"
+      />
+      {typed && (
+        <button type="button" aria-label="Send answer" onClick={onSend} className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-(--f-ink) text-(--f-card)">
+          <ArrowUp size={16} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }
