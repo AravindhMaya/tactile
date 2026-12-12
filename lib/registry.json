@@ -4118,36 +4118,6 @@
           }
         },
         {
-          "name": "Ink",
-          "note": "Only the text colour, no tint.",
-          "values": {
-            "form": "chase",
-            "shape": "wavy",
-            "dots": 4,
-            "tone": "ink",
-            "size": 80,
-            "speed": 1.4,
-            "tail": 33,
-            "words": false,
-            "pulse": true
-          }
-        },
-        {
-          "name": "Tumble",
-          "note": "The loop turns a quarter at a time and glides to rest, with the thread pulsing.",
-          "values": {
-            "form": "tumble",
-            "shape": "wavy",
-            "dots": 4,
-            "tone": "accent",
-            "size": 80,
-            "speed": 1.4,
-            "tail": 18,
-            "pulse": true,
-            "words": false
-          }
-        },
-        {
           "name": "Tether",
           "note": "Dots sweep one pattern on threads from a still centre, 3 dots.",
           "values": {
