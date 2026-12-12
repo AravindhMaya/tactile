@@ -813,9 +813,9 @@
           "target": "components/loader/Trails.tsx"
         },
         {
-          "path": "registry/loader/forms.ts",
+          "path": "registry/loader/limits.ts",
           "type": "registry:lib",
-          "target": "components/loader/forms.ts"
+          "target": "components/loader/limits.ts"
         },
         {
           "path": "registry/loader/timing.ts",

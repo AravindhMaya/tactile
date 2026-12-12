@@ -1,43 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ARC, ARC_HEIGHT, BOX, FORMS, ORBIT, ORBIT_RADIUS, toForm, toSize, toSpeed } from "./forms.ts";
+import { toSize, toSpeed } from "./limits.ts";
 import { SHAPES, TAU, dotAngle, dotRadius, project, shapePoint, toDots, toShape, toTail, trailPoints } from "./trails.ts";
 import { MIN_SHOW_MS, SHOW_AFTER_MS, remaining, toDelay, toMinShow } from "./timing.ts";
 
-const at = <T,>(list: readonly T[], i: number): T => {
-  const item = list[i];
-  if (item === undefined) throw new Error(`no item ${i}`);
-  return item;
-};
-
-test("arc dots stay inside the box and differ in size", () => {
-  for (const d of ARC) {
-    assert.ok(d.x >= 0 && d.x + d.size <= BOX, "inside the width");
-    assert.ok(d.y >= 0 && d.y + d.size <= ARC_HEIGHT, "inside the height");
-  }
-  assert.equal(new Set(ARC.map((d) => d.size)).size, ARC.length);
-  assert.ok(at(ARC, 1).y < at(ARC, 0).y && at(ARC, 1).y < at(ARC, 2).y, "the middle dot sits highest");
-});
-
-test("orbit dots taper and fade along the trail", () => {
-  for (let i = 1; i < ORBIT.length; i++) {
-    const [dot, before] = [at(ORBIT, i), at(ORBIT, i - 1)];
-    assert.ok(dot.size < before.size);
-    assert.ok(dot.opacity < before.opacity);
-    assert.ok(dot.delay > before.delay);
-  }
-  assert.ok(ORBIT_RADIUS + at(ORBIT, 0).size / 2 <= BOX / 2, "the ring fits the box");
-});
-
-test("unknown input is safe", () => {
-  assert.deepEqual([...FORMS], ["arc", "orbit", "trails"]);
-  assert.equal(toForm("orbit"), "orbit");
-  assert.equal(toForm("nope"), "arc");
-  assert.equal(toForm(undefined), "arc");
-  assert.equal(toSize(NaN), 48);
+test("size and speed are clamped, and unknown input is safe", () => {
+  assert.equal(toSize(NaN), 80);
   assert.equal(toSize(-5), 16);
   assert.equal(toSize(9999), 160);
-  assert.equal(toSize("big"), 48);
+  assert.equal(toSize("big"), 80);
   assert.equal(toSpeed(0), 0.4);
   assert.equal(toSpeed(Infinity), 1.4);
   assert.equal(toSpeed(2), 2);

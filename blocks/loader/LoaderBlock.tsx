@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Loader from "./Loader";
-import { toForm, type LoaderForm } from "./forms";
 import type { TrailShape } from "./trails";
 import { useAwaiting } from "./useAwaiting";
 
 interface Props {
   fill?: "light" | "dark";
-  form?: LoaderForm;
   tone?: "accent" | "ink";
   /** Trails: the loop, the number of dots, the trail length and the accent colour. */
   shape?: TrailShape;
@@ -42,11 +40,11 @@ function useRequest(latency: number) {
   return waiting;
 }
 
-export default function LoaderBlock({ fill, form = "trails", tone = "accent", shape = "wavy", dots = 4, tail = 33, lead, size1 = 1, size2 = 1.1, size3 = 1.2, size4 = 1.3, size = 80, speed = 1.4, words = false, latency = 2400, compact = false }: Props) {
+export default function LoaderBlock({ fill, tone = "accent", shape = "wavy", dots = 4, tail = 33, lead, size1 = 1, size2 = 1.1, size3 = 1.2, size4 = 1.3, size = 80, speed = 1.4, words = false, latency = 2400, compact = false }: Props) {
   const waiting = useRequest(Number.isFinite(latency) ? latency : 2400);
   const visible = useAwaiting(waiting);
 
-  const loader = <Loader form={toForm(form)} tone={tone} lead={lead} shape={shape} dots={dots} tail={tail} sizes={[size1, size2, size3, size4, 1.4]} size={size} speed={speed} label={words ? "Thinking…" : undefined} />;
+  const loader = <Loader tone={tone} lead={lead} shape={shape} dots={dots} tail={tail} sizes={[size1, size2, size3, size4, 1.4]} size={size} speed={speed} label={words ? "Thinking…" : undefined} />;
   return (
     <div data-theme={fill} className={`flex w-full min-w-0 text-tactile-ink ${compact ? "justify-start" : "items-center justify-center self-stretch"}`}>
       {compact ? (

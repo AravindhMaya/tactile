@@ -3,7 +3,7 @@
     "date": "2026-12-11",
     "slug": "loader",
     "title": "Loader",
-    "note": "Two quiet loaders, Arc dots and Orbit, and a hook that decides when to show one: nothing for the first 200 ms, then at least 400 ms on screen, so it never flashes or flickers."
+    "note": "Three or four dots chase round a 3D loop, each dragging a fading thread, with depth. Pick the loop, size each dot, and a hook decides when to show it: nothing for the first 200 ms, then at least 400 ms on screen."
   },
   {
     "date": "2026-12-08",

@@ -32,8 +32,6 @@ const CASES = [
   "answer-long",
   "answer-apps",
   "answer-cutoff",
-  "loader-bad",
-  "loader-huge",
   "trails-bad",
   "trails-max",
 ];

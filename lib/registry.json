@@ -4063,11 +4063,10 @@
         "height": 280
       },
       "description": "Dots that chase round a 3D loop, and the rule for when to show them.",
-      "longDescription": "A loader with three forms. Trails is the main one: three or four dots chase each other round one 3D loop, each dragging a fading thread, with depth making near dots larger and brighter. Arc dots and Orbit are flat. A useAwaiting hook decides when to show any of them: nothing for the first 200 ms, then at least 400 ms on screen, so it never flashes or flickers.",
+      "longDescription": "Three or four dots chase each other round one 3D loop, each dragging a fading thread, with depth making near dots larger and brighter. Pick a loop (Wavy ring, Crown, 2 bends), size each dot, and tint the lead or keep it ink. A useAwaiting hook decides when to show it: nothing for the first 200 ms, then at least 400 ms on screen, so it never flashes or flickers.",
       "howItWorks": [
-        "Trails: dots sit evenly round one closed loop and move at one steady speed, so the trails trace a clear shape. Pick Wavy ring, Crown or Two bends.",
-        "Depth: far dots are smaller and fainter, near ones larger and brighter. The first dot carries the accent tint.",
-        "Arc dots and Orbit are the flat forms: dots that lift and swell in turn, or circle with a tapering trail.",
+        "Dots sit evenly round one closed loop and move at one steady speed, so the trails trace a clear shape. Pick Wavy ring, Crown or 2 bends.",
+        "Depth: far dots are smaller and fainter, near ones larger and brighter. The first dot carries the accent tint, or use Ink for text colour only.",
         "useAwaiting(waiting) turns \"the agent is working\" into \"show the loader\": nothing for the first 200 ms, then at least 400 ms on screen.",
         "Reduced motion shows one still frame."
       ],
@@ -4076,7 +4075,6 @@
           "name": "Wavy ring",
           "note": "Dots chase round a gentle ripple, 4 dots.",
           "values": {
-            "form": "trails",
             "shape": "wavy",
             "dots": 4,
             "tone": "accent",
@@ -4090,7 +4088,6 @@
           "name": "Crown",
           "note": "Three soft waves, 3 dots.",
           "values": {
-            "form": "trails",
             "shape": "crown",
             "dots": 3,
             "tone": "accent",
@@ -4104,7 +4101,6 @@
           "name": "Two bends",
           "note": "A saddle ring, 4 dots, longer tails.",
           "values": {
-            "form": "trails",
             "shape": "two",
             "dots": 4,
             "tone": "accent",
@@ -4118,35 +4114,12 @@
           "name": "Ink",
           "note": "Only the text colour, no tint.",
           "values": {
-            "form": "trails",
             "shape": "wavy",
             "dots": 4,
             "tone": "ink",
             "size": 80,
             "speed": 1.4,
             "tail": 33,
-            "words": false
-          }
-        },
-        {
-          "name": "Arc",
-          "note": "Three flat dots on an arch.",
-          "values": {
-            "form": "arc",
-            "tone": "accent",
-            "size": 80,
-            "speed": 1.4,
-            "words": false
-          }
-        },
-        {
-          "name": "Orbit",
-          "note": "A flat tapering trail.",
-          "values": {
-            "form": "orbit",
-            "tone": "accent",
-            "size": 80,
-            "speed": 1.2,
             "words": false
           }
         }
@@ -4189,7 +4162,7 @@
       "license": "MIT",
       "author": "Aravindh Nagarajan",
       "dependencies": [],
-      "inApp": "\"use client\";\n\nimport Loader from \"@/components/loader/Loader\";\nimport { useAwaiting } from \"@/components/loader/useAwaiting\";\n\nexport default function Waiting({ isWaiting }: { isWaiting: boolean }) {\n  const show = useAwaiting(isWaiting);\n  return show ? <Loader form=\"trails\" shape=\"wavy\" dots={4} label=\"Thinking…\" /> : null;\n}",
+      "inApp": "\"use client\";\n\nimport Loader from \"@/components/loader/Loader\";\nimport { useAwaiting } from \"@/components/loader/useAwaiting\";\n\nexport default function Waiting({ isWaiting }: { isWaiting: boolean }) {\n  const show = useAwaiting(isWaiting);\n  return show ? <Loader shape=\"wavy\" dots={4} label=\"Thinking…\" /> : null;\n}",
       "component": "LoaderBlock",
       "files": [
         {
@@ -4208,8 +4181,8 @@
           "type": "registry:component"
         },
         {
-          "source": "blocks/loader/forms.ts",
-          "target": "components/loader/forms.ts",
+          "source": "blocks/loader/limits.ts",
+          "target": "components/loader/limits.ts",
           "type": "registry:lib"
         },
         {
@@ -4235,35 +4208,10 @@
       ],
       "props": [
         {
-          "name": "form",
-          "type": "\"arc\" | \"orbit\" | \"trails\"",
-          "default": "trails",
-          "description": "Which loader.",
-          "control": {
-            "kind": "switch",
-            "label": "Form",
-            "section": "Shape",
-            "options": [
-              {
-                "value": "arc",
-                "label": "Arc dots"
-              },
-              {
-                "value": "orbit",
-                "label": "Orbit"
-              },
-              {
-                "value": "trails",
-                "label": "Trails"
-              }
-            ]
-          }
-        },
-        {
           "name": "shape",
           "type": "\"wavy\" | \"crown\" | \"two\"",
           "default": "wavy",
-          "description": "Trails: the loop the dots follow.",
+          "description": "the loop the dots follow.",
           "control": {
             "kind": "switch",
             "label": "Loop",
@@ -4281,17 +4229,14 @@
                 "value": "two",
                 "label": "2 bends"
               }
-            ],
-            "when": {
-              "form": "trails"
-            }
+            ]
           }
         },
         {
           "name": "dots",
           "type": "number",
           "default": 4,
-          "description": "Trails: how many dots, 2 to 5.",
+          "description": "how many dots, 2 to 5.",
           "control": {
             "kind": "switch",
             "label": "Dots",
@@ -4305,10 +4250,7 @@
                 "value": 4,
                 "label": "4"
               }
-            ],
-            "when": {
-              "form": "trails"
-            }
+            ]
           }
         },
         {
@@ -4419,7 +4361,7 @@
           "name": "tail",
           "type": "number",
           "default": 33,
-          "description": "Trails: trail length as a share of one lap, 10 to 60.",
+          "description": "trail length as a share of one lap, 10 to 60.",
           "control": {
             "kind": "level",
             "label": "Tail",
@@ -4427,10 +4369,7 @@
             "max": 60,
             "unit": "%",
             "step": 5,
-            "section": "Motion",
-            "when": {
-              "form": "trails"
-            }
+            "section": "Motion"
           }
         },
         {
@@ -4458,7 +4397,7 @@
           "name": "size1",
           "type": "number",
           "default": 1,
-          "description": "Trails: size of dot 1, 0.3 to 3.",
+          "description": "size of dot 1, 0.3 to 3.",
           "control": {
             "kind": "level",
             "label": "Dot 1",
@@ -4466,17 +4405,14 @@
             "max": 2,
             "unit": "x",
             "step": 0.1,
-            "section": "Dots",
-            "when": {
-              "form": "trails"
-            }
+            "section": "Dots"
           }
         },
         {
           "name": "size2",
           "type": "number",
           "default": 1.1,
-          "description": "Trails: size of dot 2, 0.3 to 3.",
+          "description": "size of dot 2, 0.3 to 3.",
           "control": {
             "kind": "level",
             "label": "Dot 2",
@@ -4484,17 +4420,14 @@
             "max": 2,
             "unit": "x",
             "step": 0.1,
-            "section": "Dots",
-            "when": {
-              "form": "trails"
-            }
+            "section": "Dots"
           }
         },
         {
           "name": "size3",
           "type": "number",
           "default": 1.2,
-          "description": "Trails: size of dot 3, 0.3 to 3.",
+          "description": "size of dot 3, 0.3 to 3.",
           "control": {
             "kind": "level",
             "label": "Dot 3",
@@ -4502,17 +4435,14 @@
             "max": 2,
             "unit": "x",
             "step": 0.1,
-            "section": "Dots",
-            "when": {
-              "form": "trails"
-            }
+            "section": "Dots"
           }
         },
         {
           "name": "size4",
           "type": "number",
           "default": 1.3,
-          "description": "Trails: size of dot 4, 0.3 to 3.",
+          "description": "size of dot 4, 0.3 to 3.",
           "control": {
             "kind": "level",
             "label": "Dot 4",
@@ -4520,10 +4450,7 @@
             "max": 2,
             "unit": "x",
             "step": 0.1,
-            "section": "Dots",
-            "when": {
-              "form": "trails"
-            }
+            "section": "Dots"
           }
         }
       ],

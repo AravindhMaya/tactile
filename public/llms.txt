@@ -199,6 +199,6 @@ import { useAwaiting } from "@/components/loader/useAwaiting";
 
 export default function Waiting({ isWaiting }: { isWaiting: boolean }) {
   const show = useAwaiting(isWaiting);
-  return show ? <Loader form="trails" shape="wavy" dots={4} label="Thinking…" /> : null;
+  return show ? <Loader shape="wavy" dots={4} label="Thinking…" /> : null;
 }
 ```
