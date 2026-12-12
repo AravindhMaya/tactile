@@ -179,7 +179,7 @@ export default function Fork({ question, status, answer, look: lookProp = "auto"
                 <button type="button" data-pressed={pressed} onClick={() => send(recommended, "")} className={go}>
                   <span className="min-w-0 truncate">{yesLabel(question)}</span>
                 </button>
-                <button type="button" onClick={() => setOpened(true)} className={`${ui.chip} h-12`}>
+                <button type="button" onClick={() => setOpened(true)} className={`${ui.chip} h-14`}>
                   {question.more?.trim() || "Show other options"}
                 </button>
                 {skipButton}

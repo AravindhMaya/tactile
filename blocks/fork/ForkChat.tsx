@@ -6,6 +6,7 @@ import Fork from "./Fork";
 import { buildAnswer, lookOf, said, sentenceOf } from "./logic";
 import type { ForkStory } from "./stories";
 import { tokens, ui } from "./styles";
+import { usePhone } from "./usePhone";
 import type { ForkAnswer, ForkLook, ForkQuestion } from "./types";
 
 /** The first `count` questions, answered the way the demo does. */
@@ -48,6 +49,8 @@ const END = 3200;
 /** A whole conversation: the request, then each question in the look its data picks, with answers as messages. */
 export default function ForkChat({ story, look = "auto", fill, compact = false, full = false, play = "auto", start = 0, phone, className = "" }: ForkChatProps) {
   const reduced = useReducedMotion();
+  const screen = usePhone();
+  const narrow = !compact && (phone ?? screen);
   const steps: ForkQuestion[] = Array.isArray(story.steps) ? story.steps.filter((q): q is ForkQuestion => Boolean(q) && typeof q.question === "string") : [];
   const [turns, setTurns] = useState<Turn[]>(() => seed(story, start));
   const [touched, setTouched] = useState(false);
@@ -112,11 +115,11 @@ export default function ForkChat({ story, look = "auto", fill, compact = false, 
       onKeyDownCapture={takeOver}
       className={`flex w-full min-w-0 flex-col gap-3 text-(--f-ink) ${compact || full ? "justify-end" : "justify-start"} ${compact || full ? "min-h-0 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_36px)]" : ""} ${height} ${className}`}
     >
-      <div role={compact ? undefined : "log"} aria-label={compact ? undefined : "Conversation"} aria-live={compact ? undefined : "polite"} className="flex min-w-0 flex-col gap-3">
+      <div role={compact ? undefined : "log"} aria-label={compact ? undefined : "Conversation"} aria-live={compact ? undefined : "polite"} className="flex min-w-0 flex-col gap-3 px-1.5">
         <You reduced={Boolean(reduced)}>{story.request}</You>
         {thread}
         {current ? (
-          <motion.div key={`${at}:${playing}`} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className="max-w-[92%] max-sm:max-w-full">
+          <motion.div key={`${at}:${playing}`} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className={narrow ? "max-w-full" : "max-w-[92%]"}>
             <Fork
               question={current}
               look={look}

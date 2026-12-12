@@ -91,7 +91,7 @@ interface FieldProps {
 export function Field({ value, onChange, onEnter, placeholder, label, bare }: FieldProps) {
   const typed = value.trim().length > 0;
   return (
-    <label className={`${ROW} cursor-text rounded-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--f-ink) ${bare ? "rounded-xl border border-(--f-line) bg-(--f-card) px-3" : ""} ${typed && !bare ? "bg-(--f-soft)" : ""}`}>
+    <label className={`${ROW} cursor-text rounded-lg focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-(--f-ink) ${bare ? "rounded-xl border border-(--f-line) bg-(--f-card) px-3" : ""} ${typed && !bare ? "bg-(--f-soft)" : ""}`}>
       {!bare && <Pencil size={16} aria-hidden="true" className={`shrink-0 ${typed ? "" : "text-current/50"}`} />}
       <input
         type="text"
@@ -153,7 +153,7 @@ interface ChipFieldProps {
 export function ChipField({ value, onChange, onSend, placeholder, label }: ChipFieldProps) {
   const typed = value.trim().length > 0;
   return (
-    <div className={`${ui.chip} min-w-40 flex-1 cursor-text gap-1 pr-1.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--f-ink) ${typed ? "border-(--f-ink)" : ""}`}>
+    <div className={`${ui.chip} min-w-40 flex-1 cursor-text gap-1 pr-1.5 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-(--f-ink) ${typed ? "border-(--f-ink)" : ""}`}>
       <input
         type="text"
         value={value}

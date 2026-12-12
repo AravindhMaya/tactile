@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 const FOCUS = "outline-offset-2 outline-(--f-ink) focus-visible:outline-2";
-const PILL = `inline-flex h-12 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-sm font-medium transition-[background-color,transform] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 ${FOCUS}`;
+const PILL = `inline-flex h-14 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-5 text-sm font-medium transition-[background-color,transform] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 ${FOCUS}`;
 
 export const ui = {
   focus: FOCUS,
