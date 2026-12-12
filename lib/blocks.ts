@@ -8,8 +8,11 @@ export type PropValue = string | number | boolean;
 /** Optional layout hints: the folding section a control sits in, and values it needs to be shown. */
 type Placement = { section?: string; when?: Record<string, PropValue> };
 
+/** A switch that changes what the preview shows sits under the preview, not in the side panel. */
+export const onStage = (p: BlockProp) => p.control?.kind === "switch" && p.control.stage === true;
+
 export type Control = Placement & (
-  | { kind: "switch"; label: string; group?: "effects"; options: { value: PropValue; label: string }[] }
+  | { kind: "switch"; label: string; group?: "effects"; stage?: boolean; options: { value: PropValue; label: string }[] }
   | { kind: "level"; label: string; group?: "effects"; min: number; max: number; unit: string; step?: number }
   | { kind: "color"; label: string; group?: "effects" }
 );
@@ -66,6 +69,8 @@ export interface Block {
   /** Tile size on the wall. Each block picks its own height, so the wall is uneven. */
   tile: { height: number };
   presets: Preset[];
+  /** Show the Feel presets under the preview instead of in the side panel. */
+  stageFeel?: boolean;
   contexts: ContextScene[];
   /** A switcher above the scenes that changes one prop and the scene copy, e.g. the domain. */
   contextOptions?: { label: string; prop: string; options: { value: string; label: string; scene: Partial<ContextScene> }[] };

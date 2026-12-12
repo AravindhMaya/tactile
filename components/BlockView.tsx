@@ -10,6 +10,7 @@ import IconMorphAnatomy from "@/components/IconMorphAnatomy";
 import CodeView from "@/components/CodeView";
 import ContextScenes from "@/components/ContextScenes";
 import { Segmented } from "@/components/Controls";
+import StageSwitch from "@/components/StageSwitch";
 import ControlsPanel from "@/components/ControlsPanel";
 import CopyButton from "@/components/CopyButton";
 import {
@@ -18,6 +19,7 @@ import {
   defaultValues,
   getBlock,
   hasAnyParam,
+  onStage,
   readJson,
   registry,
   valuesFromParams,
@@ -118,6 +120,7 @@ export default function BlockView({ slug }: { slug: string }) {
 
   // Voice Edge keeps its effects in the side panel, not in a tab of their own.
   const effectsInPanel = slug === "voice-edge";
+  const onStageSwitches = block.props.some(onStage) || Boolean(block.stageFeel);
   const stageTheme = typeof values.fill === "string" ? values.fill : "light";
   const props = allProps ? block.props : block.props.slice(0, PROPS_SHOWN);
   const size = item ? `${item.files.length} files, ${Math.round(item.files.reduce((n, f) => n + f.content.length, 0) / 1024)} KB` : "…";
@@ -176,9 +179,37 @@ export default function BlockView({ slug }: { slug: string }) {
                 data-theme={stageTheme}
                 aria-label={`${block.name} preview`}
                 role="region"
-                className="grid min-h-[560px] place-items-center rounded-[28px] bg-tactile-bg px-4 py-10 transition-colors lg:sticky lg:top-24 lg:min-h-[min(560px,calc(100dvh-7rem))]"
+                className={`min-h-[560px] rounded-[28px] bg-tactile-bg px-4 py-10 transition-colors lg:sticky lg:top-24 lg:min-h-[min(560px,calc(100dvh-7rem))] ${onStageSwitches ? "flex flex-col" : "grid place-items-center"}`}
               >
-                {Live ? <Live {...values} keyboard="page" showHint className="w-full max-w-xl" /> : null}
+                {onStageSwitches ? (
+                  <>
+                    <div className="grid min-h-0 w-full flex-1 place-items-center">
+                      {Live ? <Live {...values} keyboard="page" showHint className="w-full max-w-xl" /> : null}
+                    </div>
+                    {/* Under the preview, clearly apart from it, like the switch inside AI running status. */}
+                    <div className="mt-auto flex flex-col items-center gap-2 pt-14">
+                      {block.props.filter(onStage).map((prop) =>
+                        prop.control?.kind === "switch" ? (
+                          <StageSwitch
+                            key={prop.name}
+                            label={prop.control.label}
+                            value={String(values[prop.name] ?? prop.default)}
+                            options={prop.control.options.map((o) => ({ value: String(o.value), label: o.label }))}
+                            onChange={(raw) => {
+                              const match = prop.control?.kind === "switch" && prop.control.options.find((o) => String(o.value) === raw);
+                              if (match) update({ [prop.name]: match.value });
+                            }}
+                          />
+                        ) : null,
+                      )}
+                      {block.stageFeel && block.presets.length > 0 && (
+                        <StageSwitch label="Feel" value={block.presets.find((preset) => Object.entries(preset.values).every(([k, v]) => values[k] === v))?.name ?? ""} options={block.presets.map((preset) => ({ value: preset.name, label: preset.name }))} onChange={(name) => update(block.presets.find((preset) => preset.name === name)?.values ?? {})} />
+                      )}
+                    </div>
+                  </>
+                ) : Live ? (
+                  <Live {...values} keyboard="page" showHint className="w-full max-w-xl" />
+                ) : null}
               </div>
             ) : (
               <CodeView block={block} item={item} values={values} />

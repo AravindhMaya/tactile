@@ -2762,7 +2762,8 @@
                 "value": "room",
                 "label": "Room"
               }
-            ]
+            ],
+            "stage": true
           }
         },
         {
@@ -3168,7 +3169,8 @@
           "default": false,
           "description": "Pulse the voice button until it is first used."
         }
-      ]
+      ],
+      "stageFeel": true
     },
     {
       "name": "Approval Bar",
@@ -3328,7 +3330,8 @@
                 "value": "switch",
                 "label": "Switch"
               }
-            ]
+            ],
+            "stage": true
           }
         },
         {
@@ -4017,7 +4020,8 @@
                 "value": "stack",
                 "label": "Stacked"
               }
-            ]
+            ],
+            "stage": true
           }
         }
       ],
@@ -4233,7 +4237,8 @@
                 "value": "list",
                 "label": "List"
               }
-            ]
+            ],
+            "stage": true
           }
         }
       ],
