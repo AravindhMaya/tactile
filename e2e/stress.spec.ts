@@ -34,6 +34,8 @@ const CASES = [
   "answer-cutoff",
   "loader-bad",
   "loader-huge",
+  "trails-bad",
+  "trails-max",
 ];
 
 for (const id of CASES) {

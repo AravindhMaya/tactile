@@ -3,12 +3,23 @@
 import { useEffect, useState } from "react";
 import Loader from "./Loader";
 import { toForm, type LoaderForm } from "./forms";
+import type { TrailShape } from "./trails";
 import { useAwaiting } from "./useAwaiting";
 
 interface Props {
   fill?: "light" | "dark";
   form?: LoaderForm;
   tone?: "accent" | "ink";
+  /** Trails: the loop, the number of dots, the trail length and the accent colour. */
+  shape?: TrailShape;
+  dots?: number;
+  tail?: number;
+  lead?: string;
+  /** Trails: size of each dot. */
+  size1?: number;
+  size2?: number;
+  size3?: number;
+  size4?: number;
   size?: number;
   speed?: number;
   /** Show "Thinking…" under the dots. */
@@ -31,18 +42,18 @@ function useRequest(latency: number) {
   return waiting;
 }
 
-export default function LoaderBlock({ fill, form = "arc", tone = "accent", size = 64, speed = 1.4, words = false, latency = 2400, compact = false }: Props) {
+export default function LoaderBlock({ fill, form = "trails", tone = "accent", shape = "wavy", dots = 4, tail = 33, lead, size1 = 1, size2 = 1.1, size3 = 1.2, size4 = 1.3, size = 80, speed = 1.4, words = false, latency = 2400, compact = false }: Props) {
   const waiting = useRequest(Number.isFinite(latency) ? latency : 2400);
   const visible = useAwaiting(waiting);
 
-  const loader = <Loader form={toForm(form)} tone={tone} size={size} speed={speed} label={words ? "Thinking…" : undefined} />;
+  const loader = <Loader form={toForm(form)} tone={tone} lead={lead} shape={shape} dots={dots} tail={tail} sizes={[size1, size2, size3, size4, 1.4]} size={size} speed={speed} label={words ? "Thinking…" : undefined} />;
   return (
     <div data-theme={fill} className={`flex w-full min-w-0 text-tactile-ink ${compact ? "justify-start" : "items-center justify-center self-stretch"}`}>
       {compact ? (
         visible && loader
       ) : (
-        <div className="flex min-h-40 flex-col items-center justify-center gap-5 text-center">
-          <div className="flex h-24 items-center justify-center">{visible ? loader : <span className="text-sm text-tactile-muted">{waiting ? "" : "Reply arrived"}</span>}</div>
+        <div className="flex min-h-56 flex-col items-center justify-center gap-5 text-center">
+          <div className="flex h-44 items-center justify-center">{visible ? loader : <span className="text-sm text-tactile-muted">{waiting ? "" : "Reply arrived"}</span>}</div>
           <p className="max-w-[16rem] text-xs text-tactile-muted" aria-hidden="true">
             {latency < 200 ? "Reply under 200 ms: no loader, so nothing flashes." : "Shows after 200 ms, stays at least 400 ms."}
           </p>

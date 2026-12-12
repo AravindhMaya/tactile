@@ -45,6 +45,8 @@ const CASES: Record<string, ReactNode> = {
   "label-long": <Label state="working" label={long} onStop={() => {}} />,
   "reel-bad": <Reel defaultState={"nope" as never} />,
   "loader-bad": <Loader form={"nope" as never} size={NaN} speed={-3} tone={"x" as never} label={long} />,
+  "trails-bad": <Loader form="trails" shape={"nope" as never} dots={NaN} tail={-9} size={NaN} speed={-1} lead="not a colour" sizes={[NaN, -4, 999] as never} label={long} />,
+  "trails-max": <Loader form="trails" shape="crown" dots={99} size={99999} tail={Infinity} />,
   "loader-huge": <Loader form="orbit" size={99999} speed={Infinity} label="" />,
   "answer-empty": <Answer sentences={[]} />,
   "answer-bad": <Answer sentences={[null, 5, { text: 3 }, { text: "Fine.", sources: "no" }, { text: "Odd.", sources: [null, { title: 1, url: 2 }] }] as never} status={"nope" as never} blur={NaN} tailWords={-4} />,

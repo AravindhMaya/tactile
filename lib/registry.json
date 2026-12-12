@@ -4062,55 +4062,90 @@
       "tile": {
         "height": 280
       },
-      "description": "A quiet loader, and the rule for when to show it.",
-      "longDescription": "Two loaders, Arc dots and Orbit, plus a hook that decides when one should appear. A reply that comes back in under 200 ms shows nothing. A slower one shows the loader and keeps it for at least 400 ms, so it never flashes or flickers. Size, speed, colour and words are props.",
+      "description": "Dots that chase round a 3D loop, and the rule for when to show them.",
+      "longDescription": "A loader with three forms. Trails is the main one: three or four dots chase each other round one 3D loop, each dragging a fading thread, with depth making near dots larger and brighter. Arc dots and Orbit are flat. A useAwaiting hook decides when to show any of them: nothing for the first 200 ms, then at least 400 ms on screen, so it never flashes or flickers.",
       "howItWorks": [
-        "Arc dots: three dots of different sizes on a shallow arch. Each lifts, swells and brightens a little after the one before.",
-        "Orbit: three dots circle on an ease-in-out loop, each a beat late, so the trail stretches and bunches instead of spinning evenly.",
+        "Trails: dots sit evenly round one closed loop and move at one steady speed, so the trails trace a clear shape. Pick Wavy ring, Crown or Two bends.",
+        "Depth: far dots are smaller and fainter, near ones larger and brighter. The first dot carries the accent tint.",
+        "Arc dots and Orbit are the flat forms: dots that lift and swell in turn, or circle with a tapering trail.",
         "useAwaiting(waiting) turns \"the agent is working\" into \"show the loader\": nothing for the first 200 ms, then at least 400 ms on screen.",
         "Reduced motion shows one still frame."
       ],
       "presets": [
         {
+          "name": "Wavy ring",
+          "note": "Dots chase round a gentle ripple, 4 dots.",
+          "values": {
+            "form": "trails",
+            "shape": "wavy",
+            "dots": 4,
+            "tone": "accent",
+            "size": 80,
+            "speed": 1.4,
+            "tail": 33,
+            "words": false
+          }
+        },
+        {
+          "name": "Crown",
+          "note": "Three soft waves, 3 dots.",
+          "values": {
+            "form": "trails",
+            "shape": "crown",
+            "dots": 3,
+            "tone": "accent",
+            "size": 80,
+            "speed": 1.4,
+            "tail": 33,
+            "words": false
+          }
+        },
+        {
+          "name": "Two bends",
+          "note": "A saddle ring, 4 dots, longer tails.",
+          "values": {
+            "form": "trails",
+            "shape": "two",
+            "dots": 4,
+            "tone": "accent",
+            "size": 80,
+            "speed": 1.4,
+            "tail": 45,
+            "words": false
+          }
+        },
+        {
+          "name": "Ink",
+          "note": "Only the text colour, no tint.",
+          "values": {
+            "form": "trails",
+            "shape": "wavy",
+            "dots": 4,
+            "tone": "ink",
+            "size": 80,
+            "speed": 1.4,
+            "tail": 33,
+            "words": false
+          }
+        },
+        {
           "name": "Arc",
-          "note": "Three dots on an arch, clay.",
+          "note": "Three flat dots on an arch.",
           "values": {
             "form": "arc",
             "tone": "accent",
-            "size": 64,
+            "size": 80,
             "speed": 1.4,
             "words": false
           }
         },
         {
           "name": "Orbit",
-          "note": "A tapering trail, clay.",
+          "note": "A flat tapering trail.",
           "values": {
             "form": "orbit",
-            "tone": "accent",
-            "size": 64,
-            "speed": 1.2,
-            "words": false
-          }
-        },
-        {
-          "name": "Calm",
-          "note": "Slower and larger, with words.",
-          "values": {
-            "form": "arc",
             "tone": "accent",
             "size": 80,
-            "speed": 2.2,
-            "words": true
-          }
-        },
-        {
-          "name": "Quiet",
-          "note": "Follows the text colour.",
-          "values": {
-            "form": "orbit",
-            "tone": "ink",
-            "size": 40,
             "speed": 1.2,
             "words": false
           }
@@ -4122,7 +4157,8 @@
           "title": "In a chat",
           "description": "Waiting for the first word. It appears after 200 ms, so quick replies never flash it.",
           "props": {
-            "compact": true
+            "compact": true,
+            "size": 40
           },
           "app": {
             "title": "Research agent",
@@ -4136,7 +4172,8 @@
           "title": "On a phone",
           "description": "Same loader, left-aligned under your message.",
           "props": {
-            "compact": true
+            "compact": true,
+            "size": 40
           },
           "app": {
             "title": "Research agent",
@@ -4152,7 +4189,7 @@
       "license": "MIT",
       "author": "Aravindh Nagarajan",
       "dependencies": [],
-      "inApp": "\"use client\";\n\nimport Loader from \"@/components/loader/Loader\";\nimport { useAwaiting } from \"@/components/loader/useAwaiting\";\n\nexport default function Waiting({ isWaiting }: { isWaiting: boolean }) {\n  const show = useAwaiting(isWaiting);\n  return show ? <Loader form=\"arc\" label=\"Thinking…\" /> : null;\n}",
+      "inApp": "\"use client\";\n\nimport Loader from \"@/components/loader/Loader\";\nimport { useAwaiting } from \"@/components/loader/useAwaiting\";\n\nexport default function Waiting({ isWaiting }: { isWaiting: boolean }) {\n  const show = useAwaiting(isWaiting);\n  return show ? <Loader form=\"trails\" shape=\"wavy\" dots={4} label=\"Thinking…\" /> : null;\n}",
       "component": "LoaderBlock",
       "files": [
         {
@@ -4166,6 +4203,11 @@
           "type": "registry:component"
         },
         {
+          "source": "blocks/loader/Trails.tsx",
+          "target": "components/loader/Trails.tsx",
+          "type": "registry:component"
+        },
+        {
           "source": "blocks/loader/forms.ts",
           "target": "components/loader/forms.ts",
           "type": "registry:lib"
@@ -4173,6 +4215,11 @@
         {
           "source": "blocks/loader/timing.ts",
           "target": "components/loader/timing.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/loader/trails.ts",
+          "target": "components/loader/trails.ts",
           "type": "registry:lib"
         },
         {
@@ -4188,33 +4235,14 @@
       ],
       "props": [
         {
-          "name": "fill",
-          "type": "\"light\" | \"dark\"",
-          "default": "light",
-          "description": "Colour scheme.",
-          "control": {
-            "kind": "switch",
-            "label": "Fill",
-            "options": [
-              {
-                "value": "light",
-                "label": "Light"
-              },
-              {
-                "value": "dark",
-                "label": "Dark"
-              }
-            ]
-          }
-        },
-        {
           "name": "form",
-          "type": "\"arc\" | \"orbit\"",
-          "default": "arc",
+          "type": "\"arc\" | \"orbit\" | \"trails\"",
+          "default": "trails",
           "description": "Which loader.",
           "control": {
             "kind": "switch",
             "label": "Form",
+            "section": "Shape",
             "options": [
               {
                 "value": "arc",
@@ -4223,66 +4251,90 @@
               {
                 "value": "orbit",
                 "label": "Orbit"
+              },
+              {
+                "value": "trails",
+                "label": "Trails"
               }
             ]
           }
         },
         {
-          "name": "tone",
-          "type": "\"accent\" | \"ink\"",
-          "default": "accent",
-          "description": "Clay accent, or the text colour.",
+          "name": "shape",
+          "type": "\"wavy\" | \"crown\" | \"two\"",
+          "default": "wavy",
+          "description": "Trails: the loop the dots follow.",
           "control": {
             "kind": "switch",
-            "label": "Colour",
+            "label": "Loop",
+            "section": "Shape",
             "options": [
               {
-                "value": "accent",
-                "label": "Accent"
+                "value": "wavy",
+                "label": "Wavy"
               },
               {
-                "value": "ink",
-                "label": "Ink"
+                "value": "crown",
+                "label": "Crown"
+              },
+              {
+                "value": "two",
+                "label": "2 bends"
               }
-            ]
+            ],
+            "when": {
+              "form": "trails"
+            }
+          }
+        },
+        {
+          "name": "dots",
+          "type": "number",
+          "default": 4,
+          "description": "Trails: how many dots, 2 to 5.",
+          "control": {
+            "kind": "switch",
+            "label": "Dots",
+            "section": "Shape",
+            "options": [
+              {
+                "value": 3,
+                "label": "3"
+              },
+              {
+                "value": 4,
+                "label": "4"
+              }
+            ],
+            "when": {
+              "form": "trails"
+            }
           }
         },
         {
           "name": "size",
           "type": "number",
-          "default": 64,
-          "description": "Width of the loader in px, 16 to 160.",
+          "default": 80,
+          "description": "Width of the loader in px, 16 to 160. Trails draw 1.5 times larger.",
           "control": {
             "kind": "level",
             "label": "Size",
             "min": 16,
-            "max": 96,
+            "max": 120,
             "unit": "px",
-            "step": 4
-          }
-        },
-        {
-          "name": "speed",
-          "type": "number",
-          "default": 1.4,
-          "description": "Seconds for one loop, 0.4 to 6.",
-          "control": {
-            "kind": "level",
-            "label": "Loop",
-            "min": 0.6,
-            "max": 3,
-            "unit": "s",
-            "step": 0.1
+            "step": 4,
+            "section": "Shape"
           }
         },
         {
           "name": "words",
           "type": "boolean",
           "default": false,
-          "description": "Show \"Thinking…\" under the dots.",
+          "description": "Show \"Thinking…\" under the loader.",
           "control": {
             "kind": "switch",
             "label": "Words",
+            "section": "Shape",
             "options": [
               {
                 "value": true,
@@ -4296,6 +4348,92 @@
           }
         },
         {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "section": "Colour",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "tone",
+          "type": "\"accent\" | \"ink\"",
+          "default": "accent",
+          "description": "Accent tints the lead dot. Ink uses only the text colour.",
+          "control": {
+            "kind": "switch",
+            "label": "Colour",
+            "section": "Colour",
+            "options": [
+              {
+                "value": "accent",
+                "label": "Accent"
+              },
+              {
+                "value": "ink",
+                "label": "Ink"
+              }
+            ]
+          }
+        },
+        {
+          "name": "lead",
+          "type": "string",
+          "default": "#7b86ff",
+          "description": "The accent colour (lead dot and its trail).",
+          "control": {
+            "kind": "color",
+            "label": "Lead",
+            "section": "Colour"
+          }
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "default": 1.4,
+          "description": "Seconds for one loop on the shared scale, 0.4 to 6.",
+          "control": {
+            "kind": "level",
+            "label": "Loop",
+            "min": 0.6,
+            "max": 3,
+            "unit": "s",
+            "step": 0.1,
+            "section": "Motion"
+          }
+        },
+        {
+          "name": "tail",
+          "type": "number",
+          "default": 33,
+          "description": "Trails: trail length as a share of one lap, 10 to 60.",
+          "control": {
+            "kind": "level",
+            "label": "Tail",
+            "min": 10,
+            "max": 60,
+            "unit": "%",
+            "step": 5,
+            "section": "Motion",
+            "when": {
+              "form": "trails"
+            }
+          }
+        },
+        {
           "name": "latency",
           "type": "number",
           "default": 2400,
@@ -4303,6 +4441,7 @@
           "control": {
             "kind": "switch",
             "label": "Reply",
+            "section": "Motion",
             "options": [
               {
                 "value": 150,
@@ -4313,6 +4452,78 @@
                 "label": "Slow"
               }
             ]
+          }
+        },
+        {
+          "name": "size1",
+          "type": "number",
+          "default": 1,
+          "description": "Trails: size of dot 1, 0.3 to 3.",
+          "control": {
+            "kind": "level",
+            "label": "Dot 1",
+            "min": 0.5,
+            "max": 2,
+            "unit": "x",
+            "step": 0.1,
+            "section": "Dots",
+            "when": {
+              "form": "trails"
+            }
+          }
+        },
+        {
+          "name": "size2",
+          "type": "number",
+          "default": 1.1,
+          "description": "Trails: size of dot 2, 0.3 to 3.",
+          "control": {
+            "kind": "level",
+            "label": "Dot 2",
+            "min": 0.5,
+            "max": 2,
+            "unit": "x",
+            "step": 0.1,
+            "section": "Dots",
+            "when": {
+              "form": "trails"
+            }
+          }
+        },
+        {
+          "name": "size3",
+          "type": "number",
+          "default": 1.2,
+          "description": "Trails: size of dot 3, 0.3 to 3.",
+          "control": {
+            "kind": "level",
+            "label": "Dot 3",
+            "min": 0.5,
+            "max": 2,
+            "unit": "x",
+            "step": 0.1,
+            "section": "Dots",
+            "when": {
+              "form": "trails"
+            }
+          }
+        },
+        {
+          "name": "size4",
+          "type": "number",
+          "default": 1.3,
+          "description": "Trails: size of dot 4, 0.3 to 3.",
+          "control": {
+            "kind": "level",
+            "label": "Dot 4",
+            "min": 0.5,
+            "max": 2,
+            "unit": "x",
+            "step": 0.1,
+            "section": "Dots",
+            "when": {
+              "form": "trails"
+            }
           }
         }
       ],

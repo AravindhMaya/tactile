@@ -793,7 +793,7 @@
       "name": "loader",
       "type": "registry:block",
       "title": "Loader",
-      "description": "A quiet loader, and the rule for when to show it.",
+      "description": "Dots that chase round a 3D loop, and the rule for when to show them.",
       "author": "Aravindh Nagarajan",
       "dependencies": [],
       "files": [
@@ -808,6 +808,11 @@
           "target": "components/loader/LoaderBlock.tsx"
         },
         {
+          "path": "registry/loader/Trails.tsx",
+          "type": "registry:component",
+          "target": "components/loader/Trails.tsx"
+        },
+        {
           "path": "registry/loader/forms.ts",
           "type": "registry:lib",
           "target": "components/loader/forms.ts"
@@ -816,6 +821,11 @@
           "path": "registry/loader/timing.ts",
           "type": "registry:lib",
           "target": "components/loader/timing.ts"
+        },
+        {
+          "path": "registry/loader/trails.ts",
+          "type": "registry:lib",
+          "target": "components/loader/trails.ts"
         },
         {
           "path": "registry/loader/useAwaiting.ts",

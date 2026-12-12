@@ -1,6 +1,6 @@
 /* Loader: arc dots and orbit. Size and speed arrive as --ld-u (px per unit) and --ld-t (seconds per loop). */
 .ld { --ld-color: var(--tactile-ink); display: inline-flex; flex-direction: column; align-items: flex-start; gap: 10px; color: var(--ld-color); }
-.ld[data-tone="accent"] { --ld-color: #d97757; }
+.ld[data-tone="accent"] { --ld-color: var(--ld-lead, #d97757); }
 .ld-box { position: relative; flex: none; }
 .ld-dot { position: absolute; border-radius: 50%; background: var(--ld-color); }
 .ld { max-width: 100%; }

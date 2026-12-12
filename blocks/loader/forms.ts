@@ -1,4 +1,4 @@
-export const FORMS = ["arc", "orbit"] as const;
+export const FORMS = ["arc", "orbit", "trails"] as const;
 export type LoaderForm = (typeof FORMS)[number];
 
 /** One dot, in units of a 48-unit box. `delay` is a share of one loop. */

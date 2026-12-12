@@ -88,6 +88,7 @@ test("loader: appears after a slow reply, never for a quick one", async ({ page 
   const main = await open(page, "loader");
   const loader = main.getByRole("status", { name: "Loading" });
   await expect(loader).toBeVisible({ timeout: 3000 });
+  await page.getByText("Motion", { exact: true }).click();
   await page.getByRole("button", { name: "Quick" }).click();
   await expect(main.getByText("Reply under 200 ms")).toBeVisible();
   await page.waitForTimeout(1500);
