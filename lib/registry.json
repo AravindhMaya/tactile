@@ -4052,6 +4052,209 @@
           "color-tick-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "Fork",
+      "slug": "fork",
+      "gesture": "Press",
+      "agentState": "Needs input",
+      "added": "2026-12-11",
+      "tile": {
+        "height": 380
+      },
+      "description": "The question an agent asks when it can't go on without you, with its recommendation already picked.",
+      "longDescription": "The agent pauses and a card appears. It says what it needs, why it is asking and what each choice does. The option the agent recommends is already highlighted, so one press on Continue is the fast path. A last row lets you type your own answer. The format follows the question: pick one, pick several, or type. A Line layout shows just the recommendation with Go ahead and Change. After you answer, the card becomes a receipt with Change answer and Undo. Nothing is on a timer and nothing changes until you answer.",
+      "howItWorks": [
+        "Give it a question. Add options with an effect line each, and say which one you recommend.",
+        "The format follows the data: options give pick one, options with multiple give pick several, no options give a text field. Set type to override.",
+        "The recommendation starts highlighted. Continue sends it, and the button can name the action, like Send invite.",
+        "The last row of the list is for typing your own answer. Skip leaves the question for later.",
+        "Answering fires onAnswer once. The card becomes a receipt, with Change answer, and Undo when the action can be undone."
+      ],
+      "presets": [],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "In a chat",
+          "description": "The question sits in the conversation. The recommendation is highlighted and Continue names the action.",
+          "props": {
+            "compact": true
+          },
+          "app": {
+            "title": "Calendar agent",
+            "subtitle": "Call with Sam"
+          },
+          "lead": "Set up a call with Sam this week."
+        },
+        {
+          "scene": "phone",
+          "title": "On a phone",
+          "description": "Rows are 56px tall and the buttons are 48px, so everything is easy to hit.",
+          "props": {
+            "compact": true
+          },
+          "app": {
+            "title": "Calendar agent",
+            "subtitle": "Call with Sam"
+          },
+          "lead": "Set up a call with Sam this week."
+        }
+      ],
+      "keyboard": "Tab moves between the options, your own answer, Continue and Skip. Arrow keys change the choice in a pick-one list, Space toggles in a pick-several list, and Enter sends from the text row",
+      "reducedMotion": "Respected: the card appears without sliding and the demo loop does not play",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "inApp": "\"use client\";\n\nimport Fork from \"@/components/fork/Fork\";\nimport type { ForkAnswer, ForkQuestion } from \"@/components/fork/types\";\n\nexport default function Ask({ question, save, skip }: { question: ForkQuestion; save: (a: ForkAnswer) => void; skip: () => void }) {\n  return <Fork key={question.question} question={question} onAnswer={save} onSkip={skip} />;\n}",
+      "component": "ForkBlock",
+      "files": [
+        {
+          "source": "blocks/fork/Fork.tsx",
+          "target": "components/fork/Fork.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/fork/Options.tsx",
+          "target": "components/fork/Options.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/fork/Receipt.tsx",
+          "target": "components/fork/Receipt.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/fork/ForkBlock.tsx",
+          "target": "components/fork/ForkBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/fork/logic.ts",
+          "target": "components/fork/logic.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/types.ts",
+          "target": "components/fork/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/styles.ts",
+          "target": "components/fork/styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/samples.ts",
+          "target": "components/fork/samples.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/autoplay.ts",
+          "target": "components/fork/autoplay.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "dark",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "layout",
+          "type": "\"card\" | \"line\"",
+          "default": "card",
+          "description": "Card shows every option. Line shows the recommendation with Go ahead and Change.",
+          "control": {
+            "kind": "switch",
+            "label": "Layout",
+            "options": [
+              {
+                "value": "card",
+                "label": "Card"
+              },
+              {
+                "value": "line",
+                "label": "Line"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sample",
+          "type": "\"time\" | \"people\" | \"title\"",
+          "default": "time",
+          "description": "The demo question: pick one, pick several, or type an answer.",
+          "control": {
+            "kind": "switch",
+            "label": "Question",
+            "options": [
+              {
+                "value": "time",
+                "label": "Time"
+              },
+              {
+                "value": "people",
+                "label": "People"
+              },
+              {
+                "value": "title",
+                "label": "Title"
+              }
+            ]
+          }
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

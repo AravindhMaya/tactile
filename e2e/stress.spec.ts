@@ -32,6 +32,10 @@ const CASES = [
   "answer-long",
   "answer-apps",
   "answer-cutoff",
+  "fork-empty",
+  "fork-bad",
+  "fork-long",
+  "fork-many-none",
 ];
 
 for (const id of CASES) {

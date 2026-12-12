@@ -787,6 +787,72 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "fork",
+      "type": "registry:block",
+      "title": "Fork",
+      "description": "The question an agent asks when it can't go on without you, with its recommendation already picked.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/fork/Fork.tsx",
+          "type": "registry:component",
+          "target": "components/fork/Fork.tsx"
+        },
+        {
+          "path": "registry/fork/Options.tsx",
+          "type": "registry:component",
+          "target": "components/fork/Options.tsx"
+        },
+        {
+          "path": "registry/fork/Receipt.tsx",
+          "type": "registry:component",
+          "target": "components/fork/Receipt.tsx"
+        },
+        {
+          "path": "registry/fork/ForkBlock.tsx",
+          "type": "registry:component",
+          "target": "components/fork/ForkBlock.tsx"
+        },
+        {
+          "path": "registry/fork/logic.ts",
+          "type": "registry:lib",
+          "target": "components/fork/logic.ts"
+        },
+        {
+          "path": "registry/fork/types.ts",
+          "type": "registry:lib",
+          "target": "components/fork/types.ts"
+        },
+        {
+          "path": "registry/fork/styles.ts",
+          "type": "registry:lib",
+          "target": "components/fork/styles.ts"
+        },
+        {
+          "path": "registry/fork/samples.ts",
+          "type": "registry:lib",
+          "target": "components/fork/samples.ts"
+        },
+        {
+          "path": "registry/fork/autoplay.ts",
+          "type": "registry:lib",
+          "target": "components/fork/autoplay.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Needs input",
+        "gesture": "Press",
+        "added": "2026-12-11",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

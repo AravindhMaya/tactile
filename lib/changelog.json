@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-11",
+    "slug": "fork",
+    "title": "Fork",
+    "note": "The question an agent asks when it needs you. The recommended option is already picked, each option says what it does, and you can type your own answer. Card or Line layout, and a receipt with Undo afterwards."
+  },
+  {
     "date": "2026-12-08",
     "slug": "answer",
     "title": "Answer",

@@ -186,3 +186,18 @@ export default function Reply({ sentences, status, apps, next, stop, retry, conn
   return <Answer sentences={sentences} status={status} connected={apps} actions={next} checked="2h ago" onStop={stop} onRetry={retry} onConnect={connect} />;
 }
 ```
+
+## Fork (Needs input)
+The question an agent asks when it can't go on without you, with its recommendation already picked.
+Install: https://tactile-beta.vercel.app/r/fork.json
+
+```tsx
+"use client";
+
+import Fork from "@/components/fork/Fork";
+import type { ForkAnswer, ForkQuestion } from "@/components/fork/types";
+
+export default function Ask({ question, save, skip }: { question: ForkQuestion; save: (a: ForkAnswer) => void; skip: () => void }) {
+  return <Fork key={question.question} question={question} onAnswer={save} onSkip={skip} />;
+}
+```
