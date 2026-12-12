@@ -5,8 +5,8 @@ import changelogData from "./changelog.json";
 
 export type PropValue = string | number | boolean;
 
-/** Optional layout hints: the folding section a control sits in, and values it needs to be shown. */
-type Placement = { section?: string; when?: Record<string, PropValue> };
+/** Optional layout hints: the folding section a control sits in, and values it needs to be shown (a list means any of them). */
+type Placement = { section?: string; when?: Record<string, PropValue | PropValue[]> };
 
 export type Control = Placement & (
   | { kind: "switch"; label: string; group?: "effects"; options: { value: PropValue; label: string }[] }

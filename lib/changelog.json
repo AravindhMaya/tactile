@@ -3,7 +3,7 @@
     "date": "2026-12-11",
     "slug": "loader",
     "title": "Loader",
-    "note": "Three or four dots chase round a 3D loop, each dragging a fading thread, with depth. Pick the loop, size each dot, and a hook decides when to show it: nothing for the first 200 ms, then at least 400 ms on screen."
+    "note": "Three or four dots in 3D with fading threads, in three forms: chase round a loop, tumble in quarter turns with a pulse along each thread, or swing from a still centre. A hook decides when to show it: nothing for the first 200 ms, then at least 400 ms on screen."
   },
   {
     "date": "2026-12-08",

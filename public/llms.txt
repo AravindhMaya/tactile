@@ -188,7 +188,7 @@ export default function Reply({ sentences, status, apps, next, stop, retry, conn
 ```
 
 ## Loader (Waiting)
-Dots that chase round a 3D loop, and the rule for when to show them.
+Dots in 3D with fading threads: chasing a loop, tumbling in quarter turns, or swinging from a still centre. Plus the rule for when to show them.
 Install: https://tactile-beta.vercel.app/r/loader.json
 
 ```tsx
@@ -199,6 +199,6 @@ import { useAwaiting } from "@/components/loader/useAwaiting";
 
 export default function Waiting({ isWaiting }: { isWaiting: boolean }) {
   const show = useAwaiting(isWaiting);
-  return show ? <Loader shape="wavy" dots={4} label="Thinking…" /> : null;
+  return show ? <Loader form="tumble" dots={4} label="Thinking…" /> : null;
 }
 ```

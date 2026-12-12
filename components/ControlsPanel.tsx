@@ -22,11 +22,11 @@ export default function ControlsPanel({
   group?: "effects";
 }) {
   const props = tunableProps(block).filter(
-    (p) => p.control.group === group && Object.entries(p.control.when ?? {}).every(([k, v]) => values[k] === v),
+    (p) => p.control.group === group && Object.entries(p.control.when ?? {}).every(([k, v]) => (Array.isArray(v) ? v.includes(values[k] as never) : values[k] === v)),
   );
   const sections = [...new Set(props.flatMap((p) => p.control.section ?? []))];
   const activePreset = block.presets.find((preset) =>
-    Object.entries(preset.values).every(([k, v]) => values[k] === v),
+    Object.entries(preset.values).every(([k, v]) => (Array.isArray(v) ? v.includes(values[k] as never) : values[k] === v)),
   );
   function fields(list: typeof props, headings: boolean) {
     const switches = list.filter((p) => p.control.kind === "switch");

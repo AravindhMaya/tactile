@@ -793,7 +793,7 @@
       "name": "loader",
       "type": "registry:block",
       "title": "Loader",
-      "description": "Dots that chase round a 3D loop, and the rule for when to show them.",
+      "description": "Dots in 3D with fading threads: chasing a loop, tumbling in quarter turns, or swinging from a still centre. Plus the rule for when to show them.",
       "author": "Aravindh Nagarajan",
       "dependencies": [],
       "files": [
@@ -836,6 +836,21 @@
           "path": "registry/loader/loader.css",
           "type": "registry:file",
           "target": "components/loader/loader.css"
+        },
+        {
+          "path": "registry/loader/Tether.tsx",
+          "type": "registry:component",
+          "target": "components/loader/Tether.tsx"
+        },
+        {
+          "path": "registry/loader/tether.ts",
+          "type": "registry:lib",
+          "target": "components/loader/tether.ts"
+        },
+        {
+          "path": "registry/loader/canvasLoop.ts",
+          "type": "registry:lib",
+          "target": "components/loader/canvasLoop.ts"
         }
       ],
       "meta": {

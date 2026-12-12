@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { toSize, toSpeed } from "./limits.ts";
-import { SHAPES, TAU, dotAngle, dotRadius, project, shapePoint, toDots, toShape, toTail, trailPoints } from "./trails.ts";
+import { toForm, toSize, toSpeed } from "./limits.ts";
+import { SWINGS, tetherPoints, toSwing } from "./tether.ts";
+import { SHAPES, TAU, TURNS_PER_LAP, dotAngle, dotRadius, easeTurn, easedTurns, project, pulsePhase, pulseWeight, shapePoint, toDots, toMotion, toShape, toTail, trailPoints, tumble, type Vec } from "./trails.ts";
 import { MIN_SHOW_MS, SHOW_AFTER_MS, remaining, toDelay, toMinShow } from "./timing.ts";
 
 test("size and speed are clamped, and unknown input is safe", () => {
@@ -69,4 +70,78 @@ test("trail input is clamped and unknown input is safe", () => {
   assert.equal(toTail(Infinity), 33);
   assert.equal(dotRadius(NaN, 1), 4);
   assert.equal(dotRadius(99, 1), 12);
+});
+
+test("tumble: six quarter turns return to the start, and a turn never changes a dot's distance", () => {
+  const p: Vec = [12, -7, 20];
+  const home = tumble(p, 0);
+  tumble(p, 6).forEach((v, i) => assert.ok(Math.abs(v - (home[i] ?? NaN)) < 1e-9));
+  tumble(p, -6).forEach((v, i) => assert.ok(Math.abs(v - (home[i] ?? NaN)) < 1e-9));
+  for (const turns of [0.3, 1.5, 2.9, 5.99, -2.4]) assert.ok(Math.abs(Math.hypot(...tumble(p, turns)) - Math.hypot(...p)) < 1e-9);
+});
+
+test("tumble: a quarter turn about Y sends x to z", () => {
+  const [x, y, z] = tumble([10, 0, 0], 1);
+  assert.ok(Math.abs(x) < 1e-9 && Math.abs(y) < 1e-9 && Math.abs(z + 10) < 1e-9);
+});
+
+test("easing: exact at each whole turn, settles, and never jumps", () => {
+  assert.equal(easeTurn(0), 0);
+  assert.equal(easeTurn(1), 1);
+  assert.equal(easedTurns(3), 3);
+  assert.ok(Math.abs(easedTurns(2.9999999) - 3) < 1e-6);
+  assert.ok(Math.abs(easedTurns(3.0000001) - 3) < 1e-6);
+  assert.equal(easedTurns(NaN), 0);
+  let top = 0;
+  for (let u = 0; u <= 1; u += 0.01) top = Math.max(top, easeTurn(u));
+  assert.ok(top > 1 && top < 1.08, "a small overshoot, then settles");
+  assert.ok(easeTurn(0.5) > 0.7, "most of the turn is done by the middle");
+});
+
+test("tumble trails join the same head as a steady trail", () => {
+  const still = trailPoints("wavy", 1, 4, 0.2, 33, 12, "chase");
+  const turning = trailPoints("wavy", 1, 4, 0.2, 33, 12, "tumble");
+  assert.equal(turning.length, still.length);
+  const head = project(tumble(shapePoint("wavy", dotAngle(1, 4, 0.2)), easedTurns(0.2 * TURNS_PER_LAP)));
+  assert.deepEqual(turning[0], head);
+  for (const p of turning) assert.ok(Number.isFinite(p.x) && Number.isFinite(p.y) && p.scale > 0.6 && p.scale < 1.6);
+});
+
+test("pulse stays between 0 and 1, travels along the thread, and speeds up while turning", () => {
+  for (let a = 0; a <= 1; a += 0.05) for (let ph = 0; ph < 1; ph += 0.1) assert.ok(pulseWeight(a, ph) >= 0 && pulseWeight(a, ph) <= 1);
+  assert.equal(pulseWeight(0.4, 0.4), 1);
+  assert.ok(pulsePhase(0.3, 0, 0, 4) >= 0 && pulsePhase(0.3, 0, 0, 4) < 1);
+  assert.notEqual(pulsePhase(0.3, 0, 0, 4), pulsePhase(0.3, 1, 0, 4));
+  assert.equal(toMotion("nope"), "chase");
+  assert.equal(toMotion("tumble"), "tumble");
+});
+
+test("tether: sweep and tripod repeat every lap, so the loop never jumps", () => {
+  for (const swing of ["sweep", "tripod"] as const)
+    for (const n of [3, 4]) {
+      const a = tetherPoints(swing, n, 0.37);
+      const b = tetherPoints(swing, n, 1.37);
+      assert.equal(a.length, n);
+      a.forEach((p, i) => p.forEach((v, k) => assert.ok(Math.abs(v - (b[i]?.[k] ?? NaN)) < 1e-9, `${swing} repeats`)));
+    }
+});
+
+test("tether: every swing keeps its threads between 18 and 36 units, so dots stay in view", () => {
+  for (const swing of SWINGS)
+    for (let lap = 0; lap < 3; lap += 0.07)
+      for (const p of tetherPoints(swing, 5, lap)) {
+        const length = Math.hypot(...p);
+        assert.ok(length > 18 && length < 36, `${swing} ${length}`);
+      }
+});
+
+test("tether: dots hang in different directions, and bad input is safe", () => {
+  const dots = tetherPoints("tripod", 4, 0.1);
+  for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) assert.ok(Math.hypot(...(dots[i] as Vec).map((v, k) => v - ((dots[j] as Vec)[k] ?? 0))) > 10);
+  assert.equal(toSwing("nope"), "sweep");
+  assert.equal(toSwing("free"), "free");
+  assert.equal(tetherPoints("sweep", NaN, NaN).length, 4);
+  assert.equal(tetherPoints("free", 99, Infinity).length, 5);
+  assert.equal(toForm("tether"), "tether");
+  assert.equal(toForm(7), "chase");
 });
