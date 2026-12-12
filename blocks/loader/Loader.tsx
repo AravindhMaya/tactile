@@ -8,11 +8,11 @@ import type { TrailShape } from "./trails";
 import "./loader.css";
 
 export interface LoaderProps {
-  /** chase: dots circle a loop. tumble: the loop also turns a quarter at a time. tether: dots swing on threads from a still centre. */
+  /** chase: dots circle a loop. tether: dots swing on threads from a still centre. */
   form?: LoaderForm;
   /** Tether only: how the dots swing. sweep and tripod keep a pattern, free wanders. */
   swing?: TetherSwing;
-  /** A bright swell runs along each thread. Chase and tumble only. Default: on. */
+  /** A bright swell runs along each thread. Chase only. Default: on. */
   pulse?: boolean;
   /** The loop the dots follow: a ring with a ripple, three soft waves, or a saddle with two bends. */
   shape?: TrailShape;
@@ -24,8 +24,6 @@ export interface LoaderProps {
   speed?: number;
   /** Trail length as a share of one lap, 10 to 60. */
   tail?: number;
-  /** "accent" tints the lead dot; "ink" uses only the text colour. */
-  tone?: "accent" | "ink";
   /** The accent colour. */
   lead?: string;
   /** A size multiplier per dot, 0.3 to 3. */
@@ -37,20 +35,19 @@ export interface LoaderProps {
 
 const LEAD = "#7b86ff";
 
-/** Dots in 3D with fading threads: chasing round a loop, tumbling in quarter turns, or swinging from a still centre. */
-export default function Loader({ form, swing, pulse, shape, dots, size, speed, tail, tone = "accent", lead, sizes, label, className = "" }: LoaderProps) {
+/** Dots in 3D with fading threads: chasing round a loop or swinging from a still centre. */
+export default function Loader({ form, swing, pulse, shape, dots, size, speed, tail, lead, sizes, label, className = "" }: LoaderProps) {
   const text = typeof label === "string" && label.trim() ? label : "";
   const accent = typeof lead === "string" && lead ? lead : LEAD;
   const kind = toForm(form);
   const side = Math.round(toSize(size) * 1.5);
-  const colour = tone === "ink" ? "currentColor" : accent;
   return (
     <div role="status" aria-label={text || "Loading"} className={`ld ${className}`}>
       <div aria-hidden="true">
         {kind === "tether" ? (
-          <Tether swing={swing} dots={dots} side={side} seconds={toSpeed(speed)} lead={colour} sizes={sizes} />
+          <Tether swing={swing} dots={dots} side={side} seconds={toSpeed(speed)} lead={accent} sizes={sizes} />
         ) : (
-          <Trails shape={shape} motion={kind === "tumble" ? "tumble" : "chase"} pulse={pulse} dots={dots} side={side} seconds={toSpeed(speed)} tail={tail} lead={colour} sizes={sizes} />
+          <Trails shape={shape} pulse={pulse} dots={dots} side={side} seconds={toSpeed(speed)} tail={tail} lead={accent} sizes={sizes} />
         )}
       </div>
       {text && <span className="ld-label">{text}</span>}

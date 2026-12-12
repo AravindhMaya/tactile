@@ -9,14 +9,13 @@ import { useAwaiting } from "./useAwaiting";
 
 interface Props {
   fill?: "light" | "dark";
-  tone?: "accent" | "ink";
-  /** chase, tumble or tether. */
+  /** chase or tether. */
   form?: LoaderForm;
   /** Tether: how the dots swing. */
   swing?: TetherSwing;
-  /** Chase and tumble: a swell runs along each thread. Default: on. */
+  /** Chase: a swell runs along each thread. Default: on. */
   pulse?: boolean;
-  /** Chase and tumble: the loop, the number of dots, the trail length and the accent colour. */
+  /** Chase: the loop, the number of dots, the trail length and the accent colour. */
   shape?: TrailShape;
   dots?: number;
   tail?: number;
@@ -50,11 +49,11 @@ function useRequest(latency: number) {
   return waiting;
 }
 
-export default function LoaderBlock({ fill, tone = "accent", form = "chase", swing = "sweep", pulse, shape = "wavy", dots = 4, tail = 33, lead, size1 = 1, size2 = 1.1, size3 = 1.2, size4 = 1.3, size = 80, speed = 1.4, words = false, latency = -1, compact = false }: Props) {
+export default function LoaderBlock({ fill, form = "chase", swing = "sweep", pulse, shape = "wavy", dots = 4, tail = 33, lead, size1 = 1, size2 = 1.1, size3 = 1.2, size4 = 1.3, size = 80, speed = 1.4, words = false, latency = -1, compact = false }: Props) {
   const waiting = useRequest(Number.isFinite(latency) ? latency : -1);
   const visible = useAwaiting(waiting);
 
-  const loader = <Loader form={form} swing={swing} pulse={pulse} tone={tone} lead={lead} shape={shape} dots={dots} tail={tail} sizes={[size1, size2, size3, size4, 1.4]} size={size} speed={speed} label={words ? "Thinking…" : undefined} />;
+  const loader = <Loader form={form} swing={swing} pulse={pulse} lead={lead} shape={shape} dots={dots} tail={tail} sizes={[size1, size2, size3, size4, 1.4]} size={size} speed={speed} label={words ? "Thinking…" : undefined} />;
   return (
     <div data-theme={fill} className={`flex w-full min-w-0 text-tactile-ink ${compact ? "justify-start" : "items-center justify-center self-stretch"}`}>
       {compact ? (

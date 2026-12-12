@@ -95,7 +95,7 @@ test("loader: appears after a slow reply, never for a quick one", async ({ page 
   await expect(loader).toHaveCount(0, { timeout: 3000 });
 });
 
-for (const query of ["?form=tumble", "?form=tether&swing=sweep", "?form=tether&swing=tripod&dots=4", "?form=tether&swing=free&tone=ink"]) {
+for (const query of ["?form=chase", "?form=tether&swing=sweep", "?form=tether&swing=tripod&dots=4", "?form=tether&swing=free"]) {
   test(`loader: ${query} paints dots and the controls follow the form`, async ({ page }) => {
     const main = await open(page, "loader", query);
     await expect(main.getByRole("status", { name: "Loading" })).toBeVisible({ timeout: 3000 });

@@ -13,14 +13,6 @@ export const MAX_DOTS = 5;
 /** A trails loop turns this many times slower than an arc loop, so one lap reads calmly. */
 export const LAP_FACTOR = 3.7;
 
-/** chase: dots circle steadily. tumble: the loop also turns a quarter at a time, glides between, and settles. */
-export const MOTIONS = ["chase", "tumble"] as const;
-export type TrailMotion = (typeof MOTIONS)[number];
-/** Quarter turns per lap. Six turns alternate axis Y, X, Y, X, Y, X and return to where they started. */
-export const TURNS_PER_LAP = 6;
-
-export const toMotion = (value: unknown): TrailMotion => (MOTIONS.includes(value as TrailMotion) ? (value as TrailMotion) : "chase");
-
 export const toShape = (value: unknown): TrailShape => (SHAPES.includes(value as TrailShape) ? (value as TrailShape) : "wavy");
 
 export const toDots = (value: unknown, fallback = 4): number =>
@@ -64,52 +56,17 @@ export function project([x, y, z]: Vec): Projected {
 /** Dots sit an equal share of a lap apart, and all move at one steady speed. */
 export const dotAngle = (index: number, count: number, lap: number): number => lap * TAU + (index * TAU) / count;
 
-/**
- * A spring that settles: one quarter turn from 0 to 1 with a small overshoot, slightly under-damped.
- * Zero at 0 and exactly 1 at 1, so a run of turns joins without a jump.
- */
-const ZETA = 0.72;
-const OMEGA = 11;
-const spring = (u: number): number => {
-  const damped = Math.sqrt(1 - ZETA * ZETA);
-  return 1 - Math.exp(-ZETA * OMEGA * u) * (Math.cos(OMEGA * damped * u) + (ZETA / damped) * Math.sin(OMEGA * damped * u));
-};
-const SPRING_END = spring(1);
-export const easeTurn = (u: number): number => (u <= 0 ? 0 : u >= 1 ? 1 : spring(u) / SPRING_END);
-
-/** Whole turns done plus the eased share of the current one. `turns` may be any real number. */
-export function easedTurns(turns: number): number {
-  if (!Number.isFinite(turns)) return 0;
-  const whole = Math.floor(turns);
-  return whole + easeTurn(turns - whole);
-}
-
-/** Turn a point by `turns` quarter turns, alternating axis Y, X, Y, X. A fractional part is a turn part way done. */
-export function tumble(point: Vec, turns: number): Vec {
-  const whole = Math.floor(turns);
-  const cycle = ((whole % TURNS_PER_LAP) + TURNS_PER_LAP) % TURNS_PER_LAP;
-  let p = point;
-  for (let k = 0; k < cycle; k++) p = k % 2 === 0 ? rotY(p, Math.PI / 2) : rotX(p, Math.PI / 2);
-  const part = ((turns - whole) * Math.PI) / 2;
-  return cycle % 2 === 0 ? rotY(p, part) : rotX(p, part);
-}
-
 /** Newest point first, then back along the path. `tail` is a share of one lap. */
-export function trailPoints(shape: TrailShape, index: number, count: number, lap: number, tail: number, samples: number, motion: TrailMotion = "chase"): Projected[] {
+export function trailPoints(shape: TrailShape, index: number, count: number, lap: number, tail: number, samples: number): Projected[] {
   const span = (tail / 100) * TAU;
   const out: Projected[] = [];
-  for (let j = 0; j <= samples; j++) {
-    const back = j / samples;
-    const flat = shapePoint(shape, dotAngle(index, count, lap) - back * span);
-    // A thread remembers where the loop was when the dot passed, so it bends with every turn.
-    out.push(project(motion === "tumble" ? tumble(flat, easedTurns((lap - back * (tail / 100)) * TURNS_PER_LAP)) : flat));
-  }
+  for (let j = 0; j <= samples; j++) out.push(project(shapePoint(shape, dotAngle(index, count, lap) - (j / samples) * span)));
   return out;
 }
 
-/** How far a pulse has travelled, 0 at the dot and 1 at the end of its thread. It speeds up while the loop is turning. */
-export const pulsePhase = (lap: number, turns: number, index: number, count: number): number => {
-  const phase = lap * 3 + turns * 0.5 + index / Math.max(1, count);
+
+export const pulsePhase = (lap: number, index: number, count: number): number => {
+  const phase = lap * 3 + index / Math.max(1, count);
   return phase - Math.floor(phase);
 };
 

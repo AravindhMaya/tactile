@@ -2,13 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { runLoop } from "./canvasLoop";
-import { LAP_FACTOR, TAU, TURNS_PER_LAP, WORLD, dotRadius, easedTurns, pulsePhase, pulseWeight, toDots, toMotion, toShape, toTail, trailPoints, type TrailMotion, type TrailShape } from "./trails";
+import { LAP_FACTOR, TAU, WORLD, dotRadius, pulsePhase, pulseWeight, toDots, toShape, toTail, trailPoints, type TrailShape } from "./trails";
 
 export interface TrailsProps {
   shape?: TrailShape;
-  /** chase: a steady circle. tumble: the loop also turns a quarter at a time and glides between. */
-  motion?: TrailMotion;
-  /** A bright swell runs along each thread, faster while the loop turns. Default: on. */
+  /** A bright swell runs along each thread. Default: on. */
   pulse?: boolean;
   /** Number of dots, 2 to 5. */
   dots?: number;
@@ -25,12 +23,10 @@ export interface TrailsProps {
 }
 
 const SAMPLES = 34;
-/** A turning thread bends fast, so it needs more points to stay a smooth curve. */
-const TUMBLE_SAMPLES = 90;
 const rampSize = (i: number) => 1 + i * 0.09;
 
 /** Dots chase each other round one 3D loop, each dragging a fading thread. Near is larger and brighter. */
-export default function Trails({ shape, motion, pulse, dots, side, seconds, tail, lead, sizes }: TrailsProps) {
+export default function Trails({ shape, pulse, dots, side, seconds, tail, lead, sizes }: TrailsProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const started = useRef(0);
   const sizeKey = (sizes ?? []).join(",");
@@ -40,21 +36,19 @@ export default function Trails({ shape, motion, pulse, dots, side, seconds, tail
     const ctx = el?.getContext("2d");
     if (!el || !ctx) return;
     const kind = toShape(shape);
-    const move = toMotion(motion);
     const glow = pulse ?? true;
     const count = toDots(dots);
     const length = toTail(tail);
-    const samples = move === "tumble" ? TUMBLE_SAMPLES : SAMPLES;
+    const samples = SAMPLES;
     const scales = sizeKey === "" ? [] : sizeKey.split(",").map(Number);
 
     // One lap takes `seconds` times a fixed factor, and the speed scale stays shared with the other forms.
     return runLoop(el, ctx, side, WORLD, Math.max(0.4, seconds) * LAP_FACTOR, started, 0.18, ({ ctx: g, width, height, unit, ink }, lap) => {
-      const turns = move === "tumble" ? easedTurns(lap * TURNS_PER_LAP) : 0;
       const heads: { x: number; y: number; scale: number; z: number; i: number }[] = [];
       for (let i = 0; i < count; i++) {
         const colour = i === 0 ? lead : ink;
-        const points = trailPoints(kind, i, count, lap, length, samples, move);
-        const phase = pulsePhase(lap, turns, i, count);
+        const points = trailPoints(kind, i, count, lap, length, samples);
+        const phase = pulsePhase(lap, i, count);
         for (let j = 1; j < points.length; j++) {
           const a = points[j - 1];
           const b = points[j];
@@ -82,7 +76,7 @@ export default function Trails({ shape, motion, pulse, dots, side, seconds, tail
         g.fill();
       }
     });
-  }, [shape, motion, pulse, dots, side, seconds, tail, lead, sizeKey]);
+  }, [shape, pulse, dots, side, seconds, tail, lead, sizeKey]);
 
   return <canvas ref={canvas} style={{ width: side, height: side, display: "block", color: "var(--tactile-ink)" }} />;
 }

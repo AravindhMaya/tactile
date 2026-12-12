@@ -34,7 +34,6 @@ const CASES = [
   "answer-cutoff",
   "trails-bad",
   "trails-max",
-  "tumble-bad",
   "tether-bad",
   "tether-max",
 ];

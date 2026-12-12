@@ -4062,13 +4062,12 @@
       "tile": {
         "height": 280
       },
-      "description": "Dots in 3D with fading threads: chasing a loop, tumbling in quarter turns, or swinging from a still centre. Plus the rule for when to show them.",
-      "longDescription": "Three or four dots in 3D, each dragging or hanging on a fading thread, with depth making near dots larger and brighter. Three forms: Chase (dots circle one loop), Tumble (the loop turns a quarter at a time, glides between, and settles, while a bright swell runs along each thread), and Tether (dots swing on threads from a still hollow centre). Size each dot, and tint the lead or keep it ink. A useAwaiting hook decides when to show it: nothing for the first 200 ms, then at least 400 ms on screen, so it never flashes or flickers.",
+      "description": "Dots in 3D with fading threads, chasing a loop or swinging from a still centre. Plus the rule for when to show them.",
+      "longDescription": "Three or four dots in 3D, each dragging or hanging on a fading thread, with depth making near dots larger and brighter. Two forms: Chase (dots circle one loop, with a bright swell running along each thread) and Tether (dots swing on threads from a still hollow centre). Size each dot and pick the lead colour. A useAwaiting hook decides when to show it: nothing for the first 200 ms, then at least 400 ms on screen, so it never flashes or flickers.",
       "howItWorks": [
-        "Chase: dots sit evenly round one closed loop and move at one steady speed, so the trails trace a clear shape. Pick Wavy ring, Crown or 2 bends.",
-        "Tumble: the same loop also turns a quarter at a time, alternating axis, with a soft spring between turns. Threads remember the turns, and a swell runs along each one, faster while the loop moves.",
+        "Chase: dots sit evenly round one closed loop and move at one steady speed, so the trails trace a clear shape. Pick Wavy ring, Crown or 2 bends. A bright swell runs along each thread.",
         "Tether: dots hang on thin threads from a still hollow centre. Sweep and Tripod keep a pattern and repeat every lap; Free lets each dot wander.",
-        "Depth: far dots are smaller and fainter, near ones larger and brighter. The first dot carries the accent tint, or use Ink for text colour only.",
+        "Depth: far dots are smaller and fainter, near ones larger and brighter. The first dot carries the accent colour.",
         "useAwaiting(waiting) turns \"the agent is working\" into \"show the loader\": nothing for the first 200 ms, then at least 400 ms on screen. Reduced motion shows one still frame."
       ],
       "presets": [
@@ -4079,12 +4078,10 @@
             "form": "chase",
             "shape": "wavy",
             "dots": 4,
-            "tone": "accent",
             "size": 80,
             "speed": 1.4,
             "tail": 33,
-            "words": false,
-            "pulse": true
+            "words": false
           }
         },
         {
@@ -4094,12 +4091,10 @@
             "form": "chase",
             "shape": "crown",
             "dots": 3,
-            "tone": "accent",
             "size": 80,
             "speed": 1.4,
             "tail": 33,
-            "words": false,
-            "pulse": true
+            "words": false
           }
         },
         {
@@ -4109,12 +4104,10 @@
             "form": "chase",
             "shape": "two",
             "dots": 4,
-            "tone": "accent",
             "size": 80,
             "speed": 1.4,
             "tail": 45,
-            "words": false,
-            "pulse": true
+            "words": false
           }
         },
         {
@@ -4124,7 +4117,6 @@
             "form": "tether",
             "swing": "sweep",
             "dots": 3,
-            "tone": "accent",
             "size": 80,
             "speed": 1.4,
             "words": false
@@ -4137,7 +4129,6 @@
             "form": "tether",
             "swing": "tripod",
             "dots": 4,
-            "tone": "accent",
             "size": 80,
             "speed": 1.4,
             "words": false
@@ -4145,12 +4136,11 @@
         },
         {
           "name": "Free tether",
-          "note": "Each dot wanders on its own, ink only.",
+          "note": "Each dot wanders on its own.",
           "values": {
             "form": "tether",
             "swing": "free",
             "dots": 3,
-            "tone": "ink",
             "size": 80,
             "speed": 1.4,
             "words": false
@@ -4195,7 +4185,7 @@
       "license": "MIT",
       "author": "Aravindh Nagarajan",
       "dependencies": [],
-      "inApp": "\"use client\";\n\nimport Loader from \"@/components/loader/Loader\";\nimport { useAwaiting } from \"@/components/loader/useAwaiting\";\n\nexport default function Waiting({ isWaiting }: { isWaiting: boolean }) {\n  const show = useAwaiting(isWaiting);\n  return show ? <Loader form=\"tumble\" dots={4} label=\"Thinking…\" /> : null;\n}",
+      "inApp": "\"use client\";\n\nimport Loader from \"@/components/loader/Loader\";\nimport { useAwaiting } from \"@/components/loader/useAwaiting\";\n\nexport default function Waiting({ isWaiting }: { isWaiting: boolean }) {\n  const show = useAwaiting(isWaiting);\n  return show ? <Loader dots={4} label=\"Thinking…\" /> : null;\n}",
       "component": "LoaderBlock",
       "files": [
         {
@@ -4257,9 +4247,9 @@
       "props": [
         {
           "name": "form",
-          "type": "\"chase\" | \"tumble\" | \"tether\"",
+          "type": "\"chase\" | \"tether\"",
           "default": "chase",
-          "description": "chase: dots circle one loop. tumble: the loop turns a quarter at a time and glides between. tether: dots swing on threads from a still centre.",
+          "description": "chase: dots circle one loop. tether: dots swing on threads from a still centre.",
           "control": {
             "kind": "switch",
             "label": "Form",
@@ -4268,10 +4258,6 @@
               {
                 "value": "chase",
                 "label": "Chase"
-              },
-              {
-                "value": "tumble",
-                "label": "Tumble"
               },
               {
                 "value": "tether",
@@ -4312,7 +4298,7 @@
           "name": "shape",
           "type": "\"wavy\" | \"crown\" | \"two\"",
           "default": "wavy",
-          "description": "chase and tumble: the loop the dots follow.",
+          "description": "chase: the loop the dots follow.",
           "control": {
             "kind": "switch",
             "label": "Loop",
@@ -4332,10 +4318,7 @@
               }
             ],
             "when": {
-              "form": [
-                "chase",
-                "tumble"
-              ]
+              "form": "chase"
             }
           }
         },
@@ -4418,27 +4401,6 @@
           }
         },
         {
-          "name": "tone",
-          "type": "\"accent\" | \"ink\"",
-          "default": "accent",
-          "description": "Accent tints the lead dot. Ink uses only the text colour.",
-          "control": {
-            "kind": "switch",
-            "label": "Colour",
-            "section": "Colour",
-            "options": [
-              {
-                "value": "accent",
-                "label": "Accent"
-              },
-              {
-                "value": "ink",
-                "label": "Ink"
-              }
-            ]
-          }
-        },
-        {
           "name": "lead",
           "type": "string",
           "default": "#7b86ff",
@@ -4468,7 +4430,7 @@
           "name": "tail",
           "type": "number",
           "default": 33,
-          "description": "chase and tumble: trail length as a share of one lap, 10 to 60.",
+          "description": "chase: trail length as a share of one lap, 10 to 60.",
           "control": {
             "kind": "level",
             "label": "Tail",
@@ -4478,10 +4440,7 @@
             "step": 5,
             "section": "Motion",
             "when": {
-              "form": [
-                "chase",
-                "tumble"
-              ]
+              "form": "chase"
             }
           }
         },
@@ -4489,16 +4448,13 @@
           "name": "pulse",
           "type": "boolean",
           "default": true,
-          "description": "A bright swell runs along each thread, faster while the loop turns. Chase and tumble.",
+          "description": "A bright swell runs along each thread. Chase only.",
           "control": {
             "kind": "switch",
             "label": "Pulse",
             "section": "Motion",
             "when": {
-              "form": [
-                "chase",
-                "tumble"
-              ]
+              "form": "chase"
             },
             "options": [
               {
