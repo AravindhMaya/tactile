@@ -2762,7 +2762,8 @@
                 "value": "room",
                 "label": "Room"
               }
-            ]
+            ],
+            "stage": true
           }
         },
         {
@@ -3328,7 +3329,8 @@
                 "value": "switch",
                 "label": "Switch"
               }
-            ]
+            ],
+            "stage": true
           }
         },
         {
@@ -4017,7 +4019,8 @@
                 "value": "stack",
                 "label": "Stacked"
               }
-            ]
+            ],
+            "stage": true
           }
         }
       ],
@@ -4233,7 +4236,8 @@
                 "value": "list",
                 "label": "List"
               }
-            ]
+            ],
+            "stage": true
           }
         }
       ],

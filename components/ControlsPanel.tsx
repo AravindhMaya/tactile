@@ -2,7 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { Segmented } from "@/components/Controls";
-import { tunableProps, type Block, type Values } from "@/lib/blocks";
+import { onStage, tunableProps, type Block, type Values } from "@/lib/blocks";
 
 /**
  * Builds a block's controls from its registry entry: every "switch" prop under
@@ -22,7 +22,7 @@ export default function ControlsPanel({
   group?: "effects";
 }) {
   const props = tunableProps(block).filter(
-    (p) => p.control.group === group && Object.entries(p.control.when ?? {}).every(([k, v]) => values[k] === v),
+    (p) => !onStage(p) && p.control.group === group && Object.entries(p.control.when ?? {}).every(([k, v]) => values[k] === v),
   );
   const sections = [...new Set(props.flatMap((p) => p.control.section ?? []))];
   const activePreset = block.presets.find((preset) =>
@@ -136,7 +136,7 @@ export default function ControlsPanel({
 
   return (
     <div className="flex flex-col gap-6">
-      {!group && block.presets.length > 0 && (
+      {!group && !block.stageFeel && block.presets.length > 0 && (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-semibold text-tactile-ink">Feel</legend>
           <div className="grid grid-cols-3 gap-1.5">
