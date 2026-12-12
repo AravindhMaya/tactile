@@ -32,6 +32,8 @@ export interface ForkChatProps {
   full?: boolean;
   /** "auto" plays the demo loop until the first touch. Only when compact. */
   play?: "auto" | "off";
+  /** Phone layout. Left out, it follows the screen width, except on a compact tile. */
+  phone?: boolean;
   /** Start with this many questions already answered with the demo picks, so the chat has history. */
   start?: number;
   className?: string;
@@ -44,7 +46,7 @@ const PRESS = 450;
 const END = 3200;
 
 /** A whole conversation: the request, then each question in the look its data picks, with answers as messages. */
-export default function ForkChat({ story, look = "auto", fill, compact = false, full = false, play = "auto", start = 0, className = "" }: ForkChatProps) {
+export default function ForkChat({ story, look = "auto", fill, compact = false, full = false, play = "auto", start = 0, phone, className = "" }: ForkChatProps) {
   const reduced = useReducedMotion();
   const steps: ForkQuestion[] = Array.isArray(story.steps) ? story.steps.filter((q): q is ForkQuestion => Boolean(q) && typeof q.question === "string") : [];
   const [turns, setTurns] = useState<Turn[]>(() => seed(story, start));
@@ -88,6 +90,13 @@ export default function ForkChat({ story, look = "auto", fill, compact = false, 
         {said(q, turns[i]?.answer)}
       </You>,
     );
+    if (i === at - 1 && !playing) {
+      thread.push(
+        <button key="change" type="button" onClick={() => setTurns((t) => t.slice(0, -1))} className="-mt-2 -mb-1 inline-flex min-h-11 cursor-pointer items-center self-end px-2 text-xs text-current/60 outline-offset-2 hover:text-(--f-ink) focus-visible:outline-2">
+          Change
+        </button>,
+      );
+    }
   });
 
   const demoLive = playing && phase >= 1;
@@ -107,11 +116,12 @@ export default function ForkChat({ story, look = "auto", fill, compact = false, 
         <You reduced={Boolean(reduced)}>{story.request}</You>
         {thread}
         {current ? (
-          <motion.div key={`${at}:${playing}`} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className="max-w-[92%]">
+          <motion.div key={`${at}:${playing}`} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }} className="max-w-[92%] max-sm:max-w-full">
             <Fork
               question={current}
               look={look}
               fill={fill}
+              phone={compact ? false : phone}
               selected={demoLive && demo?.ids ? demo.ids : undefined}
               typed={demoLive && demo?.text ? demo.text : undefined}
               pressing={playing ? phase === 2 : undefined}
@@ -124,16 +134,11 @@ export default function ForkChat({ story, look = "auto", fill, compact = false, 
         ) : (
           <Agent reduced={Boolean(reduced)}>{story.closing}</Agent>
         )}
-        {at > 0 && !playing && !full && (
+        {done && !playing && (
           <div className="flex gap-1">
-            <button type="button" onClick={() => setTurns((t) => t.slice(0, -1))} className={ui.ghost}>
-              Change last answer
+            <button type="button" onClick={() => setTurns(seed(story, 0))} className={ui.ghost}>
+              Start over
             </button>
-            {done && (
-              <button type="button" onClick={() => setTurns(seed(story, 0))} className={ui.ghost}>
-                Start over
-              </button>
-            )}
           </div>
         )}
       </div>

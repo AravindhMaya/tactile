@@ -24,10 +24,12 @@ interface ListProps {
   /** Names the group for screen readers. */
   label: string;
   onToggle: (id: string) => void;
+  /** Choosing a row sends it, so arrow keys only move focus and never choose. */
+  tap?: boolean;
 }
 
 /** One list for both formats: a radio group for one, a checkbox group for many. */
-export function OptionList({ options, selected, recommended, multiple, label, onToggle }: ListProps) {
+export function OptionList({ options, selected, recommended, multiple, label, onToggle, tap }: ListProps) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const focusable = selected.length > 0 ? options.findIndex((o) => selected.includes(o.id)) : 0;
 
@@ -39,7 +41,7 @@ export function OptionList({ options, selected, recommended, multiple, label, on
     e.preventDefault();
     const next = (to + options.length) % options.length;
     const id = options[next]?.id;
-    if (id !== undefined) onToggle(id);
+    if (id !== undefined && !tap) onToggle(id);
     refs.current[next]?.focus();
   };
 

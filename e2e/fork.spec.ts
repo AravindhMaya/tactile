@@ -98,7 +98,7 @@ test("fork: skip, then change the last answer", async ({ page }) => {
   const { thread } = await trip(page);
   await thread.getByRole("button", { name: "Skip" }).click();
   await expect(thread.locator("p", { hasText: /^Skip$/ })).toBeVisible();
-  await thread.getByRole("button", { name: "Change last answer" }).click();
+  await thread.getByRole("button", { name: "Change", exact: true }).click();
   await expect(thread.locator("[data-look=sentence]")).toBeVisible();
 });
 
@@ -129,4 +129,52 @@ test("fork: the wall tile plays by itself and stops on touch", async ({ page }) 
   await expect(tile).toHaveAttribute("data-playing", "true");
   await tile.click({ position: { x: 20, y: 20 } });
   await expect(tile).not.toHaveAttribute("data-playing", "true");
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("fork: a sentence becomes tap-to-send rows, with no button", async ({ page }) => {
+    const { thread } = await trip(page);
+    await expect(thread.locator("[data-look=rows]")).toBeVisible();
+    await expect(thread.getByRole("radio", { name: /Lisbon/ })).toBeChecked();
+    await expect(thread.getByRole("button", { name: "Yes, Lisbon" })).toHaveCount(0);
+    await thread.getByRole("radio", { name: /Porto/ }).click();
+    await expect(thread.getByText("Porto", { exact: true })).toBeVisible();
+    await expect(thread.locator("[data-look=rows]")).toBeVisible();
+  });
+
+  test("fork: arrow keys move between rows without sending", async ({ page }) => {
+    const { thread } = await trip(page);
+    await thread.getByRole("radio", { name: /Lisbon/ }).focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(thread.getByRole("radio", { name: /Porto/ })).toBeFocused();
+    await expect(thread.locator("[data-status=asking]")).toBeVisible();
+  });
+
+  test("fork: typing in the pencil row shows Send answer", async ({ page }) => {
+    const { thread } = await trip(page);
+    await expect(thread.getByRole("button", { name: "Send answer" })).toHaveCount(0);
+    await thread.getByRole("textbox", { name: "Your own answer" }).fill("Vienna");
+    await thread.getByRole("button", { name: "Send answer" }).click();
+    await expect(thread.getByText("Vienna", { exact: true })).toBeVisible();
+  });
+
+  test("fork: a checklist says select all that apply and keeps its Continue button", async ({ page }) => {
+    const { thread } = await trip(page);
+    await thread.getByRole("radio", { name: /Lisbon/ }).click();
+    await thread.getByRole("radio", { name: /Two of us/ }).click();
+    await expect(thread.getByText("Select all that apply")).toBeVisible();
+    await thread.getByRole("button", { name: "Continue with 2" }).click();
+    await expect(thread.getByRole("textbox")).toBeVisible();
+  });
+
+  test("fork: no sideways scroll and every control is at least 44px", async ({ page }) => {
+    const { thread } = await trip(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    for (const control of await thread.getByRole("radio").all()) {
+      expect((await control.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
+    expect((await thread.getByRole("button", { name: "Skip" }).boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  });
 });

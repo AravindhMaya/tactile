@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ChipField, Chips, Field, OptionList } from "./Options";
 import { Receipt } from "./Receipt";
+import { usePhone } from "./usePhone";
 import { buildAnswer, buttonLabel, lookOf, optionsOf, problem, recommendedIds, sentenceOf, splitAround, startingText, typeOf, yesLabel } from "./logic";
 import { tokens, ui } from "./styles";
 import type { ForkAnswer, ForkLook, ForkQuestion, ForkStatus } from "./types";
@@ -28,6 +29,8 @@ export interface ForkProps {
   fill?: "light" | "dark";
   /** Announce the receipt to screen readers. */
   announce?: boolean;
+  /** Phone layout: every single-choice question is tap-to-send rows. Left out, it follows the screen width. */
+  phone?: boolean;
   /** Move keyboard focus to the first control when it appears. For a question that follows an answer. */
   focusOnMount?: boolean;
   onAnswer?: (answer: ForkAnswer) => void;
@@ -39,7 +42,7 @@ export interface ForkProps {
 }
 
 /** One question from the agent. Remount with a new `key` for each question, so picks and typing start fresh. */
-export default function Fork({ question, status, answer, look: lookProp = "auto", selected, onSelectedChange, typed, pressing, fill, announce = true, focusOnMount, onAnswer, onSkip, onChange, onUndo, className = "" }: ForkProps) {
+export default function Fork({ question, status, answer, look: lookProp = "auto", selected, onSelectedChange, typed, pressing, phone: phoneProp, fill, announce = true, focusOnMount, onAnswer, onSkip, onChange, onUndo, className = "" }: ForkProps) {
   const kind = typeOf(question);
   const options = optionsOf(question);
   const recommended = recommendedIds(question);
@@ -57,7 +60,10 @@ export default function Fork({ question, status, answer, look: lookProp = "auto"
   const given = answer ?? local.answer;
   const picked = selected ?? mine;
   const text = typed ?? typing;
-  const look = opened && kind === "one" ? "list" : lookOf(question, lookProp);
+  const screen = usePhone();
+  const phone = phoneProp ?? screen;
+  const wide = opened && kind === "one" ? "list" : lookOf(question, lookProp);
+  const look = phone && kind === "one" && wide !== "text" ? "rows" : wide;
 
   useEffect(() => {
     sent.current = false;
@@ -111,7 +117,8 @@ export default function Fork({ question, status, answer, look: lookProp = "auto"
     onUndo?.();
   };
 
-  const go = `${ui.primary} min-w-0 max-w-full data-[pressed=true]:scale-[0.97]`;
+  const go = `${ui.primary} min-w-0 max-w-full data-[pressed=true]:scale-[0.97] ${phone ? "w-full" : ""}`;
+  const foot = phone ? "mt-2 flex flex-col items-stretch gap-1" : "mt-2 flex items-center gap-1";
   const pressed = pressing ? "true" : undefined;
   const skipButton = (
     <button type="button" onClick={skip} className={ui.ghost}>
@@ -149,6 +156,24 @@ export default function Fork({ question, status, answer, look: lookProp = "auto"
             {lead}
             {question.why && <p className={`m-0 mt-1 text-xs [overflow-wrap:anywhere] ${ui.muted}`}>{question.why}</p>}
 
+            {kind === "many" && look === "list" && <p className={`m-0 mt-1 text-xs ${ui.muted}`}>Select all that apply</p>}
+
+            {look === "rows" && (
+              <div className="mt-2">
+                <OptionList options={options} selected={picked} recommended={recommended} multiple={false} tap label={question.question} onToggle={(id) => send([id], "")} />
+                {ownField}
+                {alert}
+                <div className={foot}>
+                  {text.trim() && (
+                    <button type="button" onClick={() => send([], text)} className={go}>
+                      Send answer
+                    </button>
+                  )}
+                  {skipButton}
+                </div>
+              </div>
+            )}
+
             {look === "sentence" && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button type="button" data-pressed={pressed} onClick={() => send(recommended, "")} className={go}>
@@ -178,7 +203,7 @@ export default function Fork({ question, status, answer, look: lookProp = "auto"
                 <OptionList options={options} selected={picked} recommended={recommended} multiple={kind === "many"} label={question.question} onToggle={toggle} />
                 {ownField}
                 {alert}
-                <div className="mt-2 flex items-center gap-1">
+                <div className={foot}>
                   <button type="button" data-pressed={pressed} onClick={() => send(picked, text)} className={go}>
                     <span className="min-w-0 truncate">{buttonLabel(question, picked, text)}</span>
                   </button>
@@ -191,7 +216,7 @@ export default function Fork({ question, status, answer, look: lookProp = "auto"
               <div className="mt-3">
                 <Field bare value={text} onChange={type} onEnter={() => send([], text)} placeholder={question.placeholder || "Type your answer"} label={question.question} />
                 {alert}
-                <div className="mt-2 flex items-center gap-1">
+                <div className={foot}>
                   <button type="button" data-pressed={pressed} onClick={() => send([], text)} className={go}>
                     <span className="min-w-0 truncate">{buttonLabel(question, [], text)}</span>
                   </button>

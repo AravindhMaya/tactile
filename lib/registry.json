@@ -4066,7 +4066,7 @@
       "longDescription": "A person asks for something and the agent comes back with questions. Each question appears in the look its data calls for. One clear best answer is said as a sentence with a Yes button. Short options are pills. Options with a cost or an effect are a plain list. Several picks are a checklist, and an open question is a text field. The recommendation is always already highlighted, so one tap is the fast path, and every question has a way to type your own answer or skip. Once answered, the question disappears and your answer stays in the thread as your message. Nothing is on a timer.",
       "howItWorks": [
         "Send a question: its text, its options, and the one you recommend. Add suggest, a sentence with your reason, when the agent has a clear best answer.",
-        "The look follows the data. A suggestion is a sentence, short options are chips, options with an effect or detail are a list, several picks are a checklist, and no options is a text field. Set look to override.",
+        "The look follows the data. A suggestion is a sentence, short options are chips, options with an effect or detail are a list, several picks are a checklist, and no options is a text field. Set look to override. On a phone, every single-choice question becomes tap-to-send rows.",
         "The recommendation starts highlighted. Yes, a chip or Continue sends it, and the button can name the action, like Save as draft.",
         "Every question ends with a way out: Something else, a type-your-own row, or Skip.",
         "An answered question collapses into your message in the thread. Change last answer takes it back."
@@ -4090,7 +4090,8 @@
           "description": "Every tap target is at least 44px, and the question and its choices stay within one thumb's reach.",
           "props": {
             "full": true,
-            "start": 1
+            "start": 1,
+            "phone": true
           },
           "heading": "Travel agent",
           "caption": "Birthday weekend"
@@ -4150,6 +4151,11 @@
         {
           "source": "blocks/fork/stories.ts",
           "target": "components/fork/stories.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/usePhone.ts",
+          "target": "components/fork/usePhone.ts",
           "type": "registry:lib"
         }
       ],

@@ -843,6 +843,11 @@
           "path": "registry/fork/stories.ts",
           "type": "registry:lib",
           "target": "components/fork/stories.ts"
+        },
+        {
+          "path": "registry/fork/usePhone.ts",
+          "type": "registry:lib",
+          "target": "components/fork/usePhone.ts"
         }
       ],
       "meta": {
