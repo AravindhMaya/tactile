@@ -4545,13 +4545,17 @@
         {
           "name": "latency",
           "type": "number",
-          "default": 2400,
-          "description": "Demo only: how long the pretend reply takes in ms. Under 200 the loader never shows.",
+          "default": -1,
+          "description": "Demo only: how long the pretend reply takes in ms. Under 200 the loader never shows. Endless (below 0) never replies, so the loader keeps playing.",
           "control": {
             "kind": "switch",
             "label": "Reply",
             "section": "Motion",
             "options": [
+              {
+                "value": -1,
+                "label": "Endless"
+              },
               {
                 "value": 150,
                 "label": "Quick"
