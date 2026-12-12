@@ -14,6 +14,7 @@ import Layer from "@/blocks/lookup/LookupLayer";
 import Label from "@/blocks/status-reel/StatusLabel";
 import Reel from "@/blocks/status-reel/StatusReel";
 import Answer from "@/blocks/answer/Answer";
+import Loader from "@/blocks/loader/Loader";
 const long = "supercalifragilistic".repeat(15);
 const base = { icon: "code", title: long, meta: long, verb: "Run", risk: "low" } as const;
 const CASES: Record<string, ReactNode> = {
@@ -43,6 +44,8 @@ const CASES: Record<string, ReactNode> = {
   "label-bad": <Label state={"nope" as never} label="" />,
   "label-long": <Label state="working" label={long} onStop={() => {}} />,
   "reel-bad": <Reel defaultState={"nope" as never} />,
+  "loader-bad": <Loader form={"nope" as never} size={NaN} speed={-3} tone={"x" as never} label={long} />,
+  "loader-huge": <Loader form="orbit" size={99999} speed={Infinity} label="" />,
   "answer-empty": <Answer sentences={[]} />,
   "answer-bad": <Answer sentences={[null, 5, { text: 3 }, { text: "Fine.", sources: "no" }, { text: "Odd.", sources: [null, { title: 1, url: 2 }] }] as never} status={"nope" as never} blur={NaN} tailWords={-4} />,
   "answer-long": <Answer sentences={[{ text: long, sources: [{ title: long, url: `https://${long}.example/x`, siteName: long, date: long, passage: long, match: long, icon: null }, { title: "", url: "javascript:alert(1)", passage: "x", match: "nope", icon: "javascript:x" }] }, { text: "No source here." }]} status="writing" statusText={long} onStop={() => {}} />,

@@ -1,0 +1,25 @@
+/* Loader: arc dots and orbit. Size and speed arrive as --ld-u (px per unit) and --ld-t (seconds per loop). */
+.ld { --ld-color: var(--tactile-ink); display: inline-flex; flex-direction: column; align-items: flex-start; gap: 10px; color: var(--ld-color); }
+.ld[data-tone="accent"] { --ld-color: #d97757; }
+.ld-box { position: relative; flex: none; }
+.ld-dot { position: absolute; border-radius: 50%; background: var(--ld-color); }
+.ld { max-width: 100%; }
+.ld-label { max-width: min(220px, 70vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--tactile-muted); }
+
+/* Arc: each dot lifts, swells and brightens, a little after the one before. */
+.ld-arc .ld-dot { animation: ld-lift var(--ld-t) ease-in-out infinite; animation-delay: calc(var(--ld-d) * var(--ld-t)); }
+@keyframes ld-lift {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.5; }
+  50% { transform: translateY(calc(var(--ld-u) * -5)) scale(1.25); opacity: 1; }
+}
+
+/* Orbit: every dot circles on an ease-in-out loop, so the trail stretches and bunches. */
+.ld-arm { position: absolute; inset: 0; animation: ld-turn var(--ld-t) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; animation-delay: calc(var(--ld-d) * var(--ld-t) * -1); }
+.ld-arm .ld-dot { left: 50%; top: 50%; }
+@keyframes ld-turn { to { transform: rotate(360deg); } }
+
+/* Reduced motion: one still frame. */
+@media (prefers-reduced-motion: reduce) {
+  .ld-arc .ld-dot, .ld-arm { animation: none; }
+  .ld-arm { transform: rotate(calc(var(--ld-d) * -360deg)); }
+}

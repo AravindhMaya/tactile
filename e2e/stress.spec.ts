@@ -32,6 +32,8 @@ const CASES = [
   "answer-long",
   "answer-apps",
   "answer-cutoff",
+  "loader-bad",
+  "loader-huge",
 ];
 
 for (const id of CASES) {

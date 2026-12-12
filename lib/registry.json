@@ -4052,6 +4052,301 @@
           "color-tick-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "Loader",
+      "slug": "loader",
+      "gesture": "Loading",
+      "agentState": "Waiting",
+      "added": "2026-12-11",
+      "tile": {
+        "height": 280
+      },
+      "description": "A quiet loader, and the rule for when to show it.",
+      "longDescription": "Two loaders, Arc dots and Orbit, plus a hook that decides when one should appear. A reply that comes back in under 200 ms shows nothing. A slower one shows the loader and keeps it for at least 400 ms, so it never flashes or flickers. Size, speed, colour and words are props.",
+      "howItWorks": [
+        "Arc dots: three dots of different sizes on a shallow arch. Each lifts, swells and brightens a little after the one before.",
+        "Orbit: three dots circle on an ease-in-out loop, each a beat late, so the trail stretches and bunches instead of spinning evenly.",
+        "useAwaiting(waiting) turns \"the agent is working\" into \"show the loader\": nothing for the first 200 ms, then at least 400 ms on screen.",
+        "Reduced motion shows one still frame."
+      ],
+      "presets": [
+        {
+          "name": "Arc",
+          "note": "Three dots on an arch, clay.",
+          "values": {
+            "form": "arc",
+            "tone": "accent",
+            "size": 64,
+            "speed": 1.4,
+            "words": false
+          }
+        },
+        {
+          "name": "Orbit",
+          "note": "A tapering trail, clay.",
+          "values": {
+            "form": "orbit",
+            "tone": "accent",
+            "size": 64,
+            "speed": 1.2,
+            "words": false
+          }
+        },
+        {
+          "name": "Calm",
+          "note": "Slower and larger, with words.",
+          "values": {
+            "form": "arc",
+            "tone": "accent",
+            "size": 80,
+            "speed": 2.2,
+            "words": true
+          }
+        },
+        {
+          "name": "Quiet",
+          "note": "Follows the text colour.",
+          "values": {
+            "form": "orbit",
+            "tone": "ink",
+            "size": 40,
+            "speed": 1.2,
+            "words": false
+          }
+        }
+      ],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "In a chat",
+          "description": "Waiting for the first word. It appears after 200 ms, so quick replies never flash it.",
+          "props": {
+            "compact": true
+          },
+          "app": {
+            "title": "Research agent",
+            "subtitle": "Q4 report"
+          },
+          "lead": "Summarise this quarter.",
+          "reply": ""
+        },
+        {
+          "scene": "phone",
+          "title": "On a phone",
+          "description": "Same loader, left-aligned under your message.",
+          "props": {
+            "compact": true
+          },
+          "app": {
+            "title": "Research agent",
+            "subtitle": "Q4 report"
+          },
+          "lead": "Summarise this quarter.",
+          "reply": ""
+        }
+      ],
+      "keyboard": "Nothing to press: it announces itself as a status",
+      "reducedMotion": "Respected: one still frame",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "inApp": "\"use client\";\n\nimport Loader from \"@/components/loader/Loader\";\nimport { useAwaiting } from \"@/components/loader/useAwaiting\";\n\nexport default function Waiting({ isWaiting }: { isWaiting: boolean }) {\n  const show = useAwaiting(isWaiting);\n  return show ? <Loader form=\"arc\" label=\"Thinking…\" /> : null;\n}",
+      "component": "LoaderBlock",
+      "files": [
+        {
+          "source": "blocks/loader/Loader.tsx",
+          "target": "components/loader/Loader.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/loader/LoaderBlock.tsx",
+          "target": "components/loader/LoaderBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/loader/forms.ts",
+          "target": "components/loader/forms.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/loader/timing.ts",
+          "target": "components/loader/timing.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/loader/useAwaiting.ts",
+          "target": "components/loader/useAwaiting.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/loader/loader.css",
+          "target": "components/loader/loader.css",
+          "type": "registry:file"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "form",
+          "type": "\"arc\" | \"orbit\"",
+          "default": "arc",
+          "description": "Which loader.",
+          "control": {
+            "kind": "switch",
+            "label": "Form",
+            "options": [
+              {
+                "value": "arc",
+                "label": "Arc dots"
+              },
+              {
+                "value": "orbit",
+                "label": "Orbit"
+              }
+            ]
+          }
+        },
+        {
+          "name": "tone",
+          "type": "\"accent\" | \"ink\"",
+          "default": "accent",
+          "description": "Clay accent, or the text colour.",
+          "control": {
+            "kind": "switch",
+            "label": "Colour",
+            "options": [
+              {
+                "value": "accent",
+                "label": "Accent"
+              },
+              {
+                "value": "ink",
+                "label": "Ink"
+              }
+            ]
+          }
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "default": 64,
+          "description": "Width of the loader in px, 16 to 160.",
+          "control": {
+            "kind": "level",
+            "label": "Size",
+            "min": 16,
+            "max": 96,
+            "unit": "px",
+            "step": 4
+          }
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "default": 1.4,
+          "description": "Seconds for one loop, 0.4 to 6.",
+          "control": {
+            "kind": "level",
+            "label": "Loop",
+            "min": 0.6,
+            "max": 3,
+            "unit": "s",
+            "step": 0.1
+          }
+        },
+        {
+          "name": "words",
+          "type": "boolean",
+          "default": false,
+          "description": "Show \"Thinking…\" under the dots.",
+          "control": {
+            "kind": "switch",
+            "label": "Words",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "name": "latency",
+          "type": "number",
+          "default": 2400,
+          "description": "Demo only: how long the pretend reply takes in ms. Under 200 the loader never shows.",
+          "control": {
+            "kind": "switch",
+            "label": "Reply",
+            "options": [
+              {
+                "value": 150,
+                "label": "Quick"
+              },
+              {
+                "value": 2400,
+                "label": "Slow"
+              }
+            ]
+          }
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

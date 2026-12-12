@@ -83,3 +83,13 @@ test("status reel: arrow keys turn the dial", async ({ page }) => {
   await dial.press("End");
   await expect(dial).toHaveAttribute("aria-valuetext", "Stopped");
 });
+
+test("loader: appears after a slow reply, never for a quick one", async ({ page }) => {
+  const main = await open(page, "loader");
+  const loader = main.getByRole("status", { name: "Loading" });
+  await expect(loader).toBeVisible({ timeout: 3000 });
+  await page.getByRole("button", { name: "Quick" }).click();
+  await expect(main.getByText("Reply under 200 ms")).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(loader).toHaveCount(0, { timeout: 3000 });
+});

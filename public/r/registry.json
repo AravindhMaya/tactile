@@ -787,6 +787,54 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "loader",
+      "type": "registry:block",
+      "title": "Loader",
+      "description": "A quiet loader, and the rule for when to show it.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/loader/Loader.tsx",
+          "type": "registry:component",
+          "target": "components/loader/Loader.tsx"
+        },
+        {
+          "path": "registry/loader/LoaderBlock.tsx",
+          "type": "registry:component",
+          "target": "components/loader/LoaderBlock.tsx"
+        },
+        {
+          "path": "registry/loader/forms.ts",
+          "type": "registry:lib",
+          "target": "components/loader/forms.ts"
+        },
+        {
+          "path": "registry/loader/timing.ts",
+          "type": "registry:lib",
+          "target": "components/loader/timing.ts"
+        },
+        {
+          "path": "registry/loader/useAwaiting.ts",
+          "type": "registry:hook",
+          "target": "components/loader/useAwaiting.ts"
+        },
+        {
+          "path": "registry/loader/loader.css",
+          "type": "registry:file",
+          "target": "components/loader/loader.css"
+        }
+      ],
+      "meta": {
+        "agentState": "Waiting",
+        "gesture": "Loading",
+        "added": "2026-12-11",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

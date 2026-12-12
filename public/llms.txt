@@ -186,3 +186,19 @@ export default function Reply({ sentences, status, apps, next, stop, retry, conn
   return <Answer sentences={sentences} status={status} connected={apps} actions={next} checked="2h ago" onStop={stop} onRetry={retry} onConnect={connect} />;
 }
 ```
+
+## Loader (Waiting)
+A quiet loader, and the rule for when to show it.
+Install: https://tactile-beta.vercel.app/r/loader.json
+
+```tsx
+"use client";
+
+import Loader from "@/components/loader/Loader";
+import { useAwaiting } from "@/components/loader/useAwaiting";
+
+export default function Waiting({ isWaiting }: { isWaiting: boolean }) {
+  const show = useAwaiting(isWaiting);
+  return show ? <Loader form="arc" label="Thinking…" /> : null;
+}
+```

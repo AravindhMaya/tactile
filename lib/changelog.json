@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-11",
+    "slug": "loader",
+    "title": "Loader",
+    "note": "Two quiet loaders, Arc dots and Orbit, and a hook that decides when to show one: nothing for the first 200 ms, then at least 400 ms on screen, so it never flashes or flickers."
+  },
+  {
     "date": "2026-12-08",
     "slug": "answer",
     "title": "Answer",
