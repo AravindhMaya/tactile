@@ -1,62 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useReducedMotion } from "motion/react";
-import Fork from "./Fork";
-import { next, SCRIPT } from "./autoplay";
-import { SAMPLES, type SampleId } from "./samples";
-import type { ForkLayout } from "./types";
+import ForkChat from "./ForkChat";
+import { STORIES, type StoryId } from "./stories";
+import type { ForkLook } from "./types";
 
 interface Props {
   fill?: "light" | "dark";
-  layout?: ForkLayout;
-  /** Which question to show: a time (pick one), people (pick several) or a title (text). */
-  sample?: SampleId;
-  /** "auto" plays the wall loop until you touch it. */
+  /** The conversation to show: a trip, a dinner, an email reply or a summary. */
+  story?: StoryId;
+  /** How each question looks. "auto" lets its data decide. */
+  look?: ForkLook | "auto";
+  /** "auto" plays the loop on the wall until you touch it. */
   play?: "auto" | "off";
   compact?: boolean;
+  /** Fill the height of the parent. Used in the in-context chat screens. */
+  full?: boolean;
+  /** Start with this many questions already answered, so the chat has history. */
+  start?: number;
 }
 
-/** The demo: a pretend agent that asks, then carries on once you answer. */
-export default function ForkBlock({ fill, layout = "card", sample = "time", play = "auto", compact = false }: Props) {
-  const reduced = useReducedMotion();
-  const [touched, setTouched] = useState(false);
-  const [beat, setBeat] = useState(0);
-  const [round, setRound] = useState(0);
-  const playing = play === "auto" && compact && !touched && !reduced;
-  const step = SCRIPT[beat % SCRIPT.length];
-
-  useEffect(() => {
-    if (!playing || !step) return;
-    const id = window.setTimeout(() => setBeat((b) => next(b)), step.ms);
-    return () => window.clearTimeout(id);
-  }, [playing, step, beat]);
-
-  const id: SampleId = playing && step ? step.sample : sample;
-  const status = playing && step?.answered ? "answered" : undefined;
-
-  /** The first touch hands the question over to the visitor. */
-  const takeOver = () => {
-    if (!playing) return;
-    setTouched(true);
-    setRound((r) => r + 1);
-  };
-
+/** The demo: a pretend agent that asks clarifying questions, one after another. */
+export default function ForkBlock({ fill, story = "trip", look = "auto", play = "auto", compact = false, full = false, start = 0 }: Props) {
+  const chosen = STORIES[story] ?? STORIES.trip;
   return (
-    <div data-theme={fill} className={`flex w-full min-w-0 flex-col items-center text-tactile-ink ${compact ? "" : "my-auto self-stretch pt-4"}`}>
-      <div onPointerDownCapture={takeOver} onKeyDownCapture={takeOver} className="flex w-full justify-center">
-        <Fork
-          key={`${id}:${round}:${layout}`}
-          question={SAMPLES[id]}
-          layout={layout}
-          fill={fill}
-          status={status}
-          answer={status && step?.selected ? { ids: step.selected } : undefined}
-          selected={playing ? step?.selected : undefined}
-          pressing={playing ? step?.press : undefined}
-          announce={!compact}
-        />
-      </div>
+    <div data-theme={fill} className={`w-full min-w-0 text-tactile-ink ${compact || full ? "px-1" : "mx-auto max-w-[480px] pt-4"} ${full ? "h-full min-h-0 overflow-hidden px-4 py-3" : ""}`}>
+      <ForkChat key={chosen.id} story={chosen} look={look} fill={fill} compact={compact} full={full} play={play} start={start} />
     </div>
   );
 }

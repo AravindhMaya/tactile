@@ -1,6 +1,7 @@
 export type ForkType = "one" | "many" | "text";
 export type ForkStatus = "asking" | "answered" | "skipped";
-export type ForkLayout = "card" | "line";
+/** How a question looks in the chat. "auto" lets the data decide. */
+export type ForkLook = "sentence" | "chips" | "list" | "text";
 
 export interface ForkOption {
   id: string;
@@ -16,6 +17,12 @@ export interface ForkQuestion {
   question: string;
   /** One line on why the agent is asking: "This sends Sam an invite." */
   why?: string;
+  /** The agent's recommendation as a sentence, with its reason: "I'd go to Lisbon. It's a direct flight. Sound right?" Its presence picks the sentence look. */
+  suggest?: string;
+  /** Label for the button that opens the full list from a sentence. Default "Show other options". */
+  more?: string;
+  /** Force a look. Left out, it is worked out from the data. */
+  look?: ForkLook;
   /** Left out, it is worked out: options plus `multiple` is "many", options alone is "one", no options is "text". */
   type?: ForkType;
   multiple?: boolean;

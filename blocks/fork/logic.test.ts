@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildAnswer, buttonLabel, describe, optionsOf, problem, receiptText, recommendedIds, startingText, typeOf } from "./logic.ts";
+import { buildAnswer, buttonLabel, describe, lookOf, optionsOf, problem, receiptText, recommendedIds, said, sentenceOf, splitAround, startingText, typeOf, yesLabel } from "./logic.ts";
 import type { ForkQuestion } from "./types.ts";
 
 const options = [
@@ -67,7 +67,8 @@ test("the button names the action", () => {
   assert.equal(buttonLabel({ ...one, cta: undefined }, ["a"], ""), "Continue");
   assert.equal(buttonLabel(many, ["a", "b"], ""), "Continue with 2");
   assert.equal(buttonLabel(many, ["a"], "Sam"), "Continue with 2");
-  assert.equal(buttonLabel(text, [], "x"), "Continue");
+  assert.equal(buttonLabel(text, [], "x"), "Send answer");
+  assert.equal(buttonLabel({ ...text, cta: "Save title" }, [], "x"), "Save title");
 });
 
 test("the receipt says what was chosen and whether it was the recommendation", () => {
@@ -81,4 +82,52 @@ test("the receipt says what was chosen and whether it was the recommendation", (
 test("lists read naturally", () => {
   assert.equal(describe(many, ["a", "b", "c"]), "Tuesday, 10:00, Wednesday, 14:00 and Thursday, 9:30");
   assert.equal(describe(many, []), "");
+});
+
+const plain: ForkQuestion = { question: "Who?", options: [{ id: "a", label: "Me" }, { id: "b", label: "Us" }], recommended: "b" };
+const sentence: ForkQuestion = { ...plain, suggest: "I would pick Us. Sound right?" };
+
+test("look: a text question is text, several is a list", () => {
+  assert.equal(lookOf({ question: "Why?" }), "text");
+  assert.equal(lookOf({ ...plain, multiple: true }), "list");
+});
+
+test("look: short options are chips, options with effects are a list", () => {
+  assert.equal(lookOf(plain), "chips");
+  assert.equal(lookOf(one), "list");
+});
+
+test("look: a suggestion with a recommendation is a sentence", () => {
+  assert.equal(lookOf(sentence), "sentence");
+  assert.equal(lookOf({ ...sentence, recommended: undefined }), "chips");
+});
+
+test("look: an override wins, unless it cannot work", () => {
+  assert.equal(lookOf(sentence, "list"), "list");
+  assert.equal(lookOf(plain, "sentence"), "sentence");
+  assert.equal(lookOf({ ...plain, recommended: undefined }, "sentence"), "chips");
+  assert.equal(lookOf({ question: "Why?" }, "chips"), "text");
+  assert.equal(lookOf(sentence, "auto"), "sentence");
+});
+
+test("sentence: the match ignores capital letters but keeps the text as written", () => {
+  assert.deepEqual(splitAround("I would pick mushroom risotto.", "Mushroom risotto"), ["I would pick ", "mushroom risotto", "."]);
+});
+
+test("sentence: underlines the recommended label and names the yes button", () => {
+  assert.deepEqual(splitAround("I would pick Us. Sound right?", "Us"), ["I would pick ", "Us", ". Sound right?"]);
+  assert.deepEqual(splitAround("No match here", "Us"), ["No match here", "", ""]);
+  assert.equal(sentenceOf(sentence).label, "Us");
+  assert.equal(sentenceOf(plain).text, "Who?");
+  assert.equal(yesLabel(sentence), "Yes, Us");
+  assert.equal(yesLabel({ ...sentence, cta: "Go" }), "Go");
+  assert.equal(yesLabel({ question: "x" }), "Yes");
+});
+
+test("said: the answer as the person would write it", () => {
+  assert.equal(said(plain, { ids: ["a", "b"] }), "Me and Us");
+  assert.equal(said({ question: "Why?" }, { ids: [], text: " Under $1,500 " }), "Under $1,500");
+  assert.equal(said(plain, { ids: ["a"], text: "Them" }), "Me and Them");
+  assert.equal(said(plain, undefined), "Skip");
+  assert.equal(said(plain, { ids: ["zzz"] }), "Skip");
 });

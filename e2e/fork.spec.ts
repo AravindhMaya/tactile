@@ -1,54 +1,102 @@
 import { expect, open, test } from "./helpers";
 
-/** Open Fork and take it over from the autoplay demo. */
-async function fork(page: Parameters<typeof open>[0], query = "") {
+/** The trip chat on the block page. It only plays by itself on the wall tile. */
+async function trip(page: Parameters<typeof open>[0], query = "") {
   const main = await open(page, "fork", query);
-  const el = main.locator("[data-status]").first();
-  await el.click({ position: { x: 100, y: 20 } });
-  await expect(el).toHaveAttribute("data-status", "asking");
-  return el;
+  return { main, thread: main.getByRole("log", { name: "Conversation" }) };
 }
 
-test("fork: the recommendation is already picked and Continue sends it", async ({ page }) => {
-  const el = await fork(page);
-  await expect(el.getByRole("radio", { name: /Tuesday/ })).toBeChecked();
-  await el.getByRole("button", { name: "Send invite" }).click();
-  await expect(el).toHaveAttribute("data-status", "answered");
-  await expect(el).toContainText("You chose Tuesday, 10:00 (my recommendation)");
+test("fork: a clear best answer is a sentence, and Yes sends it", async ({ page }) => {
+  const { thread } = await trip(page);
+  await expect(thread.locator("[data-look=sentence]")).toBeVisible();
+  await thread.getByRole("button", { name: "Yes, Lisbon" }).click();
+  await expect(thread).toContainText("Lisbon");
+  await expect(thread.locator("[data-look=chips]")).toBeVisible();
 });
 
-test("fork: another option replaces the recommendation", async ({ page }) => {
-  const el = await fork(page);
-  await el.getByRole("radio", { name: /Wednesday/ }).click();
-  await el.getByRole("button", { name: "Send invite" }).click();
-  await expect(el).toContainText("You chose Wednesday, 14:00.");
+test("fork: Show other places opens the list with the recommendation picked", async ({ page }) => {
+  const { thread } = await trip(page);
+  await thread.getByRole("button", { name: "Show other places" }).click();
+  await expect(thread.locator("[data-look=list]")).toBeVisible();
+  await expect(thread.getByRole("radio", { name: /Lisbon/ })).toBeChecked();
+  await thread.getByRole("radio", { name: /Porto/ }).click();
+  await thread.getByRole("button", { name: "Continue" }).click();
+  await expect(thread.getByText("Porto", { exact: true })).toBeVisible();
 });
 
-test("fork: arrow keys move the choice, Enter on the button sends", async ({ page }) => {
-  const el = await fork(page);
-  await el.getByRole("radio", { name: /Tuesday/ }).focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(el.getByRole("radio", { name: /Wednesday/ })).toBeChecked();
+test("fork: short options are chips, and one tap answers", async ({ page }) => {
+  const { thread } = await trip(page);
+  await thread.getByRole("button", { name: "Yes, Lisbon" }).click();
+  await expect(thread.getByRole("button", { name: /Two of us/ })).toHaveAttribute("aria-pressed", "true");
+  await thread.getByRole("button", { name: "A group" }).click();
+  await expect(thread.getByText("A group", { exact: true })).toBeVisible();
+  await expect(thread.getByText("What do you want to do there?")).toBeVisible();
 });
 
-test("fork: typing your own answer sends it", async ({ page }) => {
-  const el = await fork(page);
-  await el.getByLabel("Your own answer").fill("Friday at noon");
-  await el.getByRole("button", { name: "Send answer" }).click();
-  await expect(el).toContainText("Friday at noon");
+test("fork: several picks are a checklist with the recommendations ticked", async ({ page }) => {
+  const { thread } = await trip(page);
+  await thread.getByRole("button", { name: "Yes, Lisbon" }).click();
+  await thread.getByRole("button", { name: /Two of us/ }).click();
+  await expect(thread.getByRole("checkbox", { name: /Food/ })).toBeChecked();
+  await expect(thread.getByRole("checkbox", { name: /Beaches/ })).toBeChecked();
+  await thread.getByRole("checkbox", { name: /Museums/ }).click();
+  await thread.getByRole("button", { name: "Continue with 3" }).click();
+  await expect(thread.getByText("Food, Beaches and Museums")).toBeVisible();
 });
 
-test("fork: skip, then change answer", async ({ page }) => {
-  const el = await fork(page);
-  await el.getByRole("button", { name: "Skip" }).click();
-  await expect(el).toHaveAttribute("data-status", "skipped");
-  await expect(el).toContainText("Skipped");
-  await el.getByRole("button", { name: "Change answer" }).click();
-  await expect(el).toHaveAttribute("data-status", "asking");
+test("fork: an open question is a text field, and the chat ends", async ({ page }) => {
+  const { thread } = await trip(page);
+  await thread.getByRole("button", { name: "Yes, Lisbon" }).click();
+  await thread.getByRole("button", { name: /Two of us/ }).click();
+  await thread.getByRole("button", { name: "Continue with 2" }).click();
+  await thread.getByRole("textbox").fill("Under $1,500");
+  await thread.getByRole("button", { name: "Send answer" }).click();
+  await expect(thread.getByText("Under $1,500", { exact: true })).toBeVisible();
+  await expect(thread).toContainText("Nothing is booked");
+});
+
+test("fork: something else lets you type your own answer", async ({ page }) => {
+  const { thread } = await trip(page);
+  await thread.getByRole("button", { name: "Yes, Lisbon" }).click();
+  await thread.getByRole("button", { name: "Something else…" }).click();
+  await thread.getByRole("textbox", { name: "Your own answer" }).fill("Just my sister");
+  await thread.getByRole("textbox", { name: "Your own answer" }).press("Enter");
+  await expect(thread.getByText("Just my sister", { exact: true })).toBeVisible();
+});
+
+test("fork: skip, then change the last answer", async ({ page }) => {
+  const { thread } = await trip(page);
+  await thread.getByRole("button", { name: "Skip" }).click();
+  await expect(thread.locator("p", { hasText: /^Skip$/ })).toBeVisible();
+  await thread.getByRole("button", { name: "Change last answer" }).click();
+  await expect(thread.locator("[data-look=sentence]")).toBeVisible();
+});
+
+test("fork: the keyboard works, and focus follows the next question", async ({ page }) => {
+  const { thread } = await trip(page);
+  const yes = thread.getByRole("button", { name: "Yes, Lisbon" });
+  await yes.focus();
+  await page.keyboard.press("Enter");
+  await expect(thread.locator("[data-look=chips] button").first()).toBeFocused();
 });
 
 test("fork: a double press answers once", async ({ page }) => {
-  const el = await fork(page);
-  await el.getByRole("button", { name: "Send invite" }).dblclick();
-  await expect(el).toHaveAttribute("data-status", "answered");
+  const { thread } = await trip(page);
+  await thread.getByRole("button", { name: "Yes, Lisbon" }).dblclick();
+  await expect(thread.getByText("Lisbon", { exact: true })).toHaveCount(1);
+});
+
+for (const [story, first] of [["dinner", /Quick/], ["email", "Polite"], ["summary", "Half a page"]] as const) {
+  test(`fork: the ${story} story starts with its own question`, async ({ page }) => {
+    const { main } = await trip(page, `?story=${story}`);
+    await expect(main.getByRole("log").getByText(first).first()).toBeVisible();
+  });
+}
+
+test("fork: the wall tile plays by itself and stops on touch", async ({ page }) => {
+  await page.goto("/");
+  const tile = page.locator("[data-story]").first();
+  await expect(tile).toHaveAttribute("data-playing", "true");
+  await tile.click({ position: { x: 20, y: 20 } });
+  await expect(tile).not.toHaveAttribute("data-playing", "true");
 });

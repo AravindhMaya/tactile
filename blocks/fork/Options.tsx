@@ -5,9 +5,7 @@ import { Check } from "lucide-react";
 import { ui } from "./styles";
 import type { ForkOption } from "./types";
 
-const ROW = "flex min-h-14 w-full min-w-0 items-center gap-3 rounded-2xl border-[1.5px] px-3.5 py-2 text-left transition-colors motion-reduce:transition-none";
-const ON = "border-(--f-ink) bg-[color-mix(in_srgb,var(--f-ink)_9%,var(--f-soft))]";
-const OFF = "border-transparent bg-(--f-soft) hover:bg-[color-mix(in_srgb,var(--f-ink)_5%,var(--f-soft))]";
+const ROW = "flex min-h-12 w-full min-w-0 items-center gap-3 border-t border-(--f-line) px-1 py-2 text-left transition-colors motion-reduce:transition-none";
 
 /** The round or square mark at the left of a row. */
 function Mark({ on, square }: { on: boolean; square?: boolean }) {
@@ -61,11 +59,11 @@ export function OptionList({ options, selected, recommended, multiple, label, on
             tabIndex={multiple || i === focusable ? 0 : -1}
             onClick={() => onToggle(o.id)}
             onKeyDown={(e) => onKey(e, i)}
-            className={`${ROW} cursor-pointer ${on ? ON : OFF} ${ui.focus}`}
+            className={`${ROW} cursor-pointer rounded-lg hover:bg-(--f-soft) ${ui.focus}`}
           >
             <Mark on={on} square={multiple} />
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-              <span className="text-sm font-medium">{o.label}</span>
+              <span className={`text-sm ${on ? "font-medium" : ""}`}>{o.label}</span>
               {recommended.includes(o.id) && <span className="ml-1.5 text-[11px] text-current/60">Recommended</span>}
               {o.effect && <span className="mt-0.5 block text-xs text-current/60">{o.effect}</span>}
             </span>
@@ -93,7 +91,7 @@ interface FieldProps {
 /** The type-your-own row, or the only field of a text question. */
 export function Field({ value, onChange, onEnter, placeholder, label, on, square, bare }: FieldProps) {
   return (
-    <label className={`${ROW} cursor-text focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--f-ink) ${on || bare ? ON : OFF}`}>
+    <label className={`${ROW} cursor-text rounded-lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--f-ink) ${bare ? "rounded-xl border border-(--f-line) bg-(--f-card) px-3" : ""}`}>
       {!bare && <Mark on={on} square={square} />}
       <input
         type="text"
@@ -111,5 +109,36 @@ export function Field({ value, onChange, onEnter, placeholder, label, on, square
         className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-current/50"
       />
     </label>
+  );
+}
+
+interface ChipsProps {
+  options: ForkOption[];
+  selected: string[];
+  recommended: string[];
+  label: string;
+  pressing?: boolean;
+  onPick: (id: string) => void;
+  onOwn: () => void;
+  ownLabel: string;
+}
+
+/** Short options as pills. Choosing one sends it, so the highlighted one is the fast path. */
+export function Chips({ options, selected, recommended, label, pressing, onPick, onOwn, ownLabel }: ChipsProps) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((o) => {
+        const on = selected.includes(o.id);
+        return (
+          <button key={o.id} type="button" aria-pressed={on} data-pressed={on && pressing ? "true" : undefined} onClick={() => onPick(o.id)} className={`${ui.chip} ${on ? ui.chipOn : ""} data-[pressed=true]:scale-[0.96]`}>
+            <span className="[overflow-wrap:anywhere]">{o.label}</span>
+            {recommended.includes(o.id) && <span className="text-[11px] opacity-70">Recommended</span>}
+          </button>
+        );
+      })}
+      <button type="button" onClick={onOwn} className={ui.chip}>
+        {ownLabel}
+      </button>
+    </div>
   );
 }

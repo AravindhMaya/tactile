@@ -793,10 +793,9 @@
       "name": "fork",
       "type": "registry:block",
       "title": "Fork",
-      "description": "The question an agent asks when it can't go on without you, with its recommendation already picked.",
+      "description": "The clarifying questions an agent asks in a chat, one after another, each in the look that fits it.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
-        "lucide-react",
         "motion"
       ],
       "files": [
@@ -804,6 +803,11 @@
           "path": "registry/fork/Fork.tsx",
           "type": "registry:component",
           "target": "components/fork/Fork.tsx"
+        },
+        {
+          "path": "registry/fork/ForkChat.tsx",
+          "type": "registry:component",
+          "target": "components/fork/ForkChat.tsx"
         },
         {
           "path": "registry/fork/Options.tsx",
@@ -836,14 +840,9 @@
           "target": "components/fork/styles.ts"
         },
         {
-          "path": "registry/fork/samples.ts",
+          "path": "registry/fork/stories.ts",
           "type": "registry:lib",
-          "target": "components/fork/samples.ts"
-        },
-        {
-          "path": "registry/fork/autoplay.ts",
-          "type": "registry:lib",
-          "target": "components/fork/autoplay.ts"
+          "target": "components/fork/stories.ts"
         }
       ],
       "meta": {

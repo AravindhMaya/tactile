@@ -1,4 +1,4 @@
-import type { ForkAnswer, ForkOption, ForkQuestion, ForkType } from "./types.ts";
+import type { ForkAnswer, ForkLook, ForkOption, ForkQuestion, ForkType } from "./types.ts";
 
 const isText = (v: unknown): v is string => typeof v === "string";
 
@@ -51,8 +51,8 @@ export function buildAnswer(q: ForkQuestion, ids: string[], text: string): ForkA
 }
 
 export function buttonLabel(q: ForkQuestion, ids: string[], text: string): string {
-  if (typeOf(q) === "one" && text.trim()) return "Send answer";
-  if (isText(q.cta) && q.cta.trim()) return q.cta;
+  if (isText(q.cta) && q.cta.trim() && !(typeOf(q) === "one" && text.trim())) return q.cta;
+  if (typeOf(q) === "text" || (typeOf(q) === "one" && text.trim())) return "Send answer";
   if (typeOf(q) === "many") return `Continue with ${ids.length + (text.trim() ? 1 : 0)}`;
   return "Continue";
 }
@@ -83,4 +83,46 @@ export function receiptText(q: ForkQuestion, answer: ForkAnswer): string {
   if (typeOf(q) === "text") return `You entered ${describe(q, [], answer.text)}.`;
   if (answer.text && answer.ids.length === 0) return `You said ${describe(q, [], answer.text)}. I’ll work from that.`;
   return `You chose ${describe(q, answer.ids, answer.text)}${same ? " (my recommendation)" : ""}.`;
+}
+
+/** The look to use. `override` (a prop) wins over the question's own `look`, and both give way when they can't work. */
+export function lookOf(q: ForkQuestion, override?: ForkLook | "auto"): ForkLook {
+  const kind = typeOf(q);
+  if (kind === "text") return "text";
+  if (kind === "many") return "list";
+  const opts = optionsOf(q);
+  const hasPick = recommendedIds(q).length > 0;
+  const wanted = override && override !== "auto" ? override : q.look;
+  if (wanted === "sentence" && hasPick) return "sentence";
+  if (wanted === "chips" || wanted === "list") return wanted;
+  if (hasPick && isText(q.suggest) && q.suggest.trim()) return "sentence";
+  return opts.some((o) => o.effect || o.detail) ? "list" : "chips";
+}
+
+/** The sentence the agent says for a recommendation, and the label inside it to underline. */
+export function sentenceOf(q: ForkQuestion): { text: string; label: string } {
+  const label = optionsOf(q).find((o) => o.id === recommendedIds(q)[0])?.label ?? "";
+  return { text: isText(q.suggest) && q.suggest.trim() ? q.suggest : q.question, label };
+}
+
+/** Text split around the first mention of `label`, so it can be underlined. */
+export function splitAround(text: string, label: string): [string, string, string] {
+  const at = label ? text.toLowerCase().indexOf(label.toLowerCase()) : -1;
+  return at < 0 ? [text, "", ""] : [text.slice(0, at), text.slice(at, at + label.length), text.slice(at + label.length)];
+}
+
+/** Label of the "yes" button on a sentence. */
+export function yesLabel(q: ForkQuestion): string {
+  if (isText(q.cta) && q.cta.trim()) return q.cta;
+  const { label } = sentenceOf(q);
+  return label ? `Yes, ${label}` : "Yes";
+}
+
+/** The answer as the person would say it: "Food and Beaches", or what they typed, as typed. */
+export function said(q: ForkQuestion, answer?: ForkAnswer): string {
+  if (!answer) return "Skip";
+  const byId = new Map(optionsOf(q).map((o) => [o.id, o.label]));
+  const parts = answer.ids.map((id) => byId.get(id)).filter((x): x is string => Boolean(x));
+  if (answer.text?.trim()) parts.push(answer.text.trim());
+  return list(parts) || "Skip";
 }

@@ -4060,61 +4060,61 @@
       "agentState": "Needs input",
       "added": "2026-12-11",
       "tile": {
-        "height": 380
+        "height": 420
       },
-      "description": "The question an agent asks when it can't go on without you, with its recommendation already picked.",
-      "longDescription": "The agent pauses and a card appears. It says what it needs, why it is asking and what each choice does. The option the agent recommends is already highlighted, so one press on Continue is the fast path. A last row lets you type your own answer. The format follows the question: pick one, pick several, or type. A Line layout shows just the recommendation with Go ahead and Change. After you answer, the card becomes a receipt with Change answer and Undo. Nothing is on a timer and nothing changes until you answer.",
+      "description": "The clarifying questions an agent asks in a chat, one after another, each in the look that fits it.",
+      "longDescription": "A person asks for something and the agent comes back with questions. Each question appears in the look its data calls for. One clear best answer is said as a sentence with a Yes button. Short options are pills. Options with a cost or an effect are a plain list. Several picks are a checklist, and an open question is a text field. The recommendation is always already highlighted, so one tap is the fast path, and every question has a way to type your own answer or skip. Once answered, the question disappears and your answer stays in the thread as your message. Nothing is on a timer.",
       "howItWorks": [
-        "Give it a question. Add options with an effect line each, and say which one you recommend.",
-        "The format follows the data: options give pick one, options with multiple give pick several, no options give a text field. Set type to override.",
-        "The recommendation starts highlighted. Continue sends it, and the button can name the action, like Send invite.",
-        "The last row of the list is for typing your own answer. Skip leaves the question for later.",
-        "Answering fires onAnswer once. The card becomes a receipt, with Change answer, and Undo when the action can be undone."
+        "Send a question: its text, its options, and the one you recommend. Add suggest, a sentence with your reason, when the agent has a clear best answer.",
+        "The look follows the data. A suggestion is a sentence, short options are chips, options with an effect or detail are a list, several picks are a checklist, and no options is a text field. Set look to override.",
+        "The recommendation starts highlighted. Yes, a chip or Continue sends it, and the button can name the action, like Save as draft.",
+        "Every question ends with a way out: Something else, a type-your-own row, or Skip.",
+        "An answered question collapses into your message in the thread. Change last answer takes it back."
       ],
       "presets": [],
       "contexts": [
         {
-          "scene": "chat",
-          "title": "In a chat",
-          "description": "The question sits in the conversation. The recommendation is highlighted and Continue names the action.",
+          "scene": "app",
+          "title": "A chat screen",
+          "description": "The questions are the conversation. Each answer stays as your message and the next question follows.",
           "props": {
-            "compact": true
+            "full": true,
+            "start": 1
           },
-          "app": {
-            "title": "Calendar agent",
-            "subtitle": "Call with Sam"
-          },
-          "lead": "Set up a call with Sam this week."
+          "heading": "Travel agent",
+          "caption": "Birthday weekend"
         },
         {
-          "scene": "phone",
+          "scene": "app-phone",
           "title": "On a phone",
-          "description": "Rows are 56px tall and the buttons are 48px, so everything is easy to hit.",
+          "description": "Every tap target is at least 44px, and the question and its choices stay within one thumb's reach.",
           "props": {
-            "compact": true
+            "full": true,
+            "start": 1
           },
-          "app": {
-            "title": "Calendar agent",
-            "subtitle": "Call with Sam"
-          },
-          "lead": "Set up a call with Sam this week."
+          "heading": "Travel agent",
+          "caption": "Birthday weekend"
         }
       ],
-      "keyboard": "Tab moves between the options, your own answer, Continue and Skip. Arrow keys change the choice in a pick-one list, Space toggles in a pick-several list, and Enter sends from the text row",
-      "reducedMotion": "Respected: the card appears without sliding and the demo loop does not play",
+      "keyboard": "Tab moves through the options, your own answer, the buttons and Skip. Arrow keys change the choice in a pick-one list, Space toggles in a checklist, and Enter sends from a text row. After an answer, focus moves to the next question",
+      "reducedMotion": "Respected: messages appear without sliding and the demo loop does not play",
       "free": true,
       "license": "MIT",
       "author": "Aravindh Nagarajan",
       "dependencies": [
-        "lucide-react",
         "motion"
       ],
-      "inApp": "\"use client\";\n\nimport Fork from \"@/components/fork/Fork\";\nimport type { ForkAnswer, ForkQuestion } from \"@/components/fork/types\";\n\nexport default function Ask({ question, save, skip }: { question: ForkQuestion; save: (a: ForkAnswer) => void; skip: () => void }) {\n  return <Fork key={question.question} question={question} onAnswer={save} onSkip={skip} />;\n}",
+      "inApp": "\"use client\";\n\nimport Fork from \"@/components/fork/Fork\";\nimport type { ForkAnswer, ForkQuestion } from \"@/components/fork/types\";\n\nexport default function Ask({ question, save, skip }: { question: ForkQuestion; save: (a: ForkAnswer) => void; skip: () => void }) {\n  return <Fork key={question.question} question={question} focusOnMount onAnswer={save} onSkip={skip} />;\n}",
       "component": "ForkBlock",
       "files": [
         {
           "source": "blocks/fork/Fork.tsx",
           "target": "components/fork/Fork.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/fork/ForkChat.tsx",
+          "target": "components/fork/ForkChat.tsx",
           "type": "registry:component"
         },
         {
@@ -4148,13 +4148,8 @@
           "type": "registry:lib"
         },
         {
-          "source": "blocks/fork/samples.ts",
-          "target": "components/fork/samples.ts",
-          "type": "registry:lib"
-        },
-        {
-          "source": "blocks/fork/autoplay.ts",
-          "target": "components/fork/autoplay.ts",
+          "source": "blocks/fork/stories.ts",
+          "target": "components/fork/stories.ts",
           "type": "registry:lib"
         }
       ],
@@ -4180,45 +4175,57 @@
           }
         },
         {
-          "name": "layout",
-          "type": "\"card\" | \"line\"",
-          "default": "card",
-          "description": "Card shows every option. Line shows the recommendation with Go ahead and Change.",
+          "name": "story",
+          "type": "\"trip\" | \"dinner\" | \"email\" | \"summary\"",
+          "default": "trip",
+          "description": "The conversation to show.",
           "control": {
             "kind": "switch",
-            "label": "Layout",
+            "label": "Story",
             "options": [
               {
-                "value": "card",
-                "label": "Card"
+                "value": "trip",
+                "label": "Trip"
               },
               {
-                "value": "line",
-                "label": "Line"
+                "value": "dinner",
+                "label": "Dinner"
+              },
+              {
+                "value": "email",
+                "label": "Email"
+              },
+              {
+                "value": "summary",
+                "label": "Summary"
               }
             ]
           }
         },
         {
-          "name": "sample",
-          "type": "\"time\" | \"people\" | \"title\"",
-          "default": "time",
-          "description": "The demo question: pick one, pick several, or type an answer.",
+          "name": "look",
+          "type": "\"auto\" | \"sentence\" | \"chips\" | \"list\"",
+          "default": "auto",
+          "description": "How each question looks. Auto lets its data decide.",
           "control": {
             "kind": "switch",
-            "label": "Question",
+            "label": "Look",
             "options": [
               {
-                "value": "time",
-                "label": "Time"
+                "value": "auto",
+                "label": "Auto"
               },
               {
-                "value": "people",
-                "label": "People"
+                "value": "sentence",
+                "label": "Sentence"
               },
               {
-                "value": "title",
-                "label": "Title"
+                "value": "chips",
+                "label": "Chips"
+              },
+              {
+                "value": "list",
+                "label": "List"
               }
             ]
           }
@@ -4254,6 +4261,44 @@
           "color-tick-line": "var(--tactile-line)",
           "color-tick-soft": "var(--tactile-soft)"
         }
+      },
+      "contextOptions": {
+        "label": "Conversation",
+        "prop": "story",
+        "options": [
+          {
+            "value": "trip",
+            "label": "Trip",
+            "scene": {
+              "heading": "Travel agent",
+              "caption": "Birthday weekend"
+            }
+          },
+          {
+            "value": "dinner",
+            "label": "Dinner",
+            "scene": {
+              "heading": "Cooking assistant",
+              "caption": "Friday dinner"
+            }
+          },
+          {
+            "value": "email",
+            "label": "Email",
+            "scene": {
+              "heading": "Mail assistant",
+              "caption": "Landlord"
+            }
+          },
+          {
+            "value": "summary",
+            "label": "Summary",
+            "scene": {
+              "heading": "Docs assistant",
+              "caption": "Q4 report"
+            }
+          }
+        ]
       }
     }
   ]
