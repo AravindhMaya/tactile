@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-11",
+    "slug": "fork",
+    "title": "Fork",
+    "note": "The clarifying questions an agent asks in a chat, one after another. Each appears in the look its data calls for: a sentence, pills, a list or a text field. The recommendation is already highlighted and answers stay in the thread as your messages."
+  },
+  {
     "date": "2026-12-08",
     "slug": "answer",
     "title": "Answer",

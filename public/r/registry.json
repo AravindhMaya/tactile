@@ -787,6 +787,76 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "fork",
+      "type": "registry:block",
+      "title": "Fork",
+      "description": "The clarifying questions an agent asks in a chat, one after another, each in the look that fits it.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/fork/Fork.tsx",
+          "type": "registry:component",
+          "target": "components/fork/Fork.tsx"
+        },
+        {
+          "path": "registry/fork/ForkChat.tsx",
+          "type": "registry:component",
+          "target": "components/fork/ForkChat.tsx"
+        },
+        {
+          "path": "registry/fork/Options.tsx",
+          "type": "registry:component",
+          "target": "components/fork/Options.tsx"
+        },
+        {
+          "path": "registry/fork/Receipt.tsx",
+          "type": "registry:component",
+          "target": "components/fork/Receipt.tsx"
+        },
+        {
+          "path": "registry/fork/ForkBlock.tsx",
+          "type": "registry:component",
+          "target": "components/fork/ForkBlock.tsx"
+        },
+        {
+          "path": "registry/fork/logic.ts",
+          "type": "registry:lib",
+          "target": "components/fork/logic.ts"
+        },
+        {
+          "path": "registry/fork/types.ts",
+          "type": "registry:lib",
+          "target": "components/fork/types.ts"
+        },
+        {
+          "path": "registry/fork/styles.ts",
+          "type": "registry:lib",
+          "target": "components/fork/styles.ts"
+        },
+        {
+          "path": "registry/fork/stories.ts",
+          "type": "registry:lib",
+          "target": "components/fork/stories.ts"
+        },
+        {
+          "path": "registry/fork/usePhone.ts",
+          "type": "registry:lib",
+          "target": "components/fork/usePhone.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Needs input",
+        "gesture": "Press",
+        "added": "2026-12-11",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

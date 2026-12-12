@@ -14,6 +14,8 @@ import Layer from "@/blocks/lookup/LookupLayer";
 import Label from "@/blocks/status-reel/StatusLabel";
 import Reel from "@/blocks/status-reel/StatusReel";
 import Answer from "@/blocks/answer/Answer";
+import Fork from "@/blocks/fork/Fork";
+import ForkChat from "@/blocks/fork/ForkChat";
 const long = "supercalifragilistic".repeat(15);
 const base = { icon: "code", title: long, meta: long, verb: "Run", risk: "low" } as const;
 const CASES: Record<string, ReactNode> = {
@@ -48,6 +50,14 @@ const CASES: Record<string, ReactNode> = {
   "answer-long": <Answer sentences={[{ text: long, sources: [{ title: long, url: `https://${long}.example/x`, siteName: long, date: long, passage: long, match: long, icon: null }, { title: "", url: "javascript:alert(1)", passage: "x", match: "nope", icon: "javascript:x" }] }, { text: "No source here." }]} status="writing" statusText={long} onStop={() => {}} />,
   "answer-apps": <Answer sentences={[{ text: long, sources: [{ title: long, url: "https://a.example", origin: "you", read: long }] }, { text: "No source." }]} status="done" connected={[null, { name: long, state: "off", note: long }, { name: "X", state: "nope" }, 4] as never} actions={[null, { label: long }, { label: "", onClick: () => {} }, { label: "Go", href: "javascript:alert(1)" }] as never} checked={long} onConnect={() => {}} />,
   "answer-cutoff": <Answer sentences={[{ text: "Half an answer, then", calculated: long }]} status="cutoff" />,
+  "fork-empty": <Fork question={{ question: "" }} />,
+  "fork-bad": <Fork question={{ question: 5, options: [null, 4, { id: "a" }, { id: "b", label: "B" }, { id: "b", label: "Again" }], recommended: ["zzz", 9], type: "nope", cta: 3 } as never} />,
+  "fork-long": <Fork question={{ question: long, why: long, options: [{ id: "a", label: long, effect: long, detail: long }, { id: "b", label: long }], recommended: "a", cta: long, placeholder: long }} />,
+  "fork-sentence-long": <Fork question={{ question: long, suggest: `I would pick ${long}. ${long}`, options: [{ id: "a", label: long }, { id: "b", label: "B" }], recommended: "a", cta: long, more: long }} />,
+  "fork-chips-long": <Fork question={{ question: long, options: [{ id: "a", label: long }, { id: "b", label: long }], recommended: "a" }} look="chips" />,
+  "forkchat-empty": <ForkChat story={{ id: "trip", request: "", steps: [], closing: "", demo: [] }} />,
+  "forkchat-bad": <ForkChat story={{ id: "trip", request: long, steps: [null, { question: 4 }, { question: long, options: [{ id: "a", label: long }], recommended: "a", suggest: long }, { question: "Fine?" }] as never, closing: long, demo: [] }} />,
+  "fork-many-none": <Fork question={{ question: "Who?", multiple: true, options: [{ id: "a", label: "A" }] }} />,
 };
 class Catch extends Component<{ children: ReactNode }, { e?: string }> {
   state: { e?: string } = {};
