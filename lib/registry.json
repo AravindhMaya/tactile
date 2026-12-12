@@ -3169,8 +3169,7 @@
           "default": false,
           "description": "Pulse the voice button until it is first used."
         }
-      ],
-      "stageFeel": true
+      ]
     },
     {
       "name": "Approval Bar",
