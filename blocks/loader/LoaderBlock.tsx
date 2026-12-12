@@ -61,7 +61,7 @@ export default function LoaderBlock({ fill, tone = "accent", form = "chase", swi
         visible && loader
       ) : (
         <div className="flex min-h-56 flex-col items-center justify-center gap-5 text-center">
-          <div className="flex h-44 items-center justify-center">{visible ? loader : <span className="text-sm text-tactile-muted">{waiting ? "" : "Reply arrived"}</span>}</div>
+          <div className="flex h-44 items-center justify-center">{visible && loader}</div>
           <p className="max-w-[16rem] text-xs text-tactile-muted" aria-hidden="true">
             {latency < 0 ? "Playing on: the reply never arrives. Pick Quick or Slow to see the timing rule." : latency < 200 ? "Reply under 200 ms: no loader, so nothing flashes." : "Shows after 200 ms, stays at least 400 ms."}
           </p>
