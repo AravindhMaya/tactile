@@ -272,7 +272,7 @@ export default function BlockView({ slug }: { slug: string }) {
           <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-tactile-ink">{block.longDescription}</p>
 
           <h2 className="mt-8 text-base font-semibold text-tactile-ink">Props</h2>
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={`${block.name} props, scrolls sideways`}>
             <table className="w-full min-w-[520px] text-left text-sm">
               <thead className="text-tactile-muted">
                 <tr className="border-b border-tactile-line">

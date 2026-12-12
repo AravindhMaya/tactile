@@ -254,7 +254,7 @@ export default function Rewind({
     >
       <div className={`w-full overflow-hidden bg-(--s-card) ${screen ? "flex min-h-0 flex-1 flex-col" : "rounded-[28px] border border-(--s-line)"}`}>
         {/* the chat */}
-        <div ref={threadRef} role="log" aria-label="Conversation" className={`relative overflow-y-auto px-4 py-3 text-[13px] leading-[1.55] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${screen ? "min-h-0 flex-1 [mask-image:linear-gradient(to_bottom,transparent,#000_32px)]" : compact ? "h-[112px] [mask-image:linear-gradient(to_bottom,transparent,#000_40%)]" : "h-[300px]"}`}>
+        <div ref={threadRef} role="log" aria-label="Conversation" tabIndex={0} className={`relative overflow-y-auto px-4 py-3 text-[13px] leading-[1.55] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${screen ? "min-h-0 flex-1 [mask-image:linear-gradient(to_bottom,transparent,#000_32px)]" : compact ? "h-[112px] [mask-image:linear-gradient(to_bottom,transparent,#000_40%)]" : "h-[300px]"}`}>
           <AnimatePresence initial={false}>
             {all.map((m, i) => {
               const n = i + 1;
