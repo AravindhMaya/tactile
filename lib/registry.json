@@ -4888,6 +4888,286 @@
           "color-tick-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "Talk Aloud",
+      "slug": "talk-aloud",
+      "gesture": "Press",
+      "agentState": "Streaming",
+      "added": "2026-12-14",
+      "tile": {
+        "height": 400
+      },
+      "description": "A reply you can hear: the words being said are marked as the voice reaches them.",
+      "longDescription": "Two moments, one component. In a text chat, a speaker button under the reply reads it aloud, and a soft highlight follows each word. In a voice chat, the reply appears as it is spoken: text never runs ahead of the voice. Talk over it and the voice stops, a caret marks where, and the words it never said fold away until you ask for them. The demo pairs it with Voice Edge's reply box, so the edge light speaks in the same colour as the highlight.",
+      "howItWorks": [
+        "Read aloud: tap the speaker under a reply. The speaker grows into a small player with the time, the speed and a close button, and folds back when you close it. The Ring player turns the speaker into a progress ring instead: tap to pause, hold to change speed.",
+        "Voice chat: the reply's words appear only as they are said, so you can go back but never ahead. Pause and speed sit under the reply.",
+        "Talk over it: the voice stops, a caret marks the spot, and the rest folds into \"12 words not said\" with Show and Continue. In the demo, tapping the reply box or pressing Esc stands in for your voice.",
+        "Tap a word that has been said to hear it again from there. Left and right arrows move by sentence.",
+        "Five highlights: Glide hops a pill word to word, Spotlight lights the sentence being said, Marker and Aurora sweep along the line, and Tracer draws a thin line under the word. Each comes in Mono, Blue, Mint or Amber.",
+        "Words follow the browser's own voice, which reports each word as it speaks it. Where a voice doesn't, or goes quiet mid-reply, the words are timed by estimate, and the same timing runs with sound off."
+      ],
+      "presets": [],
+      "contexts": [
+        {
+          "scene": "app",
+          "title": "A voice chat",
+          "description": "The agent answers out loud. The words appear as they are said, and the reply box glows in the same colour while it speaks.",
+          "props": {
+            "full": true,
+            "mode": "live",
+            "sound": false
+          },
+          "heading": "Support agent",
+          "caption": "Order 4821"
+        },
+        {
+          "scene": "app-phone",
+          "title": "Read aloud on a phone",
+          "description": "One tap on the speaker. The player opens beside it, and every control is at least 36px with room around it.",
+          "props": {
+            "full": true,
+            "mode": "read"
+          },
+          "heading": "Support agent",
+          "caption": "Order 4821"
+        }
+      ],
+      "keyboard": "Tab reaches the speaker, player and status buttons; Space pauses and resumes, Left and Right arrows move by sentence, and Esc talks over a voice reply. R replays the demo turn",
+      "reducedMotion": "Respected: the highlight jumps instead of gliding or sweeping, and new words appear without fading",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "inApp": "\"use client\";\n\nimport TalkAloud from \"@/components/talk-aloud/TalkAloud\";\nimport type { TalkState } from \"@/components/talk-aloud/types\";\n\nexport default function Reply({ text, voice, onVoice }: { text: string; voice: boolean; onVoice: (state: TalkState) => void }) {\n  return <TalkAloud text={text} mode={voice ? \"live\" : \"read\"} tone=\"amber\" onStateChange={onVoice} />;\n}",
+      "component": "TalkAloudBlock",
+      "files": [
+        {
+          "source": "blocks/talk-aloud/TalkAloudBlock.tsx",
+          "target": "components/talk-aloud/TalkAloudBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/talk-aloud/TalkAloud.tsx",
+          "target": "components/talk-aloud/TalkAloud.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/talk-aloud/Words.tsx",
+          "target": "components/talk-aloud/Words.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/talk-aloud/Players.tsx",
+          "target": "components/talk-aloud/Players.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/talk-aloud/LiveStatus.tsx",
+          "target": "components/talk-aloud/LiveStatus.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/talk-aloud/useSpeech.ts",
+          "target": "components/talk-aloud/useSpeech.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/talk-aloud/useTalkLevel.ts",
+          "target": "components/talk-aloud/useTalkLevel.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/talk-aloud/logic.ts",
+          "target": "components/talk-aloud/logic.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/talk-aloud/theme.ts",
+          "target": "components/talk-aloud/theme.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/talk-aloud/types.ts",
+          "target": "components/talk-aloud/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/talk-aloud/samples.ts",
+          "target": "components/talk-aloud/samples.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/VoiceEdge.tsx",
+          "target": "components/talk-aloud/VoiceEdge.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/Composer.tsx",
+          "target": "components/talk-aloud/Composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/voice-edge/edge.ts",
+          "target": "components/talk-aloud/edge.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/voice-edge/theme.ts",
+          "target": "components/talk-aloud/voice-theme.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "mode",
+          "type": "\"read\" | \"live\"",
+          "default": "read",
+          "description": "Read aloud a written reply, or speak a voice reply as it appears.",
+          "control": {
+            "kind": "switch",
+            "label": "Mode",
+            "options": [
+              {
+                "value": "read",
+                "label": "Read aloud"
+              },
+              {
+                "value": "live",
+                "label": "Voice chat"
+              }
+            ],
+            "stage": true
+          }
+        },
+        {
+          "name": "sound",
+          "type": "boolean",
+          "default": true,
+          "description": "Speak out loud. Off: the words still move at the estimated pace.",
+          "control": {
+            "kind": "switch",
+            "label": "Sound",
+            "options": [
+              {
+                "value": true,
+                "label": "Sound"
+              },
+              {
+                "value": false,
+                "label": "Silent"
+              }
+            ],
+            "stage": true
+          }
+        },
+        {
+          "name": "highlight",
+          "type": "\"glide\" | \"spotlight\" | \"marker\" | \"aurora\" | \"tracer\"",
+          "default": "glide",
+          "description": "How the words being said are marked.",
+          "control": {
+            "kind": "switch",
+            "label": "Highlight",
+            "options": [
+              {
+                "value": "glide",
+                "label": "Glide"
+              },
+              {
+                "value": "spotlight",
+                "label": "Spotlight"
+              },
+              {
+                "value": "marker",
+                "label": "Marker"
+              },
+              {
+                "value": "aurora",
+                "label": "Aurora"
+              },
+              {
+                "value": "tracer",
+                "label": "Tracer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "tone",
+          "type": "\"mono\" | \"blue\" | \"mint\" | \"amber\"",
+          "default": "amber",
+          "description": "Highlight colour, also used for the voice light while the agent speaks.",
+          "control": {
+            "kind": "switch",
+            "label": "Colour",
+            "options": [
+              {
+                "value": "mono",
+                "label": "Mono"
+              },
+              {
+                "value": "blue",
+                "label": "Blue"
+              },
+              {
+                "value": "mint",
+                "label": "Mint"
+              },
+              {
+                "value": "amber",
+                "label": "Amber"
+              }
+            ]
+          }
+        },
+        {
+          "name": "player",
+          "type": "\"pill\" | \"ring\"",
+          "default": "pill",
+          "description": "Read aloud: a pill that grows out of the speaker, or a progress ring on it.",
+          "control": {
+            "kind": "switch",
+            "label": "Player",
+            "options": [
+              {
+                "value": "pill",
+                "label": "Pill"
+              },
+              {
+                "value": "ring",
+                "label": "Ring"
+              }
+            ],
+            "when": {
+              "mode": "read"
+            }
+          }
+        },
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }

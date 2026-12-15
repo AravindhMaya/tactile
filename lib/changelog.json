@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-14",
+    "slug": "talk-aloud",
+    "title": "Talk Aloud",
+    "note": "A reply you can hear. A speaker under the reply grows into a small player and a highlight follows each word; in a voice chat the words appear as they are said, and you can talk over it. Five highlights, four colours, paired with Voice Edge's reply box."
+  },
+  {
     "date": "2026-12-11",
     "slug": "loader",
     "title": "Loader",
