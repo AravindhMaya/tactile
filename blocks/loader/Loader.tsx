@@ -3,6 +3,7 @@
 import Tether from "./Tether";
 import Trails from "./Trails";
 import { toForm, toSize, toSpeed, type LoaderForm } from "./limits";
+import { toStage, type LoaderStage } from "./stage";
 import type { TetherSwing } from "./tether";
 import type { TrailShape } from "./trails";
 import "./loader.css";
@@ -30,6 +31,10 @@ export interface LoaderProps {
   sizes?: number[];
   /** Words shown under the dots. Also what a screen reader hears. */
   label?: string;
+  /** Where the wait has got to: appear, working, long or leaving. See useLoaderStage. Default: working. */
+  stage?: LoaderStage;
+  /** Words shown in place of `label` once the wait is long. */
+  longLabel?: string;
   /** Sit in a line of text: dots on the left, the words beside them with a light shimmer, and a chevron, like a status line in a chat. */
   inline?: boolean;
   className?: string;
@@ -38,18 +43,20 @@ export interface LoaderProps {
 const LEAD = "#7b86ff";
 
 /** Dots in 3D with fading threads: chasing round a loop or swinging from a still centre. */
-export default function Loader({ form, swing, pulse, shape, dots, size, speed, tail, lead, sizes, label, inline = false, className = "" }: LoaderProps) {
-  const text = typeof label === "string" && label.trim() ? label : "";
+export default function Loader({ form, swing, pulse, shape, dots, size, speed, tail, lead, sizes, label, stage, longLabel, inline = false, className = "" }: LoaderProps) {
+  const now = toStage(stage);
+  const long = now === "long" && typeof label === "string" && label.trim() && typeof longLabel === "string" && longLabel.trim() ? longLabel : label;
+  const text = typeof long === "string" && long.trim() ? long : "";
   const accent = typeof lead === "string" && lead ? lead : LEAD;
   const kind = toForm(form);
   const side = Math.round(toSize(size) * 1.5);
   return (
-    <div role="status" aria-label={text || "Loading"} className={`ld ${inline ? "ld-inline" : ""} ${className}`}>
+    <div role="status" aria-label={text || "Loading"} className={`ld ${inline ? "ld-inline" : ""} ${now === "leaving" ? "ld-leaving" : ""} ${className}`}>
       <div aria-hidden="true">
         {kind === "tether" ? (
-          <Tether swing={swing} dots={dots} side={side} seconds={toSpeed(speed)} lead={accent} sizes={sizes} />
+          <Tether swing={swing} dots={dots} side={side} seconds={toSpeed(speed)} lead={accent} sizes={sizes} stage={now} />
         ) : (
-          <Trails shape={shape} pulse={pulse} dots={dots} side={side} seconds={toSpeed(speed)} tail={tail} lead={accent} sizes={sizes} />
+          <Trails shape={shape} pulse={pulse} dots={dots} side={side} seconds={toSpeed(speed)} tail={tail} lead={accent} sizes={sizes} stage={now} />
         )}
       </div>
       {text && <span className={`ld-label ${inline ? "ld-shimmer" : ""}`}>{text}</span>}

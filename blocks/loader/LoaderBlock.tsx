@@ -5,7 +5,7 @@ import Loader from "./Loader";
 import type { LoaderForm } from "./limits";
 import type { TetherSwing } from "./tether";
 import type { TrailShape } from "./trails";
-import { useAwaiting } from "./useAwaiting";
+import { useLoaderStage } from "./useLoaderStage";
 
 interface Props {
   fill?: "light" | "dark";
@@ -51,9 +51,11 @@ function useRequest(latency: number) {
 
 export default function LoaderBlock({ fill, form = "chase", swing = "sweep", pulse, shape = "wavy", dots = 4, tail = 33, lead, size1 = 1, size2 = 1.1, size3 = 1.2, size4 = 1.3, size = 80, speed = 1.4, words = false, latency = -1, compact = false }: Props) {
   const waiting = useRequest(Number.isFinite(latency) ? latency : -1);
-  const visible = useAwaiting(waiting);
+  const { visible, stage } = useLoaderStage(waiting);
 
-  const loader = <Loader form={form} swing={swing} pulse={pulse} lead={lead} shape={shape} dots={dots} tail={tail} sizes={[size1, size2, size3, size4, 1.4]} size={size} speed={speed} label={compact ? "Reading the Q4 report" : words ? "Thinking…" : undefined} inline={compact} />;
+  // In a line of text the dots are small, so they get bigger dots and a short thread to stay legible beside the words.
+  const dotSizes = [size1, size2, size3, size4, 1.4].map((n) => (compact ? n * 1.7 : n));
+  const loader = <Loader form={form} swing={swing} pulse={pulse} lead={lead} shape={shape} dots={dots} tail={compact ? Math.min(tail, 20) : tail} sizes={dotSizes} size={size} speed={speed} stage={stage} label={compact ? "Reading the Q4 report" : words ? "Thinking…" : undefined} longLabel={compact ? "Still working on it" : "Still working…"} inline={compact} />;
   return (
     <div data-theme={fill} className={`flex w-full min-w-0 text-tactile-ink ${compact ? "justify-start" : "items-center justify-center self-stretch"}`}>
       {compact ? (

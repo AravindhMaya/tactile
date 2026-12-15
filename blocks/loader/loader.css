@@ -15,3 +15,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ld-shimmer { animation: none; background: none; -webkit-text-fill-color: currentColor; color: var(--tactile-muted); }
 }
+
+/* Leaving: the words fade as the dots gather. A new label fades in. */
+.ld-label { transition: opacity 0.4s ease; }
+.ld-leaving .ld-label, .ld-leaving .ld-chevron { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .ld-label { transition: none; } }

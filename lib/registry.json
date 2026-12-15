@@ -4154,7 +4154,7 @@
           "description": "Waiting for the first word. Dots, a line of status text with a light shimmer, and a chevron, the way a chat shows it. It appears after 200 ms, so quick replies never flash it.",
           "props": {
             "compact": true,
-            "size": 22
+            "size": 18
           },
           "app": {
             "title": "Research agent",
@@ -4169,7 +4169,7 @@
           "description": "Same status line, left-aligned under your message.",
           "props": {
             "compact": true,
-            "size": 22
+            "size": 18
           },
           "app": {
             "title": "Research agent",
@@ -4185,7 +4185,7 @@
       "license": "MIT",
       "author": "Aravindh Nagarajan",
       "dependencies": [],
-      "inApp": "\"use client\";\n\nimport Loader from \"@/components/loader/Loader\";\nimport { useAwaiting } from \"@/components/loader/useAwaiting\";\n\nexport default function Waiting({ isWaiting }: { isWaiting: boolean }) {\n  const show = useAwaiting(isWaiting);\n  return show ? <Loader dots={4} label=\"Thinking…\" /> : null;\n}",
+      "inApp": "\"use client\";\n\nimport Loader from \"@/components/loader/Loader\";\nimport { useLoaderStage } from \"@/components/loader/useLoaderStage\";\n\nexport default function Waiting({ isWaiting }: { isWaiting: boolean }) {\n  const { visible, stage } = useLoaderStage(isWaiting);\n  return visible ? <Loader dots={4} stage={stage} label=\"Thinking…\" longLabel=\"Still working on it\" /> : null;\n}\n",
       "component": "LoaderBlock",
       "files": [
         {
@@ -4242,6 +4242,21 @@
           "source": "blocks/loader/canvasLoop.ts",
           "target": "components/loader/canvasLoop.ts",
           "type": "registry:lib"
+        },
+        {
+          "source": "blocks/loader/stage.ts",
+          "target": "components/loader/stage.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/loader/useLoaderStage.ts",
+          "target": "components/loader/useLoaderStage.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/loader/usePhase.ts",
+          "target": "components/loader/usePhase.ts",
+          "type": "registry:hook"
         }
       ],
       "props": [
@@ -4552,6 +4567,18 @@
             "step": 0.1,
             "section": "Dots"
           }
+        },
+        {
+          "name": "stage",
+          "type": "\"appear\" | \"working\" | \"long\" | \"leaving\"",
+          "default": "working",
+          "description": "Where the wait has got to. useLoaderStage gives it: appear fades and grows in, working is the steady motion, long slows and lengthens the threads, leaving gathers and fades."
+        },
+        {
+          "name": "longLabel",
+          "type": "string",
+          "default": "",
+          "description": "Words shown in place of label once the wait is long."
         }
       ],
       "tokens": {

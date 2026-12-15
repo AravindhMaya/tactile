@@ -851,6 +851,21 @@
           "path": "registry/loader/canvasLoop.ts",
           "type": "registry:lib",
           "target": "components/loader/canvasLoop.ts"
+        },
+        {
+          "path": "registry/loader/stage.ts",
+          "type": "registry:lib",
+          "target": "components/loader/stage.ts"
+        },
+        {
+          "path": "registry/loader/useLoaderStage.ts",
+          "type": "registry:hook",
+          "target": "components/loader/useLoaderStage.ts"
+        },
+        {
+          "path": "registry/loader/usePhase.ts",
+          "type": "registry:hook",
+          "target": "components/loader/usePhase.ts"
         }
       ],
       "meta": {

@@ -18,20 +18,34 @@ By hand: copy every `.ts`, `.tsx` and `.css` file here (not the test). No extra 
 
 ```tsx
 import Loader from "@/components/loader/Loader";
-import { useAwaiting } from "@/components/loader/useAwaiting";
+import { useLoaderStage } from "@/components/loader/useLoaderStage";
 
 function Reply({ isWaiting }: { isWaiting: boolean }) {
-  const show = useAwaiting(isWaiting);
-  return show ? <Loader dots={4} label="Thinking…" /> : null;
+  const { visible, stage } = useLoaderStage(isWaiting);
+  return visible ? <Loader dots={4} stage={stage} label="Thinking…" longLabel="Still working on it" /> : null;
 }
 ```
 
-`useAwaiting(waiting)` returns `true` only when the loader should be on screen:
+`useAwaiting(waiting)` (which `useLoaderStage` builds on) returns `true` only when the loader should be on screen:
 
 - A reply that arrives in under **200 ms** never shows one, so nothing flashes.
 - Once shown, it stays at least **400 ms**, so it never flickers away.
 
 Both are options: `useAwaiting(waiting, { delay: 300, minShow: 600 })`.
+
+## Five stages
+
+One wait has five stages, and the loader looks different in each.
+
+| Stage | When | What it does |
+| --- | --- | --- |
+| Quiet | the first 200 ms | Nothing shows, so a fast reply never flashes. |
+| Appear | 200 to 700 ms | The dots fade in and grow from just over half size. |
+| Working | until about 5 s | The steady chase or swing, with the pulse running. |
+| Long | after about 5 s | Slows to about half speed, threads grow half as long again, and `longLabel` replaces `label`. |
+| Leaving | the reply arrives | The dots gather toward the centre and fade, and the words fade. |
+
+`useLoaderStage(waiting)` returns `{ visible, stage }`: render the loader while `visible` is true, and pass `stage` to it. It keeps the loader mounted for 600 ms after the reply so it can leave. Under reduced motion it leaves at once. Without `stage`, `Loader` just plays the working stage.
 
 ## Props: `Loader`
 
@@ -47,7 +61,10 @@ Both are options: `useAwaiting(waiting, { delay: 300, minShow: 600 })`.
 | `tail` | `number` (share of one lap, 10 to 60; chase) | `33` |
 | `lead` | `string` (any CSS colour) | `#7b86ff` |
 | `sizes` | `number[]` (a multiplier per dot, 0.3 to 3) | a gentle ramp |
-| `label` | `string` | none |
+| `label` | `string`: words beside or under the dots, and what a screen reader hears | none |
+| `longLabel` | `string`: replaces `label` once the wait is long | none |
+| `stage` | `"appear" \| "working" \| "long" \| "leaving"` (from `useLoaderStage`) | `"working"` |
+| `inline` | `boolean`: dots, shimmering words and a chevron in one line, like a chat status line | `false` |
 
 Unknown values fall back to the default instead of breaking the screen.
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { toForm, toSize, toSpeed } from "./limits.ts";
+import { APPEAR_MS, LEAVE_MS, SLOW_MS, STAGES, look, toStage } from "./stage.ts";
 import { SWINGS, tetherPoints, toSwing } from "./tether.ts";
 import { SHAPES, TAU, dotAngle, dotRadius, project, pulsePhase, pulseWeight, shapePoint, toDots, toShape, toTail, trailPoints, type Vec } from "./trails.ts";
 import { MIN_SHOW_MS, SHOW_AFTER_MS, remaining, toDelay, toMinShow } from "./timing.ts";
@@ -107,4 +108,39 @@ test("tether: dots hang in different directions, and bad input is safe", () => {
   assert.equal(tetherPoints("free", 99, Infinity).length, 5);
   assert.equal(toForm("tether"), "tether");
   assert.equal(toForm(7), "chase");
+});
+
+test("stages: fade in from nothing, steady while working, slow down when long, and gather on the way out", () => {
+  const start = look("appear", 0);
+  assert.equal(start.alpha, 0);
+  assert.ok(start.scale < 0.6);
+  const grown = look("appear", APPEAR_MS);
+  assert.equal(grown.alpha, 1);
+  assert.equal(grown.scale, 1);
+  assert.deepEqual(look("working", 12345), { alpha: 1, scale: 1, tail: 1, rate: 1 });
+  assert.deepEqual(look("long", 0), { alpha: 1, scale: 1, tail: 1, rate: 1 });
+  const slow = look("long", SLOW_MS * 2);
+  assert.ok(slow.rate < 0.6 && slow.tail > 1.4, "a long wait is calmer with longer threads");
+  const gone = look("leaving", LEAVE_MS);
+  assert.equal(gone.alpha, 0);
+  assert.ok(gone.scale < 0.4);
+});
+
+test("stages: each stage joins the next without a jump", () => {
+  assert.deepEqual(look("appear", APPEAR_MS), look("working", 0));
+  assert.deepEqual(look("working", 0), look("long", 0));
+  const longEnd = look("long", SLOW_MS * 10);
+  const out = look("leaving", 0, "long");
+  assert.equal(out.tail, longEnd.tail);
+  assert.equal(out.rate, longEnd.rate);
+  assert.equal(look("leaving", 0, "working").tail, 1);
+});
+
+test("stages: odd input stays safe", () => {
+  assert.equal(toStage("nope"), "working");
+  assert.equal(toStage("long"), "long");
+  for (const ms of [NaN, -5, Infinity]) for (const s of STAGES) {
+    const v = look(s, ms);
+    assert.ok(v.alpha >= 0 && v.alpha <= 1 && v.scale > 0 && v.rate > 0 && Number.isFinite(v.tail));
+  }
 });

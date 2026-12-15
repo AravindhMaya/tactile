@@ -9,17 +9,23 @@ export interface Frame {
   ink: string;
 }
 
+/** Where the motion has got to. Keep one per loader, so changing a prop does not jump the motion. */
+export interface Clock {
+  lap: number;
+  last: number;
+}
+export const newClock = (): Clock => ({ lap: 0, last: 0 });
+
 /**
  * Sizes a canvas for the screen, then paints `paint(frame, lap)` every frame, where `lap` counts laps (it keeps growing).
+ * `rate()` is a speed multiplier read every frame, so a loader can slow down smoothly.
  * Pauses off screen, and under reduced motion paints one still frame at `stillLap`. Returns the clean-up.
- * `started` keeps the clock across restarts, so changing a prop does not jump the motion.
  */
-export function runLoop(el: HTMLCanvasElement, ctx: CanvasRenderingContext2D, side: number, world: number, lapSeconds: number, started: { current: number }, stillLap: number, paint: (frame: Frame, lap: number) => void): () => void {
+export function runLoop(el: HTMLCanvasElement, ctx: CanvasRenderingContext2D, side: number, world: number, lapSeconds: number, clock: Clock, stillLap: number, rate: () => number, paint: (frame: Frame, lap: number) => void): () => void {
   const ratio = Math.min(2, window.devicePixelRatio || 1);
   el.width = Math.round(side * ratio);
   el.height = Math.round(side * ratio);
   const unit = (side * ratio) / world;
-  if (started.current === 0) started.current = performance.now();
   const draw = (lap: number) => {
     ctx.clearRect(0, 0, el.width, el.height);
     ctx.lineCap = "round";
@@ -32,8 +38,13 @@ export function runLoop(el: HTMLCanvasElement, ctx: CanvasRenderingContext2D, si
   }
   let visible = true;
   let frame = 0;
+  clock.last = performance.now();
   const tick = (now: number) => {
-    if (visible) draw((now - started.current) / 1000 / lapSeconds);
+    // A tab that slept for a while must not jump the motion, so one step is capped.
+    const step = Math.min(0.1, Math.max(0, (now - clock.last) / 1000));
+    clock.last = now;
+    clock.lap += (step / lapSeconds) * rate();
+    if (visible) draw(clock.lap);
     frame = requestAnimationFrame(tick);
   };
   frame = requestAnimationFrame(tick);

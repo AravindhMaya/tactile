@@ -195,10 +195,11 @@ Install: https://tactile-beta.vercel.app/r/loader.json
 "use client";
 
 import Loader from "@/components/loader/Loader";
-import { useAwaiting } from "@/components/loader/useAwaiting";
+import { useLoaderStage } from "@/components/loader/useLoaderStage";
 
 export default function Waiting({ isWaiting }: { isWaiting: boolean }) {
-  const show = useAwaiting(isWaiting);
-  return show ? <Loader dots={4} label="Thinking…" /> : null;
+  const { visible, stage } = useLoaderStage(isWaiting);
+  return visible ? <Loader dots={4} stage={stage} label="Thinking…" longLabel="Still working on it" /> : null;
 }
+
 ```
