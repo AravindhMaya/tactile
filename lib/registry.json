@@ -4078,7 +4078,7 @@
             "form": "chase",
             "shape": "wavy",
             "dots": 4,
-            "size": 80,
+            "size": 18,
             "speed": 1.4,
             "tail": 33
           }
@@ -4090,7 +4090,7 @@
             "form": "chase",
             "shape": "crown",
             "dots": 3,
-            "size": 80,
+            "size": 18,
             "speed": 1.4,
             "tail": 33
           }
@@ -4102,7 +4102,7 @@
             "form": "chase",
             "shape": "two",
             "dots": 4,
-            "size": 80,
+            "size": 18,
             "speed": 1.4,
             "tail": 45
           }
@@ -4114,7 +4114,7 @@
             "form": "tether",
             "swing": "sweep",
             "dots": 3,
-            "size": 80,
+            "size": 18,
             "speed": 1.4
           }
         },
@@ -4125,7 +4125,7 @@
             "form": "tether",
             "swing": "tripod",
             "dots": 4,
-            "size": 80,
+            "size": 18,
             "speed": 1.4
           }
         },
@@ -4136,7 +4136,7 @@
             "form": "tether",
             "swing": "free",
             "dots": 3,
-            "size": 80,
+            "size": 18,
             "speed": 1.4
           }
         }
@@ -4355,13 +4355,13 @@
         {
           "name": "size",
           "type": "number",
-          "default": 80,
-          "description": "Width of the loader in px, 16 to 160. Trails draw 1.5 times larger.",
+          "default": 18,
+          "description": "Width of the loader in px, 16 to 160. The canvas is 1.5 times this. In a status line the words scale with it.",
           "control": {
             "kind": "level",
             "label": "Size",
             "min": 16,
-            "max": 120,
+            "max": 96,
             "unit": "px",
             "step": 4,
             "section": "Shape"

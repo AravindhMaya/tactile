@@ -4,7 +4,9 @@
 
 /* In a line of text: dots, then the words with a light sweeping across them, then a chevron. */
 .ld-inline { flex-direction: row; align-items: center; gap: 8px; }
-.ld-inline .ld-label { max-width: min(520px, 80vw); font-weight: 400; font-size: 15px; }
+.ld-inline { font-size: var(--ld-font, 15px); }
+/* The words keep one size ratio to the dots, so a bigger loader gets bigger words. */
+.ld-inline .ld-label { max-width: min(520px, 80vw); font-weight: 400; font-size: 1em; }
 /* Stacked under a big loader the words sit a little larger. */
 .ld:not(.ld-inline) { align-items: center; }
 .ld:not(.ld-inline) .ld-label { font-size: 15px; }

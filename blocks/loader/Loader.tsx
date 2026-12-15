@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import Tether from "./Tether";
 import Trails from "./Trails";
 import { toForm, toSize, toSpeed, type LoaderForm } from "./limits";
@@ -53,7 +54,7 @@ export default function Loader({ form, swing, pulse, shape, dots, size, speed, t
   const kind = toForm(form);
   const side = Math.round(toSize(size) * 1.5);
   return (
-    <div role="status" data-stage={now} aria-label={text || "Loading"} className={`ld ${inline ? "ld-inline" : ""} ${now === "leaving" ? "ld-leaving" : ""} ${className}`}>
+    <div role="status" data-stage={now} aria-label={text || "Loading"} style={inline ? ({ "--ld-font": `${Math.round(Math.min(48, Math.max(12, toSize(size) * 0.83)) * 10) / 10}px` } as CSSProperties) : undefined} className={`ld ${inline ? "ld-inline" : ""} ${now === "leaving" ? "ld-leaving" : ""} ${className}`}>
       <div aria-hidden="true">
         {kind === "tether" ? (
           <Tether swing={swing} dots={dots} side={side} seconds={toSpeed(speed)} lead={accent} sizes={sizes} stage={now} />
@@ -63,7 +64,7 @@ export default function Loader({ form, swing, pulse, shape, dots, size, speed, t
       </div>
       {text && <span className="ld-label ld-shimmer">{text}</span>}
       {inline && text && (
-        <svg aria-hidden="true" className="ld-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg aria-hidden="true" className="ld-chevron" width="0.8em" height="0.8em" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4.5 2.5 8 6l-3.5 3.5" />
         </svg>
       )}
