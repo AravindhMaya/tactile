@@ -1,5 +1,7 @@
 # Loader
 
+![Loader through one wait: quiet, appear, working, a long wait, then leaving as the reply arrives](preview.gif)
+
 Three or four dots in 3D, each dragging or hanging on a fading thread, in two forms: **Chase** round one loop and **Tether** swinging from a still centre. A hook decides when to show it. Agent state: **Waiting**. Gesture: **Loading**.
 
 Depth does the work: near dots are larger and brighter, far dots smaller and fainter. The first dot carries one cool tint, so the loader works on light and dark with only your text colour and one accent.
@@ -64,6 +66,7 @@ One wait has five stages, and the loader looks different in each.
 | `label` | `string`: words beside or under the dots, and what a screen reader hears | none |
 | `longLabel` | `string`: replaces `label` once the wait is long | none |
 | `stage` | `"appear" \| "working" \| "long" \| "leaving"` (from `useLoaderStage`) | `"working"` |
+| `thread` | `boolean`: the fading thread behind each dot (chase only); off when `inline` | `true` |
 | `inline` | `boolean`: dots, shimmering words and a chevron in one line, like a chat status line | `false` |
 
 Unknown values fall back to the default instead of breaking the screen.

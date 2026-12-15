@@ -24,6 +24,8 @@ export interface TrailsProps {
   sizes?: number[];
   /** Where the wait has got to. Default: working, the steady chase. */
   stage?: LoaderStage;
+  /** Draw the fading thread behind each dot. Default: on. */
+  thread?: boolean;
 }
 
 const SAMPLES = 34;
@@ -31,7 +33,7 @@ const stepLook = (p: { stage: LoaderStage; from: LoaderStage; at: number }) => l
 const rampSize = (i: number) => 1 + i * 0.09;
 
 /** Dots chase each other round one 3D loop, each dragging a fading thread. Near is larger and brighter. */
-export default function Trails({ shape, pulse, dots, side, seconds, tail, lead, sizes, stage }: TrailsProps) {
+export default function Trails({ shape, pulse, dots, side, seconds, tail, lead, sizes, stage, thread }: TrailsProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const clock = useRef(newClock());
   const phase = usePhase(toStage(stage));
@@ -45,7 +47,9 @@ export default function Trails({ shape, pulse, dots, side, seconds, tail, lead, 
     const glow = pulse ?? true;
     const count = toDots(dots);
     const length = toTail(tail);
-    const samples = SAMPLES;
+    const drawThread = thread ?? true;
+    // Without a thread only each dot's head is needed.
+    const samples = drawThread ? SAMPLES : 1;
     const scales = sizeKey === "" ? [] : sizeKey.split(",").map(Number);
 
     // One lap takes `seconds` times a fixed factor, and the speed scale stays shared with the other forms.
@@ -57,7 +61,7 @@ export default function Trails({ shape, pulse, dots, side, seconds, tail, lead, 
         const colour = i === 0 ? lead : ink;
         const points = trailPoints(kind, i, count, lap, Math.min(95, length * now.tail), samples);
         const phase = pulsePhase(lap, i, count);
-        for (let j = 1; j < points.length; j++) {
+        for (let j = 1; drawThread && j < points.length; j++) {
           const a = points[j - 1];
           const b = points[j];
           if (!a || !b) continue;
@@ -84,7 +88,7 @@ export default function Trails({ shape, pulse, dots, side, seconds, tail, lead, 
         g.fill();
       }
     });
-  }, [shape, pulse, dots, side, seconds, tail, lead, sizeKey, phase]);
+  }, [shape, pulse, dots, side, seconds, tail, lead, sizeKey, phase, thread]);
 
   return <canvas ref={canvas} style={{ width: side, height: side, display: "block", color: "var(--tactile-ink)" }} />;
 }

@@ -35,6 +35,8 @@ export interface LoaderProps {
   stage?: LoaderStage;
   /** Words shown in place of `label` once the wait is long. */
   longLabel?: string;
+  /** Draw the fading thread behind each dot (chase only). Default: on, and off when `inline`, where it is too small to see. */
+  thread?: boolean;
   /** Sit in a line of text: dots on the left, the words beside them with a light shimmer, and a chevron, like a status line in a chat. */
   inline?: boolean;
   className?: string;
@@ -43,7 +45,7 @@ export interface LoaderProps {
 const LEAD = "#7b86ff";
 
 /** Dots in 3D with fading threads: chasing round a loop or swinging from a still centre. */
-export default function Loader({ form, swing, pulse, shape, dots, size, speed, tail, lead, sizes, label, stage, longLabel, inline = false, className = "" }: LoaderProps) {
+export default function Loader({ form, swing, pulse, shape, dots, size, speed, tail, lead, sizes, label, stage, longLabel, thread, inline = false, className = "" }: LoaderProps) {
   const now = toStage(stage);
   const long = now === "long" && typeof label === "string" && label.trim() && typeof longLabel === "string" && longLabel.trim() ? longLabel : label;
   const text = typeof long === "string" && long.trim() ? long : "";
@@ -56,7 +58,7 @@ export default function Loader({ form, swing, pulse, shape, dots, size, speed, t
         {kind === "tether" ? (
           <Tether swing={swing} dots={dots} side={side} seconds={toSpeed(speed)} lead={accent} sizes={sizes} stage={now} />
         ) : (
-          <Trails shape={shape} pulse={pulse} dots={dots} side={side} seconds={toSpeed(speed)} tail={tail} lead={accent} sizes={sizes} stage={now} />
+          <Trails shape={shape} pulse={pulse} dots={dots} side={side} seconds={toSpeed(speed)} tail={tail} lead={accent} sizes={sizes} stage={now} thread={thread ?? !inline} />
         )}
       </div>
       {text && <span className="ld-label ld-shimmer">{text}</span>}

@@ -4573,6 +4573,12 @@
           "type": "string",
           "default": "",
           "description": "Words shown in place of label once the wait is long."
+        },
+        {
+          "name": "thread",
+          "type": "boolean",
+          "default": true,
+          "description": "Chase only: draw the fading thread behind each dot. Off by default when inline, where it is too small to see."
         }
       ],
       "tokens": {
