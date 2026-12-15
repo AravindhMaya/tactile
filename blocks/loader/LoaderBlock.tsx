@@ -29,6 +29,8 @@ interface Props {
   speed?: number;
   /** Show "Thinking…" under the dots. */
   words?: boolean;
+  /** Chase: draw the fading trail behind each dot. Default: on. */
+  thread?: boolean;
   /** Demo only: how long the pretend reply takes, in ms. Under 200 the loader never shows. Below 0 the reply never arrives and the loader keeps playing. */
   latency?: number;
   /** In a chat the loader sits on the left, with no demo caption. */
@@ -49,14 +51,14 @@ function useRequest(latency: number) {
   return waiting;
 }
 
-export default function LoaderBlock({ fill, form = "chase", swing = "sweep", pulse, shape = "wavy", dots = 4, tail = 33, lead, size1 = 1, size2 = 1.1, size3 = 1.2, size4 = 1.3, size = 18, speed = 1.4, words = true, latency = -1, compact = false }: Props) {
+export default function LoaderBlock({ fill, form = "chase", swing = "sweep", pulse, shape = "wavy", dots = 4, tail = 33, lead, size1 = 1, size2 = 1.1, size3 = 1.2, size4 = 1.3, size = 18, speed = 1.4, words = true, thread = true, latency = -1, compact = false }: Props) {
   const waiting = useRequest(Number.isFinite(latency) ? latency : -1);
   const { visible, stage } = useLoaderStage(waiting);
 
   // The loader always sits in a status line, the way a chat shows it, so it looks the same here as in context.
   // Small dots get a boost to stay legible beside the words.
   const dotSizes = [size1, size2, size3, size4, 1.4].map((n) => n * 1.7);
-  const loader = <Loader form={form} swing={swing} pulse={pulse} lead={lead} shape={shape} dots={dots} tail={Math.min(tail, 20)} sizes={dotSizes} size={size} speed={speed} stage={stage} label={words ? "Reading the Q4 report" : undefined} longLabel="Still working on it" inline />;
+  const loader = <Loader form={form} swing={swing} pulse={pulse} lead={lead} shape={shape} dots={dots} tail={Math.min(tail, 20)} sizes={dotSizes} size={size} speed={speed} stage={stage} label={words ? "Reading the Q4 report" : undefined} longLabel="Still working on it" thread={thread} inline />;
   return (
     <div data-theme={fill} className={`flex w-full min-w-0 text-tactile-ink ${compact ? "justify-start" : "items-center justify-center self-stretch"}`}>
       {compact ? (

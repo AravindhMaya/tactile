@@ -4836,7 +4836,25 @@
           "name": "thread",
           "type": "boolean",
           "default": true,
-          "description": "Chase only: draw the fading thread behind each dot. Off by default when inline, where it is too small to see."
+          "description": "Chase only: draw the fading trail behind each dot.",
+          "control": {
+            "kind": "switch",
+            "label": "Trail",
+            "section": "Shape",
+            "when": {
+              "form": "chase"
+            },
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
         }
       ],
       "tokens": {
