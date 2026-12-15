@@ -4896,7 +4896,7 @@
       "agentState": "Streaming",
       "added": "2026-12-14",
       "tile": {
-        "height": 400
+        "height": 380
       },
       "description": "A reply you can hear: the words being said are marked as the voice reaches them.",
       "longDescription": "Two moments, one component. In a text chat, a speaker button under the reply reads it aloud, and a soft highlight follows each word. In a voice chat, the reply appears as it is spoken: text never runs ahead of the voice. Talk over it and the voice stops, a caret marks where, and the words it never said fold away until you ask for them. The demo pairs it with Voice Edge's reply box, so the edge light speaks in the same colour as the highlight.",

@@ -108,7 +108,7 @@ export default function TalkAloudBlock({ mode: given = "read", sound = true, hig
           <RotateCcw size={18} aria-hidden />
         </button>
       )}
-      <div className={`flex flex-col justify-end gap-4 pb-5 ${full ? "min-h-0 flex-1" : compact ? "min-h-[180px]" : "min-h-[300px]"}`}>
+      <div className={`flex flex-col justify-end gap-4 ${full ? "min-h-0 flex-1 pb-5" : compact ? "min-h-[200px]" : "min-h-[300px] pb-5"}`}>
         <p className="m-0 max-w-[80%] self-end rounded-[20px] border border-(--s-line) bg-(--s-card) px-3.5 py-2 text-[15px] text-(--s-ink)">{QUESTION}</p>
         <TalkAloud
           key={`${mode}-${turn}`}
@@ -130,11 +130,14 @@ export default function TalkAloudBlock({ mode: given = "read", sound = true, hig
           )}
         />
       </div>
-      <div onFocusCapture={live ? cutIn : undefined}>
-        <VoiceEdge state={edge} level={level} fill={fill} color1={PALETTE[fill].first} color2={voiceColor(tone, fill)} silent>
-          <Field value={typed} onChange={setTyped} onSend={() => setTyped("")} onStop={endVoice} voiceOn={live && voiceOn} canSend={typed !== ""} />
-        </VoiceEdge>
-      </div>
+      {/* The wall tile is only the reply: a reply box there can't be used, so it is left out. */}
+      {!compact && (
+        <div onFocusCapture={live ? cutIn : undefined}>
+          <VoiceEdge state={edge} level={level} fill={fill} color1={PALETTE[fill].first} color2={voiceColor(tone, fill)} silent>
+            <Field value={typed} onChange={setTyped} onSend={() => setTyped("")} onStop={endVoice} voiceOn={live && voiceOn} canSend={typed !== ""} />
+          </VoiceEdge>
+        </div>
+      )}
       {!compact && <Toolbar voiceOn={live && voiceOn} onVoice={live && voiceOn ? endVoice : startVoice} />}
       {!compact && live && (state === "speaking" || state === "paused") && (
         <p className="mt-2.5 mb-0 text-center text-xs text-(--s-muted)">Tap the reply box or press Esc to talk over it</p>
