@@ -1,3 +1,17 @@
 /* Loader: the dots are drawn on a canvas, so only the label needs styling. */
 .ld { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: 100%; }
 .ld-label { max-width: min(220px, 70vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--tactile-muted); }
+
+/* In a line of text: dots, then the words with a light sweeping across them, then a chevron. */
+.ld-inline { flex-direction: row; align-items: center; gap: 8px; }
+.ld-inline .ld-label { max-width: min(520px, 80vw); font-weight: 400; font-size: 15px; }
+.ld-shimmer {
+  background: linear-gradient(90deg, var(--tactile-muted) 38%, var(--tactile-ink) 50%, var(--tactile-muted) 62%) 100% 0 / 260% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  animation: ld-shimmer 2.4s linear infinite;
+}
+@keyframes ld-shimmer { to { background-position: -100% 0; } }
+.ld-chevron { flex: none; color: var(--tactile-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .ld-shimmer { animation: none; background: none; -webkit-text-fill-color: currentColor; color: var(--tactile-muted); }
+}

@@ -53,7 +53,7 @@ export default function LoaderBlock({ fill, form = "chase", swing = "sweep", pul
   const waiting = useRequest(Number.isFinite(latency) ? latency : -1);
   const visible = useAwaiting(waiting);
 
-  const loader = <Loader form={form} swing={swing} pulse={pulse} lead={lead} shape={shape} dots={dots} tail={tail} sizes={[size1, size2, size3, size4, 1.4]} size={size} speed={speed} label={words ? "Thinking…" : undefined} />;
+  const loader = <Loader form={form} swing={swing} pulse={pulse} lead={lead} shape={shape} dots={dots} tail={tail} sizes={[size1, size2, size3, size4, 1.4]} size={size} speed={speed} label={compact ? "Reading the Q4 report" : words ? "Thinking…" : undefined} inline={compact} />;
   return (
     <div data-theme={fill} className={`flex w-full min-w-0 text-tactile-ink ${compact ? "justify-start" : "items-center justify-center self-stretch"}`}>
       {compact ? (

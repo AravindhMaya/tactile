@@ -4151,10 +4151,10 @@
         {
           "scene": "chat",
           "title": "In a chat",
-          "description": "Waiting for the first word. It appears after 200 ms, so quick replies never flash it.",
+          "description": "Waiting for the first word. Dots, a line of status text with a light shimmer, and a chevron, the way a chat shows it. It appears after 200 ms, so quick replies never flash it.",
           "props": {
             "compact": true,
-            "size": 40
+            "size": 22
           },
           "app": {
             "title": "Research agent",
@@ -4166,10 +4166,10 @@
         {
           "scene": "phone",
           "title": "On a phone",
-          "description": "Same loader, left-aligned under your message.",
+          "description": "Same status line, left-aligned under your message.",
           "props": {
             "compact": true,
-            "size": 40
+            "size": 22
           },
           "app": {
             "title": "Research agent",
