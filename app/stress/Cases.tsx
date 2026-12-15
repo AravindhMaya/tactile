@@ -17,6 +17,7 @@ import Answer from "@/blocks/answer/Answer";
 import Loader from "@/blocks/loader/Loader";
 import Fork from "@/blocks/fork/Fork";
 import ForkChat from "@/blocks/fork/ForkChat";
+import TalkAloud from "@/blocks/talk-aloud/TalkAloud";
 const long = "supercalifragilistic".repeat(15);
 const base = { icon: "code", title: long, meta: long, verb: "Run", risk: "low" } as const;
 const CASES: Record<string, ReactNode> = {
@@ -62,6 +63,11 @@ const CASES: Record<string, ReactNode> = {
   "fork-chips-long": <Fork question={{ question: long, options: [{ id: "a", label: long }, { id: "b", label: long }], recommended: "a" }} look="chips" />,
   "forkchat-empty": <ForkChat story={{ id: "trip", request: "", steps: [], closing: "", demo: [] }} />,
   "forkchat-bad": <ForkChat story={{ id: "trip", request: long, steps: [null, { question: 4 }, { question: long, options: [{ id: "a", label: long }], recommended: "a", suggest: long }, { question: "Fine?" }] as never, closing: long, demo: [] }} />,
+  "talk-empty": <TalkAloud text="" />,
+  "talk-live-empty": <TalkAloud text="" mode="live" thinking />,
+  "talk-long": <TalkAloud text={`${long} ${long}. ${long}`} highlight="marker" sound={false} />,
+  "talk-live-long": <TalkAloud text={`${long}. ${long}`} mode="live" highlight="tracer" sound={false} />,
+  "talk-bad": <TalkAloud text={5 as never} highlight={"nope" as never} tone={"nope" as never} player={"x" as never} fill={"grey" as never} />,
   "fork-many-none": <Fork question={{ question: "Who?", multiple: true, options: [{ id: "a", label: "A" }] }} />,
 };
 class Catch extends Component<{ children: ReactNode }, { e?: string }> {

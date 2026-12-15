@@ -44,6 +44,11 @@ const CASES = [
   "fork-chips-long",
   "forkchat-empty",
   "forkchat-bad",
+  "talk-empty",
+  "talk-live-empty",
+  "talk-long",
+  "talk-live-long",
+  "talk-bad",
 ];
 
 for (const id of CASES) {

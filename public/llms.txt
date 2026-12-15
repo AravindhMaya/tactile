@@ -218,3 +218,18 @@ export default function Waiting({ isWaiting }: { isWaiting: boolean }) {
 }
 
 ```
+
+## Talk Aloud (Streaming)
+A reply you can hear: the words being said are marked as the voice reaches them.
+Install: https://tactile-beta.vercel.app/r/talk-aloud.json
+
+```tsx
+"use client";
+
+import TalkAloud from "@/components/talk-aloud/TalkAloud";
+import type { TalkState } from "@/components/talk-aloud/types";
+
+export default function Reply({ text, voice, onVoice }: { text: string; voice: boolean; onVoice: (state: TalkState) => void }) {
+  return <TalkAloud text={text} mode={voice ? "live" : "read"} tone="amber" onStateChange={onVoice} />;
+}
+```

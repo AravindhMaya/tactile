@@ -945,6 +945,101 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "talk-aloud",
+      "type": "registry:block",
+      "title": "Talk Aloud",
+      "description": "A reply you can hear: the words being said are marked as the voice reaches them.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/talk-aloud/TalkAloudBlock.tsx",
+          "type": "registry:component",
+          "target": "components/talk-aloud/TalkAloudBlock.tsx"
+        },
+        {
+          "path": "registry/talk-aloud/TalkAloud.tsx",
+          "type": "registry:component",
+          "target": "components/talk-aloud/TalkAloud.tsx"
+        },
+        {
+          "path": "registry/talk-aloud/Words.tsx",
+          "type": "registry:component",
+          "target": "components/talk-aloud/Words.tsx"
+        },
+        {
+          "path": "registry/talk-aloud/Players.tsx",
+          "type": "registry:component",
+          "target": "components/talk-aloud/Players.tsx"
+        },
+        {
+          "path": "registry/talk-aloud/LiveStatus.tsx",
+          "type": "registry:component",
+          "target": "components/talk-aloud/LiveStatus.tsx"
+        },
+        {
+          "path": "registry/talk-aloud/useSpeech.ts",
+          "type": "registry:lib",
+          "target": "components/talk-aloud/useSpeech.ts"
+        },
+        {
+          "path": "registry/talk-aloud/useTalkLevel.ts",
+          "type": "registry:lib",
+          "target": "components/talk-aloud/useTalkLevel.ts"
+        },
+        {
+          "path": "registry/talk-aloud/logic.ts",
+          "type": "registry:lib",
+          "target": "components/talk-aloud/logic.ts"
+        },
+        {
+          "path": "registry/talk-aloud/theme.ts",
+          "type": "registry:lib",
+          "target": "components/talk-aloud/theme.ts"
+        },
+        {
+          "path": "registry/talk-aloud/types.ts",
+          "type": "registry:lib",
+          "target": "components/talk-aloud/types.ts"
+        },
+        {
+          "path": "registry/talk-aloud/samples.ts",
+          "type": "registry:lib",
+          "target": "components/talk-aloud/samples.ts"
+        },
+        {
+          "path": "registry/talk-aloud/VoiceEdge.tsx",
+          "type": "registry:component",
+          "target": "components/talk-aloud/VoiceEdge.tsx"
+        },
+        {
+          "path": "registry/talk-aloud/Composer.tsx",
+          "type": "registry:component",
+          "target": "components/talk-aloud/Composer.tsx"
+        },
+        {
+          "path": "registry/talk-aloud/edge.ts",
+          "type": "registry:lib",
+          "target": "components/talk-aloud/edge.ts"
+        },
+        {
+          "path": "registry/talk-aloud/voice-theme.ts",
+          "type": "registry:lib",
+          "target": "components/talk-aloud/voice-theme.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Streaming",
+        "gesture": "Press",
+        "added": "2026-12-14",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }
