@@ -122,6 +122,7 @@ export default function TalkAloudBlock({ mode: given = "read", sound = true, hig
           sound={compact ? false : sound}
           fill={fill}
           hint={!compact && !live}
+          className="text-[17px]"
           onStateChange={setState}
           onWord={pulse}
           actions={live ? undefined : (

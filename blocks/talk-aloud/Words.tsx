@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useReducer, useRef, type CSSProperties, type MouseEvent, type RefObject } from "react";
 import { spot, wordProgress, type Word } from "./logic";
 import type { Highlight } from "./theme";
 
@@ -41,6 +41,15 @@ export default function Words({ words, current, shown, active, paused, highlight
   const mark = useRef<HTMLSpanElement>(null);
   const lastTop = useRef<number | null>(null);
   const seen = useRef(shown);
+  // Text reflows on resize or rotation: place the highlight again.
+  const [layout, relayout] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => relayout());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Places the highlight. Glide hops word to word; the others track the voice through the word, every frame.
   useLayoutEffect(() => {
@@ -91,7 +100,7 @@ export default function Words({ words, current, shown, active, paused, highlight
     };
     draw();
     return () => cancelAnimationFrame(raf);
-  }, [active, current, highlight, paused, rate, reduced, startedAt, words]);
+  }, [active, current, highlight, paused, rate, reduced, startedAt, words, layout]);
 
   // New words in a live reply fade in softly.
   useEffect(() => {
@@ -111,7 +120,7 @@ export default function Words({ words, current, shown, active, paused, highlight
 
   const last = cut && showUnsaid ? words.length - 1 : shown;
   return (
-    <p ref={root} onClick={pick} className="relative m-0 text-[17px] leading-[1.65] text-(--ta-ink) [overflow-wrap:anywhere]">
+    <p ref={root} onClick={pick} className="relative m-0 leading-[1.65] text-(--ta-ink) [overflow-wrap:anywhere]">
       <span ref={mark} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 opacity-0" style={highlight === "spotlight" ? undefined : OVERLAY[highlight]} />
       {words.slice(0, last + 1).map((w, i) => {
         const unsaid = i > shown;

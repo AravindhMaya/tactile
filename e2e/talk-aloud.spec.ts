@@ -9,6 +9,8 @@ test("talk aloud: the speaker opens a player and closing folds it back", async (
   await expect(main.getByRole("button", { name: "Resume" })).toBeVisible();
   await main.getByRole("button", { name: "Stop reading" }).click();
   await expect(main.getByRole("button", { name: "Read reply aloud" })).toBeVisible();
+  // Closing hands focus back to the speaker, not the page.
+  await expect(main.getByRole("button", { name: "Read reply aloud" })).toBeFocused();
 });
 
 test("talk aloud: the ring player pauses on tap", async ({ page }) => {

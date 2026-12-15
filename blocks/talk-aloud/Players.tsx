@@ -40,16 +40,17 @@ const label = (s: SpeechStatus) => (s === "idle" ? "Read reply aloud" : s === "s
 /** The speaker icon grows into a pill with time, speed and close, and folds back into the icon. */
 export function PillPlayer({ status, time, rate, onToggle, onRate, onClose, hint }: PlayerProps) {
   const open = status !== "idle";
+  const main = useRef<HTMLButtonElement>(null);
   return (
     <div className={`inline-flex h-9 items-center rounded-full transition-[background-color,padding] duration-300 motion-reduce:transition-none ${open ? "bg-(--ta-soft) pr-1" : ""}`}>
-      <button type="button" onClick={onToggle} aria-label={label(status)} className={`relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full transition-colors ${open ? "text-(--ta-ink)" : "text-(--ta-muted) hover:bg-(--ta-soft) hover:text-(--ta-ink)"} ${ring}`}>
+      <button ref={main} type="button" onClick={onToggle} aria-label={label(status)} className={`relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full transition-colors ${open ? "text-(--ta-ink)" : "text-(--ta-muted) hover:bg-(--ta-soft) hover:text-(--ta-ink)"} ${ring}`}>
         <Glyph status={status} />
         {hint && !open && <span aria-hidden="true" className="pointer-events-none absolute inset-1 rounded-full border-2 border-(--ta-ink) motion-safe:animate-ping" />}
       </button>
       <div inert={!open} className={`flex items-center gap-0.5 overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-out motion-reduce:transition-none ${open ? "max-w-48 opacity-100 delay-75" : "max-w-0 opacity-0"}`}>
         <span className="px-1.5 text-xs text-(--ta-muted) tabular-nums">{time}</span>
         <button type="button" onClick={onRate} aria-label={`Speed ${rate}x`} className={`h-[26px] cursor-pointer rounded-full bg-(--ta-card) px-2 text-xs font-medium text-(--ta-ink) tabular-nums ${ring}`}>{rate}x</button>
-        <button type="button" onClick={onClose} aria-label="Stop reading" className={`grid size-8 cursor-pointer place-items-center rounded-full text-(--ta-ink) hover:bg-(--ta-card) ${ring}`}><X size={16} aria-hidden /></button>
+        <button type="button" onClick={() => { onClose(); main.current?.focus(); }} aria-label="Stop reading" className={`grid size-8 cursor-pointer place-items-center rounded-full text-(--ta-ink) hover:bg-(--ta-card) ${ring}`}><X size={16} aria-hidden /></button>
       </div>
     </div>
   );

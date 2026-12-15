@@ -86,11 +86,19 @@ export function useSpeech({ words, rate, sound, lang = "en-US", onWord }: Option
         if (my !== run.current || (e.name && e.name !== "word")) return;
         heard = true;
         clearTimeout(timer.current);
-        reach(wordAtChar(all, start, e.charIndex));
+        const k = wordAtChar(all, start, e.charIndex);
+        reach(k);
+        // Some voices go quiet mid-reply without ending (Chrome's online voices after about 15 s).
+        // If the next word is long overdue, the estimate carries the words on to the end.
+        timer.current = setTimeout(() => {
+          heard = false;
+          tick(k + 1);
+        }, (wordMs(all[k]!.text) * 3) / r + 1500);
       };
       u.onend = () => {
         if (my === run.current && heard) finish();
       };
+      u.onpause = () => clearTimeout(timer.current);
       u.onerror = (e) => {
         if (my === run.current && e.error === "not-allowed") setBlocked(true);
       };

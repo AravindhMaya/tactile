@@ -64,7 +64,7 @@ With [Voice Edge](../voice-edge), give the light the reply's colour and pulse it
 
 - **The text never runs ahead of the voice** in a live reply. You can tap a word already said to hear it again, never one still to come.
 - **Cutting in keeps what was left.** A caret marks the spot, and the rest folds into "34 words not said" with Show and Continue.
-- **Words follow the browser's own voice.** It reports each word as it speaks it; where it doesn't (Safari), or with sound off, words are timed by estimate.
+- **Words follow the browser's own voice.** Most voices report each word as they say it. Where a voice doesn't, or goes quiet mid-reply, or sound is off, words are timed by estimate.
 - **Sound needs a tap.** Browsers block speech until the page has been touched. A live reply that starts by itself keeps moving silently and shows **Tap for sound**.
 - **Colour only marks the live moment.** Said words settle back to plain ink, and a coloured word is mixed toward the ink so it stays readable on white.
 - **Keyboard:** Space pauses and resumes, Left and Right move by sentence, Esc talks over a live reply. Reduced motion: the highlight jumps instead of gliding or sweeping, and new words don't fade in.
