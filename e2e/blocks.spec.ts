@@ -86,7 +86,7 @@ test("status reel: arrow keys turn the dial", async ({ page }) => {
 
 test("loader: appears after a slow reply, never for a quick one", async ({ page }) => {
   const main = await open(page, "loader");
-  const loader = main.getByRole("status", { name: "Loading" });
+  const loader = main.getByRole("status", { name: "Thinking…" });
   await expect(loader).toBeVisible({ timeout: 3000 });
   await page.getByText("Motion", { exact: true }).click();
   await page.getByRole("button", { name: "Quick" }).click();
@@ -98,7 +98,7 @@ test("loader: appears after a slow reply, never for a quick one", async ({ page 
 for (const query of ["?form=chase", "?form=tether&swing=sweep", "?form=tether&swing=tripod&dots=4", "?form=tether&swing=free"]) {
   test(`loader: ${query} paints dots and the controls follow the form`, async ({ page }) => {
     const main = await open(page, "loader", query);
-    await expect(main.getByRole("status", { name: "Loading" })).toBeVisible({ timeout: 3000 });
+    await expect(main.getByRole("status", { name: "Thinking…" })).toBeVisible({ timeout: 3000 });
     // The canvas is not blank: something was drawn.
     const drawn = await main.locator("canvas").first().evaluate((el) => {
       const c = el as HTMLCanvasElement;

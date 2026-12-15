@@ -4080,8 +4080,7 @@
             "dots": 4,
             "size": 80,
             "speed": 1.4,
-            "tail": 33,
-            "words": false
+            "tail": 33
           }
         },
         {
@@ -4093,8 +4092,7 @@
             "dots": 3,
             "size": 80,
             "speed": 1.4,
-            "tail": 33,
-            "words": false
+            "tail": 33
           }
         },
         {
@@ -4106,8 +4104,7 @@
             "dots": 4,
             "size": 80,
             "speed": 1.4,
-            "tail": 45,
-            "words": false
+            "tail": 45
           }
         },
         {
@@ -4118,8 +4115,7 @@
             "swing": "sweep",
             "dots": 3,
             "size": 80,
-            "speed": 1.4,
-            "words": false
+            "speed": 1.4
           }
         },
         {
@@ -4130,8 +4126,7 @@
             "swing": "tripod",
             "dots": 4,
             "size": 80,
-            "speed": 1.4,
-            "words": false
+            "speed": 1.4
           }
         },
         {
@@ -4142,8 +4137,7 @@
             "swing": "free",
             "dots": 3,
             "size": 80,
-            "speed": 1.4,
-            "words": false
+            "speed": 1.4
           }
         }
       ],
@@ -4376,7 +4370,7 @@
         {
           "name": "words",
           "type": "boolean",
-          "default": false,
+          "default": true,
           "description": "Show \"Thinking…\" under the loader.",
           "control": {
             "kind": "switch",

@@ -51,7 +51,7 @@ export default function Loader({ form, swing, pulse, shape, dots, size, speed, t
   const kind = toForm(form);
   const side = Math.round(toSize(size) * 1.5);
   return (
-    <div role="status" aria-label={text || "Loading"} className={`ld ${inline ? "ld-inline" : ""} ${now === "leaving" ? "ld-leaving" : ""} ${className}`}>
+    <div role="status" data-stage={now} aria-label={text || "Loading"} className={`ld ${inline ? "ld-inline" : ""} ${now === "leaving" ? "ld-leaving" : ""} ${className}`}>
       <div aria-hidden="true">
         {kind === "tether" ? (
           <Tether swing={swing} dots={dots} side={side} seconds={toSpeed(speed)} lead={accent} sizes={sizes} stage={now} />
@@ -59,7 +59,7 @@ export default function Loader({ form, swing, pulse, shape, dots, size, speed, t
           <Trails shape={shape} pulse={pulse} dots={dots} side={side} seconds={toSpeed(speed)} tail={tail} lead={accent} sizes={sizes} stage={now} />
         )}
       </div>
-      {text && <span className={`ld-label ${inline ? "ld-shimmer" : ""}`}>{text}</span>}
+      {text && <span className="ld-label ld-shimmer">{text}</span>}
       {inline && text && (
         <svg aria-hidden="true" className="ld-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M4.5 2.5 8 6l-3.5 3.5" />

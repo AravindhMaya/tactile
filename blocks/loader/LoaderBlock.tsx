@@ -49,7 +49,7 @@ function useRequest(latency: number) {
   return waiting;
 }
 
-export default function LoaderBlock({ fill, form = "chase", swing = "sweep", pulse, shape = "wavy", dots = 4, tail = 33, lead, size1 = 1, size2 = 1.1, size3 = 1.2, size4 = 1.3, size = 80, speed = 1.4, words = false, latency = -1, compact = false }: Props) {
+export default function LoaderBlock({ fill, form = "chase", swing = "sweep", pulse, shape = "wavy", dots = 4, tail = 33, lead, size1 = 1, size2 = 1.1, size3 = 1.2, size4 = 1.3, size = 80, speed = 1.4, words = true, latency = -1, compact = false }: Props) {
   const waiting = useRequest(Number.isFinite(latency) ? latency : -1);
   const { visible, stage } = useLoaderStage(waiting);
 
