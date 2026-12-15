@@ -141,7 +141,6 @@ export default function VoiceEdgeBlock({
     <VoicePill state={state} level={level.smooth} colors={colors} swell={t.pillSwell} breath={t.pillBreath} animated voiceOn={voiceOn} size={32} onClick={toggleVoice} />
   ) : undefined;
 
-  const track = "flex w-fit max-w-full flex-wrap justify-center gap-0.5 rounded-[18px] bg-(--s-soft) p-0.5";
   const chip = (on: boolean) =>
     `h-8 cursor-pointer rounded-full px-3.5 text-[13px] font-medium outline-offset-2 outline-(--s-ink) transition-colors focus-visible:outline-2 ${on ? "bg-(--s-card) text-(--s-ink)" : "text-(--s-muted) hover:text-(--s-ink)"}`;
   const mask = "[mask-image:linear-gradient(to_bottom,transparent,#000_32px)]";
@@ -178,17 +177,23 @@ export default function VoiceEdgeBlock({
       </div>
       {!screen && !compact && (
         <div className="mt-8 flex flex-col items-center gap-3">
-          <div role="group" aria-label="State" className={track}>
-            <button type="button" aria-pressed={mode === "auto"} className={chip(mode === "auto")} onClick={() => { mic.stop(); setTyped(""); setMode("auto"); setFound(true); }}>Auto</button>
-            {HOLDS.map((h) => {
-              const on = mode !== "auto" && mode.state === h.state && mode.typing === h.typing;
-              return (
-                <button key={h.id} type="button" aria-pressed={on} className={chip(on)} onClick={() => { setTyped(""); hold({ state: h.state, typing: h.typing }); }}>
-                  {h.label}
-                </button>
-              );
-            })}
-          </div>
+          <label className="flex items-center gap-2 text-[13px] text-(--s-muted)">
+            State
+            <select
+              aria-label="State"
+              value={mode === "auto" ? "auto" : HOLDS.find((h) => h.state === mode.state && h.typing === mode.typing)?.id ?? "auto"}
+              onChange={(e) => {
+                setTyped("");
+                if (e.target.value === "auto") { mic.stop(); setMode("auto"); setFound(true); return; }
+                const h = HOLDS.find((x) => x.id === e.target.value);
+                if (h) hold({ state: h.state, typing: h.typing });
+              }}
+              className="h-8 cursor-pointer rounded-full border border-(--s-line) bg-transparent px-3 text-[13px] font-medium text-(--s-ink)"
+            >
+              {HOLDS.map((h) => <option key={h.id} value={h.id}>{h.label}</option>)}
+              <option value="auto">Auto (tour)</option>
+            </select>
+          </label>
           <button type="button" onClick={toggleMic} aria-pressed={mic.active} className={`${chip(mic.active)} border border-(--s-line)`}>
             {mic.active ? "Stop microphone" : "Use my microphone"}
           </button>

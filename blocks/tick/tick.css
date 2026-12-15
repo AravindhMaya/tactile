@@ -92,7 +92,7 @@
 .tick-colon {
   width: 0.24em;
   text-align: center;
-  color: var(--tick-digit, #8a8b8f);
+  color: var(--tick-digit, #686a6e);
   opacity: 0.55;
   transform: translateY(-0.05em);
 }

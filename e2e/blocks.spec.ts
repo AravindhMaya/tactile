@@ -68,9 +68,10 @@ test("lookup: select words and ask about them", async ({ page }) => {
 
 test("voice edge: voice can be started and ended", async ({ page }) => {
   const main = await open(page, "voice-edge");
-  const hold = main.getByRole("group", { name: "State" }).getByRole("button").nth(2);
-  await hold.click();
-  await expect(hold).toHaveAttribute("aria-pressed", "true");
+  const state = main.getByRole("combobox", { name: "State" });
+  await expect(state).toHaveValue("idle");
+  await state.selectOption({ label: "Listening" });
+  await expect(state).toHaveValue("listening");
 });
 
 test("status reel: arrow keys turn the dial", async ({ page }) => {
