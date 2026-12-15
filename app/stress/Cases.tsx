@@ -14,6 +14,7 @@ import Layer from "@/blocks/lookup/LookupLayer";
 import Label from "@/blocks/status-reel/StatusLabel";
 import Reel from "@/blocks/status-reel/StatusReel";
 import Answer from "@/blocks/answer/Answer";
+import Loader from "@/blocks/loader/Loader";
 import Fork from "@/blocks/fork/Fork";
 import ForkChat from "@/blocks/fork/ForkChat";
 const long = "supercalifragilistic".repeat(15);
@@ -45,6 +46,10 @@ const CASES: Record<string, ReactNode> = {
   "label-bad": <Label state={"nope" as never} label="" />,
   "label-long": <Label state="working" label={long} onStop={() => {}} />,
   "reel-bad": <Reel defaultState={"nope" as never} />,
+  "trails-bad": <Loader shape={"nope" as never} dots={NaN} tail={-9} size={NaN} speed={-1} lead="not a colour" sizes={[NaN, -4, 999] as never} label={long} />,
+  "trails-max": <Loader shape="crown" dots={99} size={99999} tail={Infinity} />,
+  "tether-bad": <Loader form="tether" swing={"nope" as never} dots={Infinity} size={NaN} speed={-1} lead="not a colour" sizes={[NaN, -4, 999] as never} label={long} />,
+  "tether-max": <Loader form={"nope" as never} swing="free" dots={99} size={99999} />,
   "answer-empty": <Answer sentences={[]} />,
   "answer-bad": <Answer sentences={[null, 5, { text: 3 }, { text: "Fine.", sources: "no" }, { text: "Odd.", sources: [null, { title: 1, url: 2 }] }] as never} status={"nope" as never} blur={NaN} tailWords={-4} />,
   "answer-long": <Answer sentences={[{ text: long, sources: [{ title: long, url: `https://${long}.example/x`, siteName: long, date: long, passage: long, match: long, icon: null }, { title: "", url: "javascript:alert(1)", passage: "x", match: "nope", icon: "javascript:x" }] }, { text: "No source here." }]} status="writing" statusText={long} onStop={() => {}} />,

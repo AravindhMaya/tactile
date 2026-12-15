@@ -857,6 +857,94 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "loader",
+      "type": "registry:block",
+      "title": "Loader",
+      "description": "Dots in 3D with fading threads, chasing a loop or swinging from a still centre. Plus the rule for when to show them.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/loader/Loader.tsx",
+          "type": "registry:component",
+          "target": "components/loader/Loader.tsx"
+        },
+        {
+          "path": "registry/loader/LoaderBlock.tsx",
+          "type": "registry:component",
+          "target": "components/loader/LoaderBlock.tsx"
+        },
+        {
+          "path": "registry/loader/Trails.tsx",
+          "type": "registry:component",
+          "target": "components/loader/Trails.tsx"
+        },
+        {
+          "path": "registry/loader/limits.ts",
+          "type": "registry:lib",
+          "target": "components/loader/limits.ts"
+        },
+        {
+          "path": "registry/loader/timing.ts",
+          "type": "registry:lib",
+          "target": "components/loader/timing.ts"
+        },
+        {
+          "path": "registry/loader/trails.ts",
+          "type": "registry:lib",
+          "target": "components/loader/trails.ts"
+        },
+        {
+          "path": "registry/loader/useAwaiting.ts",
+          "type": "registry:hook",
+          "target": "components/loader/useAwaiting.ts"
+        },
+        {
+          "path": "registry/loader/loader.css",
+          "type": "registry:file",
+          "target": "components/loader/loader.css"
+        },
+        {
+          "path": "registry/loader/Tether.tsx",
+          "type": "registry:component",
+          "target": "components/loader/Tether.tsx"
+        },
+        {
+          "path": "registry/loader/tether.ts",
+          "type": "registry:lib",
+          "target": "components/loader/tether.ts"
+        },
+        {
+          "path": "registry/loader/canvasLoop.ts",
+          "type": "registry:lib",
+          "target": "components/loader/canvasLoop.ts"
+        },
+        {
+          "path": "registry/loader/stage.ts",
+          "type": "registry:lib",
+          "target": "components/loader/stage.ts"
+        },
+        {
+          "path": "registry/loader/useLoaderStage.ts",
+          "type": "registry:hook",
+          "target": "components/loader/useLoaderStage.ts"
+        },
+        {
+          "path": "registry/loader/usePhase.ts",
+          "type": "registry:hook",
+          "target": "components/loader/usePhase.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Waiting",
+        "gesture": "Loading",
+        "added": "2026-12-11",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

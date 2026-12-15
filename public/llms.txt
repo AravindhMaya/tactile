@@ -201,3 +201,20 @@ export default function Ask({ question, save, skip }: { question: ForkQuestion; 
   return <Fork key={question.question} question={question} focusOnMount onAnswer={save} onSkip={skip} />;
 }
 ```
+
+## Loader (Waiting)
+Dots in 3D with fading threads, chasing a loop or swinging from a still centre. Plus the rule for when to show them.
+Install: https://tactile-beta.vercel.app/r/loader.json
+
+```tsx
+"use client";
+
+import Loader from "@/components/loader/Loader";
+import { useLoaderStage } from "@/components/loader/useLoaderStage";
+
+export default function Waiting({ isWaiting }: { isWaiting: boolean }) {
+  const { visible, stage } = useLoaderStage(isWaiting);
+  return visible ? <Loader dots={4} stage={stage} label="Thinking…" longLabel="Still working on it" /> : null;
+}
+
+```

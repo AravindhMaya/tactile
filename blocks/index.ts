@@ -11,6 +11,7 @@ import VoiceEdgeBlock from "./voice-edge/VoiceEdgeBlock";
 import ApprovalBarBlock from "./approval-bar/ApprovalBarBlock";
 import StatusReelBlock from "./status-reel/StatusReelBlock";
 import AnswerBlock from "./answer/AnswerBlock";
+import LoaderBlock from "./loader/LoaderBlock";
 import ForkBlock from "./fork/ForkBlock";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -26,5 +27,6 @@ export const blockComponents: Record<string, ComponentType<any>> = {
   "approval-bar": ApprovalBarBlock,
   "status-reel": StatusReelBlock,
   answer: AnswerBlock,
+  loader: LoaderBlock,
   fork: ForkBlock,
 };

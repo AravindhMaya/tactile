@@ -1,0 +1,27 @@
+/* Loader: the dots are drawn on a canvas, so only the label needs styling. */
+.ld { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: 100%; }
+.ld-label { max-width: min(220px, 70vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--tactile-muted); }
+
+/* In a line of text: dots, then the words with a light sweeping across them, then a chevron. */
+.ld-inline { flex-direction: row; align-items: center; gap: 8px; }
+.ld-inline { font-size: var(--ld-font, 15px); }
+/* The words keep one size ratio to the dots, so a bigger loader gets bigger words. */
+.ld-inline .ld-label { max-width: min(520px, 80vw); font-weight: 400; font-size: 1em; }
+/* Stacked under a big loader the words sit a little larger. */
+.ld:not(.ld-inline) { align-items: center; }
+.ld:not(.ld-inline) .ld-label { font-size: 15px; }
+.ld-shimmer {
+  background: linear-gradient(90deg, var(--tactile-muted) 38%, var(--tactile-ink) 50%, var(--tactile-muted) 62%) 100% 0 / 260% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  animation: ld-shimmer 2.4s linear infinite;
+}
+@keyframes ld-shimmer { to { background-position: -100% 0; } }
+.ld-chevron { flex: none; color: var(--tactile-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .ld-shimmer { animation: none; background: none; -webkit-text-fill-color: currentColor; color: var(--tactile-muted); }
+}
+
+/* Leaving: the words fade as the dots gather. A new label fades in. */
+.ld-label { transition: opacity 0.4s ease; }
+.ld-leaving .ld-label, .ld-leaving .ld-chevron { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .ld-label { transition: none; } }

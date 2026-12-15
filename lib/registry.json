@@ -4310,6 +4310,566 @@
           }
         ]
       }
+    },
+    {
+      "name": "Loader",
+      "slug": "loader",
+      "gesture": "Loading",
+      "agentState": "Waiting",
+      "added": "2026-12-11",
+      "tile": {
+        "height": 280
+      },
+      "description": "Dots in 3D with fading threads, chasing a loop or swinging from a still centre. Plus the rule for when to show them.",
+      "longDescription": "Three or four dots in 3D, each dragging or hanging on a fading thread, with depth making near dots larger and brighter. Two forms: Chase (dots circle one loop, with a bright swell running along each thread) and Tether (dots swing on threads from a still hollow centre). Size each dot and pick the lead colour. A useAwaiting hook decides when to show it: nothing for the first 200 ms, then at least 400 ms on screen, so it never flashes or flickers.",
+      "howItWorks": [
+        "Chase: dots sit evenly round one closed loop and move at one steady speed, so the trails trace a clear shape. Pick Wavy ring, Crown or 2 bends. A bright swell runs along each thread.",
+        "Tether: dots hang on thin threads from a still hollow centre. Sweep and Tripod keep a pattern and repeat every lap; Free lets each dot wander.",
+        "Depth: far dots are smaller and fainter, near ones larger and brighter. The first dot carries the accent colour.",
+        "useAwaiting(waiting) turns \"the agent is working\" into \"show the loader\": nothing for the first 200 ms, then at least 400 ms on screen. Reduced motion shows one still frame."
+      ],
+      "presets": [
+        {
+          "name": "Wavy ring",
+          "note": "Dots chase round a gentle ripple, 4 dots.",
+          "values": {
+            "form": "chase",
+            "shape": "wavy",
+            "dots": 4,
+            "size": 18,
+            "speed": 1.4,
+            "tail": 33
+          }
+        },
+        {
+          "name": "Crown",
+          "note": "Three soft waves, 3 dots.",
+          "values": {
+            "form": "chase",
+            "shape": "crown",
+            "dots": 3,
+            "size": 18,
+            "speed": 1.4,
+            "tail": 33
+          }
+        },
+        {
+          "name": "Two bends",
+          "note": "A saddle ring, 4 dots, longer tails.",
+          "values": {
+            "form": "chase",
+            "shape": "two",
+            "dots": 4,
+            "size": 18,
+            "speed": 1.4,
+            "tail": 45
+          }
+        },
+        {
+          "name": "Tether",
+          "note": "Dots sweep one pattern on threads from a still centre, 3 dots.",
+          "values": {
+            "form": "tether",
+            "swing": "sweep",
+            "dots": 3,
+            "size": 18,
+            "speed": 1.4
+          }
+        },
+        {
+          "name": "Tripod",
+          "note": "Evenly spread dots while the whole cage swings, 4 dots.",
+          "values": {
+            "form": "tether",
+            "swing": "tripod",
+            "dots": 4,
+            "size": 18,
+            "speed": 1.4
+          }
+        },
+        {
+          "name": "Free tether",
+          "note": "Each dot wanders on its own.",
+          "values": {
+            "form": "tether",
+            "swing": "free",
+            "dots": 3,
+            "size": 18,
+            "speed": 1.4
+          }
+        }
+      ],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "In a chat",
+          "description": "Waiting for the first word. Dots, a line of status text with a light shimmer, and a chevron, the way a chat shows it. It appears after 200 ms, so quick replies never flash it.",
+          "props": {
+            "compact": true,
+            "size": 18
+          },
+          "app": {
+            "title": "Research agent",
+            "subtitle": "Q4 report"
+          },
+          "lead": "Summarise this quarter.",
+          "reply": ""
+        },
+        {
+          "scene": "phone",
+          "title": "On a phone",
+          "description": "Same status line, left-aligned under your message.",
+          "props": {
+            "compact": true,
+            "size": 18
+          },
+          "app": {
+            "title": "Research agent",
+            "subtitle": "Q4 report"
+          },
+          "lead": "Summarise this quarter.",
+          "reply": ""
+        }
+      ],
+      "keyboard": "Nothing to press: it announces itself as a status",
+      "reducedMotion": "Respected: one still frame",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "inApp": "\"use client\";\n\nimport Loader from \"@/components/loader/Loader\";\nimport { useLoaderStage } from \"@/components/loader/useLoaderStage\";\n\nexport default function Waiting({ isWaiting }: { isWaiting: boolean }) {\n  const { visible, stage } = useLoaderStage(isWaiting);\n  return visible ? <Loader dots={4} stage={stage} label=\"Thinking…\" longLabel=\"Still working on it\" /> : null;\n}\n",
+      "component": "LoaderBlock",
+      "files": [
+        {
+          "source": "blocks/loader/Loader.tsx",
+          "target": "components/loader/Loader.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/loader/LoaderBlock.tsx",
+          "target": "components/loader/LoaderBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/loader/Trails.tsx",
+          "target": "components/loader/Trails.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/loader/limits.ts",
+          "target": "components/loader/limits.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/loader/timing.ts",
+          "target": "components/loader/timing.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/loader/trails.ts",
+          "target": "components/loader/trails.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/loader/useAwaiting.ts",
+          "target": "components/loader/useAwaiting.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/loader/loader.css",
+          "target": "components/loader/loader.css",
+          "type": "registry:file"
+        },
+        {
+          "source": "blocks/loader/Tether.tsx",
+          "target": "components/loader/Tether.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/loader/tether.ts",
+          "target": "components/loader/tether.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/loader/canvasLoop.ts",
+          "target": "components/loader/canvasLoop.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/loader/stage.ts",
+          "target": "components/loader/stage.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/loader/useLoaderStage.ts",
+          "target": "components/loader/useLoaderStage.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/loader/usePhase.ts",
+          "target": "components/loader/usePhase.ts",
+          "type": "registry:hook"
+        }
+      ],
+      "props": [
+        {
+          "name": "form",
+          "type": "\"chase\" | \"tether\"",
+          "default": "chase",
+          "description": "chase: dots circle one loop. tether: dots swing on threads from a still centre.",
+          "control": {
+            "kind": "switch",
+            "label": "Form",
+            "section": "Shape",
+            "options": [
+              {
+                "value": "chase",
+                "label": "Chase"
+              },
+              {
+                "value": "tether",
+                "label": "Tether"
+              }
+            ]
+          }
+        },
+        {
+          "name": "swing",
+          "type": "\"sweep\" | \"tripod\" | \"free\"",
+          "default": "sweep",
+          "description": "Tether only: how the dots swing. sweep: one pattern, a beat apart. tripod: evenly spread while the cage swings. free: each dot wanders.",
+          "control": {
+            "kind": "switch",
+            "label": "Swing",
+            "section": "Shape",
+            "when": {
+              "form": "tether"
+            },
+            "options": [
+              {
+                "value": "sweep",
+                "label": "Sweep"
+              },
+              {
+                "value": "tripod",
+                "label": "Tripod"
+              },
+              {
+                "value": "free",
+                "label": "Free"
+              }
+            ]
+          }
+        },
+        {
+          "name": "shape",
+          "type": "\"wavy\" | \"crown\" | \"two\"",
+          "default": "wavy",
+          "description": "chase: the loop the dots follow.",
+          "control": {
+            "kind": "switch",
+            "label": "Loop",
+            "section": "Shape",
+            "options": [
+              {
+                "value": "wavy",
+                "label": "Wavy"
+              },
+              {
+                "value": "crown",
+                "label": "Crown"
+              },
+              {
+                "value": "two",
+                "label": "2 bends"
+              }
+            ],
+            "when": {
+              "form": "chase"
+            }
+          }
+        },
+        {
+          "name": "dots",
+          "type": "number",
+          "default": 4,
+          "description": "how many dots, 2 to 5.",
+          "control": {
+            "kind": "switch",
+            "label": "Dots",
+            "section": "Shape",
+            "options": [
+              {
+                "value": 3,
+                "label": "3"
+              },
+              {
+                "value": 4,
+                "label": "4"
+              }
+            ]
+          }
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "default": 18,
+          "description": "Width of the loader in px, 16 to 160. The canvas is 1.5 times this. In a status line the words scale with it.",
+          "control": {
+            "kind": "level",
+            "label": "Size",
+            "min": 16,
+            "max": 96,
+            "unit": "px",
+            "step": 4,
+            "section": "Shape"
+          }
+        },
+        {
+          "name": "words",
+          "type": "boolean",
+          "default": true,
+          "description": "Show \"Thinking…\" under the loader.",
+          "control": {
+            "kind": "switch",
+            "label": "Words",
+            "section": "Shape",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "light",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "section": "Colour",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "lead",
+          "type": "string",
+          "default": "#7b86ff",
+          "description": "The accent colour (lead dot and its trail).",
+          "control": {
+            "kind": "color",
+            "label": "Lead",
+            "section": "Colour"
+          }
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "default": 1.4,
+          "description": "Seconds for one loop on the shared scale, 0.4 to 6.",
+          "control": {
+            "kind": "level",
+            "label": "Speed",
+            "min": 0.6,
+            "max": 3,
+            "unit": "s",
+            "step": 0.1,
+            "section": "Motion"
+          }
+        },
+        {
+          "name": "tail",
+          "type": "number",
+          "default": 33,
+          "description": "chase: trail length as a share of one lap, 10 to 60.",
+          "control": {
+            "kind": "level",
+            "label": "Tail",
+            "min": 10,
+            "max": 60,
+            "unit": "%",
+            "step": 5,
+            "section": "Motion",
+            "when": {
+              "form": "chase"
+            }
+          }
+        },
+        {
+          "name": "pulse",
+          "type": "boolean",
+          "default": true,
+          "description": "A bright swell runs along each thread. Chase only.",
+          "control": {
+            "kind": "switch",
+            "label": "Pulse",
+            "section": "Motion",
+            "when": {
+              "form": "chase"
+            },
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "name": "latency",
+          "type": "number",
+          "default": -1,
+          "description": "Demo only: how long the pretend reply takes in ms. Under 200 the loader never shows. Endless (below 0) never replies, so the loader keeps playing.",
+          "control": {
+            "kind": "switch",
+            "label": "Reply",
+            "section": "Motion",
+            "options": [
+              {
+                "value": -1,
+                "label": "Endless"
+              },
+              {
+                "value": 150,
+                "label": "Quick"
+              },
+              {
+                "value": 2400,
+                "label": "Slow"
+              }
+            ]
+          }
+        },
+        {
+          "name": "size1",
+          "type": "number",
+          "default": 1,
+          "description": "size of dot 1, 0.3 to 3.",
+          "control": {
+            "kind": "level",
+            "label": "Dot 1",
+            "min": 0.5,
+            "max": 2,
+            "unit": "x",
+            "step": 0.1,
+            "section": "Dots"
+          }
+        },
+        {
+          "name": "size2",
+          "type": "number",
+          "default": 1.1,
+          "description": "size of dot 2, 0.3 to 3.",
+          "control": {
+            "kind": "level",
+            "label": "Dot 2",
+            "min": 0.5,
+            "max": 2,
+            "unit": "x",
+            "step": 0.1,
+            "section": "Dots"
+          }
+        },
+        {
+          "name": "size3",
+          "type": "number",
+          "default": 1.2,
+          "description": "size of dot 3, 0.3 to 3.",
+          "control": {
+            "kind": "level",
+            "label": "Dot 3",
+            "min": 0.5,
+            "max": 2,
+            "unit": "x",
+            "step": 0.1,
+            "section": "Dots"
+          }
+        },
+        {
+          "name": "size4",
+          "type": "number",
+          "default": 1.3,
+          "description": "size of dot 4, 0.3 to 3.",
+          "control": {
+            "kind": "level",
+            "label": "Dot 4",
+            "min": 0.5,
+            "max": 2,
+            "unit": "x",
+            "step": 0.1,
+            "section": "Dots"
+          }
+        },
+        {
+          "name": "stage",
+          "type": "\"appear\" | \"working\" | \"long\" | \"leaving\"",
+          "default": "working",
+          "description": "Where the wait has got to. useLoaderStage gives it: appear fades and grows in, working is the steady motion, long slows and lengthens the threads, leaving gathers and fades."
+        },
+        {
+          "name": "longLabel",
+          "type": "string",
+          "default": "",
+          "description": "Words shown in place of label once the wait is long."
+        },
+        {
+          "name": "thread",
+          "type": "boolean",
+          "default": true,
+          "description": "Chase only: draw the fading thread behind each dot. Off by default when inline, where it is too small to see."
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

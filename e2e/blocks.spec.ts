@@ -84,3 +84,33 @@ test("status reel: arrow keys turn the dial", async ({ page }) => {
   await dial.press("End");
   await expect(dial).toHaveAttribute("aria-valuetext", "Stopped");
 });
+
+test("loader: appears after a slow reply, never for a quick one", async ({ page }) => {
+  const main = await open(page, "loader");
+  const loader = main.getByRole("status", { name: "Reading the Q4 report" });
+  await expect(loader).toBeVisible({ timeout: 3000 });
+  await page.getByText("Motion", { exact: true }).click();
+  await page.getByRole("button", { name: "Quick" }).click();
+  await expect(main.getByText("Reply under 200 ms")).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(loader).toHaveCount(0, { timeout: 3000 });
+});
+
+for (const query of ["?form=chase", "?form=tether&swing=sweep", "?form=tether&swing=tripod&dots=4", "?form=tether&swing=free"]) {
+  test(`loader: ${query} paints dots and the controls follow the form`, async ({ page }) => {
+    const main = await open(page, "loader", query);
+    await expect(main.getByRole("status", { name: "Reading the Q4 report" })).toBeVisible({ timeout: 3000 });
+    // The canvas is not blank: something was drawn.
+    const drawn = await main.locator("canvas").first().evaluate((el) => {
+      const c = el as HTMLCanvasElement;
+      const data = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+      for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 0) > 0) return true;
+      return false;
+    });
+    expect(drawn).toBe(true);
+    await page.getByText("Shape", { exact: true }).click();
+    const tether = query.includes("tether");
+    await expect(page.getByText("Swing", { exact: true })).toHaveCount(tether ? 1 : 0);
+    await expect(page.getByText("2 bends", { exact: true })).toHaveCount(tether ? 0 : 1);
+  });
+}
