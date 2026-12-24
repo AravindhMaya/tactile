@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-24",
+    "slug": "handoff",
+    "title": "Handoff",
+    "note": "One task splits into helpers that work side by side. Answer, redirect, stop or retry one while the rest carry on; when all are done they fold back into the task with their results."
+  },
+  {
     "date": "2026-12-14",
     "slug": "talk-aloud",
     "title": "Talk Aloud",
