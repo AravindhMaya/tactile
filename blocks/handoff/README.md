@@ -49,7 +49,11 @@ A finished helper shows a green check in place of its dot.
 
 ## Work passed between helpers
 
-Set `waitingOn` to another helper's name, and `handover` to what it needs. The card shows a tag in that helper's colour: "After PM’s scope", then "Got PM’s scope" once it has started. There is nothing to press.
+Set `waitingOn` to another helper's name, and `handover` to what it needs. The card shows a tag: "After PM’s scope", then "Got PM’s scope" once it has started. There is nothing to press.
+
+## Colour
+
+Colour means one thing: look here. Only a helper that needs you is tinted. The rest are neutral, apart from a green check when done and a red cross when failed.
 
 ## Helper states
 

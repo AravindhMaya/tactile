@@ -11,9 +11,6 @@ export const ui = {
   card: "border border-(--h-line) bg-(--h-card)",
 };
 
-/** A helper's own colour, used for its dot and progress so its result can be traced. */
-export const HUES = ["#2f7cff", "#00b874", "#f0368f", "#00b4d8", "#7cb518", "#5b5ff0", "#c2498f"] as const;
-export const hueAt = (i: number) => HUES[i % HUES.length]!;
 /** Bright enough for borders, dots and bars. */
 export const ASK = "#f5a000";
 export const FAIL = "#ef4444";
@@ -22,9 +19,8 @@ export const DONE = "#00b874";
 export const ASK_TEXT = "light-dark(#8a5700,#ffc04d)";
 export const FAIL_TEXT = "light-dark(#b42318,#ff8a80)";
 
-/** A card face washed in a colour, so each helper is told apart at a glance. */
-export const wash = (hue: string, strength = 20) => `color-mix(in srgb, ${hue} ${strength}%, var(--h-card))`;
-export const edge = (hue: string, strength = 55) => `color-mix(in srgb, ${hue} ${strength}%, var(--h-line))`;
+/** Colour is kept for what wants attention, so everything else is drawn in this. */
+export const QUIET = "color-mix(in srgb, var(--h-ink) 35%, var(--h-card))";
 
 const PALETTE = {
   light: { ink: "#111111", card: "#ffffff", line: "#e3e3e5", soft: "#f0f0f1" },

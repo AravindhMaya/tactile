@@ -8,7 +8,7 @@ import { DoneRow } from "./DoneRow";
 import { HelperCard } from "./HelperCard";
 import { arrange, clean, handed, summary } from "./logic";
 import { Report } from "./Report";
-import { ASK_TEXT, FAIL_TEXT, hueAt, tokens, ui } from "./styles";
+import { ASK_TEXT, FAIL_TEXT, tokens, ui } from "./styles";
 import type { Helper } from "./types";
 import { useAutoClose } from "./useAutoClose";
 import { joinedRadius, useSplit } from "./useSplit";
@@ -87,11 +87,7 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
     setUnfolded(!showDone);
     if (read && folded.includes(read)) setOpenId("");
   };
-  const tagFor = (h: Helper) => {
-    const i = helpers.findIndex((o) => o.name === h.waitingOn);
-    const text = handed(h, helpers[i]);
-    return text ? { text, hue: hueAt(i) } : undefined;
-  };
+  const tagFor = (h: Helper) => handed(h, helpers.find((o) => o.name === h.waitingOn));
   const away = useAutoClose(Boolean(read), root, () => setOpenId(""));
   // The question leaves once answered, so focus moves back to the group rather than being lost.
   const close = () => {
@@ -114,18 +110,14 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
         aria-label="Helpers"
         className={`relative m-0 grid list-none p-0 transition-[gap,opacity] duration-[400ms] motion-reduce:transition-none ${phase === "apart" ? "gap-2" : "gap-0"} ${phase === "closed" ? "opacity-0" : phase === "open" ? "delay-300" : ""} ${columns === 3 ? "grid-cols-3" : columns === 2 ? "grid-cols-2" : "grid-cols-1"}`}
       >
-        {listed.map((h, at) => {
-          // Colour follows the order sent, so a card keeps its own when the list reorders.
-          const hue = hueAt(helpers.indexOf(h));
-          return (
+        {listed.map((h, at) => (
             <Fragment key={h.id}>
               {at === open.length && <DoneRow count={folded.length} open onToggle={fold} className={faded} />}
               <li className={`min-w-0 transition-opacity duration-300 motion-reduce:transition-none ${shown && shown.id !== h.id ? "opacity-40" : ""}`}>
-                <HelperCard helper={h} hue={hue} column={beside} tag={tagFor(h)} expanded={shown?.id === h.id} onOpen={askable(h) || readable(h) || fixable(h) ? () => setOpenId((id) => (id === h.id ? "" : h.id)) : undefined} joined={phase === "apart" ? undefined : joinedRadius(at, listed.length, columns)} />
+                <HelperCard helper={h} column={beside} tag={tagFor(h)} expanded={shown?.id === h.id} onOpen={askable(h) || readable(h) || fixable(h) ? () => setOpenId((id) => (id === h.id ? "" : h.id)) : undefined} joined={phase === "apart" ? undefined : joinedRadius(at, listed.length, columns)} />
               </li>
             </Fragment>
-          );
-        })}
+        ))}
         {!showDone && folded.length > 0 && <DoneRow count={folded.length} open={false} onToggle={fold} className={faded} />}
       </ul>
       {/* The question of the helper you pressed. The others keep working. */}
@@ -195,7 +187,7 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
             animate={{ height: "auto", opacity: 1, transition: { duration: 0.3 } }}
             exit={reduced ? undefined : { height: 0, opacity: 0, transition: { duration: 0.2 } }}
           >
-            <Report id={reportId} helper={read} hue={hueAt(helpers.indexOf(read))} />
+            <Report id={reportId} helper={read} />
           </motion.div>
         )}
       </AnimatePresence>
