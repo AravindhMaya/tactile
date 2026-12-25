@@ -5168,6 +5168,268 @@
           }
         }
       ]
+    },
+    {
+      "name": "Handoff",
+      "slug": "handoff",
+      "gesture": "Press",
+      "agentState": "Handoff",
+      "added": "2026-12-24",
+      "tile": {
+        "height": 300
+      },
+      "description": "One task, and the helpers working on it side by side.",
+      "longDescription": "When an agent hands parts of a job to other agents, one spinner hides what matters. Handoff splits the task into a card for each helper. See who is doing what and who is waiting on whom, answer the one that needs you, retry the one that failed, and open each result.",
+      "howItWorks": [
+        "Send the helpers and their states. Handoff draws them; your app runs the agents.",
+        "The task card grows and draws back, leaving one block that parts into the helpers. They stand side by side, or stack as rows in a narrow space. One that depends on another shows a tag for what it is waiting on.",
+        "When a helper needs a decision, its card says so. Press it and a Fork question opens underneath, while the others fade and carry on working.",
+        "If one fails, open its card for the reason, then retry it or carry on without it.",
+        "A finished helper with a report opens to show it. With a mouse it closes a few seconds after you move away."
+      ],
+      "presets": [],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "Split inside the reply",
+          "description": "The helpers work in the agent’s message while the conversation stays where it was.",
+          "props": {
+            "story": "team"
+          },
+          "app": {
+            "title": "Product agent",
+            "subtitle": "Checkout"
+          },
+          "lead": "Get a PM, an engineer and a UX writer on our new checkout flow.",
+          "reply": "I’ve brought in three. The writer needs the PM’s scope first."
+        },
+        {
+          "scene": "phone",
+          "title": "On a phone",
+          "description": "Helpers stack as rows.",
+          "props": {
+            "story": "team",
+            "stacked": true
+          },
+          "app": {
+            "title": "Product agent",
+            "subtitle": "Checkout"
+          },
+          "lead": "Get a PM, an engineer and a UX writer on our new checkout flow.",
+          "reply": "I’ve brought in three. The writer needs the PM’s scope first."
+        }
+      ],
+      "keyboard": "Tab to a card, Enter opens its question, failure or report; Escape closes a failure or report",
+      "reducedMotion": "Respected: no split, and the wall tile holds still",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion"
+      ],
+      "inApp": "\"use client\";\n\nimport Handoff from \"@/components/handoff/Handoff\";\nimport type { Helper } from \"@/components/handoff/types\";\n\nexport default function Team({ helpers }: { helpers: Helper[] }) {\n  return <Handoff title=\"Plan the new checkout flow\" helpers={helpers} onAnswer={(id, answer) => console.log(id, answer)} />;\n}",
+      "component": "HandoffBlock",
+      "files": [
+        {
+          "source": "blocks/handoff/Handoff.tsx",
+          "target": "components/handoff/Handoff.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/handoff/HelperCard.tsx",
+          "target": "components/handoff/HelperCard.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/handoff/Report.tsx",
+          "target": "components/handoff/Report.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/handoff/Failure.tsx",
+          "target": "components/handoff/Failure.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/handoff/Marks.tsx",
+          "target": "components/handoff/Marks.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/handoff/useAutoClose.ts",
+          "target": "components/handoff/useAutoClose.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/handoff/useSplit.ts",
+          "target": "components/handoff/useSplit.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/handoff/HandoffBlock.tsx",
+          "target": "components/handoff/HandoffBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/handoff/logic.ts",
+          "target": "components/handoff/logic.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/handoff/types.ts",
+          "target": "components/handoff/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/handoff/styles.ts",
+          "target": "components/handoff/styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/handoff/sim.ts",
+          "target": "components/handoff/sim.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/handoff/stories.ts",
+          "target": "components/handoff/stories.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/handoff/useHandoffDemo.ts",
+          "target": "components/handoff/useHandoffDemo.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/Fork.tsx",
+          "target": "components/fork/Fork.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/fork/Options.tsx",
+          "target": "components/fork/Options.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/fork/Receipt.tsx",
+          "target": "components/fork/Receipt.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/fork/logic.ts",
+          "target": "components/fork/logic.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/types.ts",
+          "target": "components/fork/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/styles.ts",
+          "target": "components/fork/styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/usePhone.ts",
+          "target": "components/fork/usePhone.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "dark",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "story",
+          "type": "\"team\" | \"trip\"",
+          "default": "team",
+          "description": "Demo: who does the work.",
+          "control": {
+            "kind": "switch",
+            "label": "Story",
+            "stage": true,
+            "options": [
+              {
+                "value": "team",
+                "label": "Product team"
+              },
+              {
+                "value": "trip",
+                "label": "Offsite"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stacked",
+          "type": "boolean",
+          "default": false,
+          "description": "Stack helpers as rows at any width.",
+          "control": {
+            "kind": "switch",
+            "label": "Stacked",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ]
+          }
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

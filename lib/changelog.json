@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-24",
+    "slug": "handoff",
+    "title": "Handoff",
+    "note": "Split a task across helpers and follow each one: answer a question, retry a failure and read what each came back with."
+  },
+  {
     "date": "2026-12-14",
     "slug": "talk-aloud",
     "title": "Talk Aloud",

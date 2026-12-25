@@ -79,7 +79,8 @@ function lang(path: string) {
 export function buildPrompt(block: Block, item: RegistryItem, values: Values, registryUrl: string): string {
   const deps = (item.dependencies ?? []).join(" ");
   const files = item.files;
-  const folder = files[0]?.target.split("/").slice(0, -1).join("/") ?? "components";
+  const folders = [...new Set(files.map((f) => f.target.split("/").slice(0, -1).join("/")))];
+  const where = folders.length > 1 ? `Keep the files in these folders: ${folders.join("/, ")}/. They import each other with relative paths:` : `All files go in one folder, ${folders[0] ?? "components"}/, and import each other with relative paths:`;
 
   return `Add the "${block.name}" component (${block.description}) to this project.
 
@@ -96,7 +97,7 @@ Shortcut instead of the steps below: npx shadcn@latest add ${registryUrl})
 
 ## 2. Create these files
 
-All files go in one folder, ${folder}/, and import each other with relative paths:
+${where}
 
 ${files.map((f) => `- ${f.target}`).join("\n")}
 

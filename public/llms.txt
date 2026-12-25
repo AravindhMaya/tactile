@@ -233,3 +233,18 @@ export default function Reply({ text, voice, onVoice }: { text: string; voice: b
   return <TalkAloud text={text} mode={voice ? "live" : "read"} tone="amber" onStateChange={onVoice} />;
 }
 ```
+
+## Handoff (Handoff)
+One task, and the helpers working on it side by side.
+Install: https://tactile-beta.vercel.app/r/handoff.json
+
+```tsx
+"use client";
+
+import Handoff from "@/components/handoff/Handoff";
+import type { Helper } from "@/components/handoff/types";
+
+export default function Team({ helpers }: { helpers: Helper[] }) {
+  return <Handoff title="Plan the new checkout flow" helpers={helpers} onAnswer={(id, answer) => console.log(id, answer)} />;
+}
+```
