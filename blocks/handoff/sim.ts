@@ -9,6 +9,7 @@ export interface Script {
   /** What it says while working, in order. */
   steps: string[];
   result: string;
+  report?: string;
   waitsFor?: string;
   ask?: { at: number; text: string; options: string[] };
   fail?: { at: number; why: string };
@@ -56,7 +57,7 @@ export function step(run: Run, scripts: Script[], seconds: number): Run {
       failed.push(s.id);
       return { ...h, progress: s.fail.at, status: "failed", detail: s.fail.why };
     }
-    if (progress >= 1) return { ...h, progress: 1, status: "done", result: h.result ?? s.result };
+    if (progress >= 1) return { ...h, progress: 1, status: "done", result: h.result ?? s.result, report: s.report };
     // A redirect stays on the card until the work is well past it.
     return { ...h, progress, detail: h.detail?.startsWith("Now: ") ? h.detail : doing(s, progress) };
   });
@@ -70,7 +71,7 @@ export const answer = (run: Run, id: string, said: string): Run =>
 
 /** A new instruction sends a helper part of the way back. One that had finished starts working again. */
 export const redirect = (run: Run, id: string, said: string): Run =>
-  change(run, id, (h) => (h.status === "stopped" ? h : { ...h, status: "working", question: undefined, result: undefined, progress: Math.min(h.progress ?? 0, 0.35), detail: `Now: ${said}` }));
+  change(run, id, (h) => (h.status === "stopped" ? h : { ...h, status: "working", question: undefined, result: undefined, report: undefined, progress: Math.min(h.progress ?? 0, 0.35), detail: `Now: ${said}` }));
 
 export const stop = (run: Run, id: string): Run => change(run, id, (h) => (h.status === "done" ? h : { ...h, status: "stopped", question: undefined }));
 

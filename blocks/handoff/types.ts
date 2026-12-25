@@ -13,6 +13,8 @@ export interface Helper {
   progress?: number;
   /** A few words shown once it is done. */
   result?: string;
+  /** The full answer. With it, a done helper's card opens to read it. */
+  report?: string;
   /** The name of the helper it is waiting for. */
   waitingOn?: string;
   /** Asked when the status is `needs-you`. */

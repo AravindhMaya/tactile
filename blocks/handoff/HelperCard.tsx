@@ -9,7 +9,7 @@ interface Props {
   column: boolean;
   /** Set while the helpers are still one plain block: the corners it shows. */
   joined?: string;
-  /** Set when the helper has a question to open. */
+  /** Set when the helper has a question to answer or a report to read. */
   onOpen?: () => void;
   expanded?: boolean;
 }
@@ -32,14 +32,15 @@ export function HelperCard({ helper, hue, column, joined, onOpen, expanded }: Pr
       {...(onOpen && { type: "button" as const, onClick: onOpen, "aria-expanded": expanded })}
       data-status={status}
       style={joined === undefined ? { background: wash(colour, off ? 8 : flag ? 26 : 18), borderColor: flag ? colour : edge(colour, off ? 25 : 45) } : { background: "var(--h-soft)", borderColor: "transparent", borderRadius: joined }}
-      className={`${onOpen ? `cursor-pointer text-left ${ui.focus}` : ""} relative flex w-full min-w-0 overflow-hidden rounded-[18px] border transition-[background-color,border-color,border-radius] duration-[400ms] motion-reduce:transition-none [&>*]:transition-opacity [&>*]:duration-200 ${joined === undefined ? "[&>*]:delay-200" : "[&>*]:opacity-0"} ${column ? "h-full min-h-[92px] flex-col gap-1.5 p-3" : "min-h-14 items-center gap-3 px-4 py-2.5"}`}
+      className={`${onOpen ? `cursor-pointer text-left ${ui.focus}` : ""} relative flex w-full min-w-0 overflow-hidden rounded-[18px] border transition-[background-color,border-color,border-radius] duration-[400ms] motion-reduce:transition-none [&>*]:transition-opacity [&>*]:duration-200 ${joined === undefined ? "[&>*]:delay-200" : "[&>*]:opacity-0"} ${column ? "h-full min-h-[104px] flex-col gap-1.5 p-3" : "min-h-14 items-center gap-3 px-4 py-2.5"}`}
     >
       <span className="flex min-w-0 items-center gap-2">
         <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: colour }} />
         <span className="truncate text-[13px] font-semibold">{helper.name}</span>
       </span>
       <span className={`min-w-0 text-xs ${column ? "line-clamp-2 [overflow-wrap:anywhere]" : "flex-1 truncate text-right"} ${flag || status === "done" ? "font-medium" : "text-current/75"}`} style={flag ? { color: flag } : undefined}>
-        {onOpen ? "Needs you · tap" : line(helper)}
+        {status === "needs-you" && onOpen ? "Needs you · tap" : line(helper)}
+        {status === "done" && onOpen && <span className={`font-normal text-current/60 ${column ? "mt-0.5 block text-[11px]" : ""}`}>{column ? "" : ", "}{expanded ? "tap to close" : "tap to read"}</span>}
       </span>
       <span aria-hidden="true" className={`h-1 overflow-hidden rounded-full ${column ? "mt-auto block w-full" : "absolute inset-x-4 bottom-1"}`} style={{ background: edge(colour, 30) }}>
         <span className="block h-full origin-left rounded-full transition-transform duration-300 ease-linear motion-reduce:transition-none" style={{ background: colour, transform: `scaleX(${fill})` }} />

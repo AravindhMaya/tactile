@@ -37,6 +37,10 @@ When it appears, the task card grows around one plain block, draws back, and the
 
 Give a helper `status: "needs-you"` and a `question`, and pass `onAnswer(helperId, answer)`. Its card becomes a button. Pressing it opens the question underneath, drawn by the Fork block (installed with this one), and fades the other cards while they carry on working. `onSkip(helperId)` is called if it is skipped.
 
+## Reading what came back
+
+Give a done helper a `report` and its card opens to show it in a neutral block, while the other cards fade. Press again to close. With a mouse it also closes 4 seconds after the pointer leaves; on touch, or while the keyboard is inside, it stays. Escape closes it.
+
 ## Helper states
 
 `queued`, `waiting` (with `waitingOn`), `working` (with `detail` and `progress` from 0 to 1), `needs-you`, `failed`, `stopped` and `done` (with `result`).

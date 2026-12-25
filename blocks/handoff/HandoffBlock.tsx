@@ -34,7 +34,7 @@ function Demo({ story, fill, play = "auto", compact = false, stacked }: Omit<Pro
 
   return (
     <div style={tokens(fill)} className="flex flex-col gap-2 text-(--h-ink)">
-      <Handoff key={demo.round} intro={!(compact && reduced)} fill={fill} stacked={stacked} title={story.title} helpers={demo.helpers} onAnswer={compact ? undefined : demo.reply} onSkip={(id) => demo.reply(id, "my best guess")} />
+      <Handoff key={demo.round} intro={!(compact && reduced)} fill={fill} stacked={stacked} title={story.title} helpers={compact ? demo.helpers.map((h) => ({ ...h, report: undefined })) : demo.helpers} onAnswer={compact ? undefined : demo.reply} onSkip={(id) => demo.reply(id, "my best guess")} />
       {!compact && demo.done && (
         <button type="button" onClick={demo.restart} className={`${ui.soft} self-center`}>
           Run again

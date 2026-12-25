@@ -72,6 +72,13 @@ test("redirect sends a finished helper back to work", () => {
   assert.equal(get(run, "pm").detail, "Now: mobile only");
 });
 
+test("a report arrives when a helper finishes, and a redirect clears it", () => {
+  let run = forward(begin(scripts), 5);
+  assert.equal(get(run, "pm").report, scripts[0]!.report);
+  run = redirect(run, "pm", "mobile only");
+  assert.equal(get(run, "pm").report, undefined);
+});
+
 test("a helper is added once", () => {
   const run = add(add(begin(scripts), extra), extra);
   assert.equal(run.helpers.length, 4);

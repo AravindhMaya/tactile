@@ -1063,6 +1063,16 @@
           "target": "components/handoff/HelperCard.tsx"
         },
         {
+          "path": "registry/handoff/Report.tsx",
+          "type": "registry:component",
+          "target": "components/handoff/Report.tsx"
+        },
+        {
+          "path": "registry/handoff/useAutoClose.ts",
+          "type": "registry:hook",
+          "target": "components/handoff/useAutoClose.ts"
+        },
+        {
           "path": "registry/handoff/useSplit.ts",
           "type": "registry:hook",
           "target": "components/handoff/useSplit.ts"
