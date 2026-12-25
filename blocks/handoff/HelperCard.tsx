@@ -1,6 +1,6 @@
 import { Check, Cross } from "./Marks";
 import { amount, line } from "./logic";
-import { FAIL, FAIL_TEXT, ui } from "./styles";
+import { FAIL, FAIL_TEXT, MARK, mark, ui } from "./styles";
 import type { Helper } from "./types";
 
 interface Props {
@@ -21,7 +21,8 @@ interface Props {
 export function HelperCard({ helper, hue, column, joined, onOpen, expanded, tag }: Props) {
   const { status } = helper;
   const broken = status === "failed";
-  const flag = broken ? FAIL_TEXT : status === "needs-you" ? "var(--h-ink)" : undefined;
+  const flag = broken ? FAIL_TEXT : undefined;
+  const asking = status === "needs-you";
   const colour = broken ? FAIL : status === "stopped" ? "var(--h-line)" : hue;
   // One card stands out in its colour: the one that needs you, or the one you opened.
   const lit = status === "needs-you" || Boolean(expanded);
@@ -41,8 +42,20 @@ export function HelperCard({ helper, hue, column, joined, onOpen, expanded, tag 
         <span className="truncate text-[13px] font-semibold">{helper.name}</span>
       </span>
       {!(tag && status === "waiting") && (
-      <span className={`min-w-0 text-xs ${column ? "line-clamp-2 [overflow-wrap:anywhere]" : "flex-1 truncate text-right"} ${flag || status === "done" ? "font-medium" : "text-current/75"}`} style={flag ? { color: flag } : undefined}>
-        {onOpen && status !== "done" ? `${line(helper)} · tap` : line(helper)}
+      <span className={`min-w-0 text-xs ${column ? "line-clamp-2 [overflow-wrap:anywhere]" : "flex-1 truncate text-right"} ${flag || asking || status === "done" ? "font-medium" : "text-current/75"}`} style={flag ? { color: flag } : undefined}>
+        {asking ? (
+          // A column is too narrow for "· tap" inside the mark, so it goes underneath, as on a done card.
+          <>
+            <span className={MARK} style={mark(hue)}>
+              {onOpen && !column ? `${line(helper)} · tap` : line(helper)}
+            </span>
+            {column && onOpen && <span className="mt-1.5 block text-[11px] font-normal text-current/60">{expanded ? "tap to close" : "tap to answer"}</span>}
+          </>
+        ) : onOpen && status !== "done" ? (
+          `${line(helper)} · tap`
+        ) : (
+          line(helper)
+        )}
         {status === "done" && onOpen && <span className={`font-normal text-current/60 ${column ? "mt-0.5 block text-[11px]" : ""}`}>{column ? "" : ", "}{expanded ? "tap to close" : "tap to read"}</span>}
       </span>
       )}

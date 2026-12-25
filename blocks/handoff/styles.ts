@@ -21,6 +21,10 @@ export const FAIL_TEXT = "light-dark(#b42318,#ff8a80)";
 export const HUES = ["#3b82f6", "#22c3b5", "#c26bf0", "#e0609f", "#6366f1", "#22b8e0", "#9b8afb"] as const;
 export const hueAt = (i: number) => HUES[i % HUES.length]!;
 
+/** The words asking for you, marked in that helper's colour. Lightened so the dark text stays readable. */
+export const mark = (hue: string): CSSProperties => ({ background: `color-mix(in srgb, ${hue} 70%, #fff)`, color: "#111", boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" });
+export const MARK = "rounded-[8px] px-2 py-0.5 font-semibold";
+
 const PALETTE = {
   light: { ink: "#111111", card: "#ffffff", line: "#e3e3e5", soft: "#f0f0f1" },
   dark: { ink: "#ffffff", card: "#202124", line: "#34363a", soft: "#2a2b2f" },

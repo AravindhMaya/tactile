@@ -8,7 +8,7 @@ import { DoneRow } from "./DoneRow";
 import { HelperCard } from "./HelperCard";
 import { arrange, clean, handed, summary } from "./logic";
 import { Report } from "./Report";
-import { FAIL_TEXT, hueAt, tokens, ui } from "./styles";
+import { FAIL_TEXT, MARK, hueAt, mark, tokens, ui } from "./styles";
 import type { Helper } from "./types";
 import { useAutoClose } from "./useAutoClose";
 import { joinedRadius, useSplit } from "./useSplit";
@@ -94,7 +94,9 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
     setOpenId("");
     root.current?.focus({ preventScroll: true });
   };
-  const toneColor = status.tone === "ask" ? "var(--h-ink)" : status.tone === "fail" ? FAIL_TEXT : undefined;
+  const toneColor = status.tone === "fail" ? FAIL_TEXT : undefined;
+  // The line at the top is marked in the colour of the helper it names.
+  const caller = status.tone === "ask" ? helpers.findIndex((h) => h.status === "needs-you") : -1;
 
   return (
     <div ref={root} tabIndex={-1} {...away} onKeyDown={(e) => e.key === "Escape" && (read || broken) && close()} style={tokens(fill)} data-theme={fill} data-layout={beside ? "beside" : "stacked"} data-phase={phase} className={`relative flex w-full min-w-0 flex-col gap-2 text-(--h-ink) outline-none ${className}`}>
@@ -102,8 +104,8 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
       <span aria-hidden="true" className={`absolute top-0 rounded-[22px] transition-[height,left,right] duration-[450ms] ease-in-out motion-reduce:transition-none ${ui.card}`} style={phase === "open" ? { left: -6, right: -6, height: "calc(100% + 6px)" } : { left: 0, right: 0, height: headHeight || 60 }} />
       <div ref={head} className="relative px-4 py-3">
         <p className="m-0 truncate text-sm font-semibold">{title}</p>
-        <p role="status" className={`m-0 text-xs ${toneColor ? "font-medium" : ui.muted}`} style={toneColor ? { color: toneColor } : undefined}>
-          {status.text}
+        <p role="status" className={`m-0 text-xs ${caller >= 0 ? "mt-1" : toneColor ? "font-medium" : ui.muted}`} style={toneColor ? { color: toneColor } : undefined}>
+          {caller < 0 ? status.text : <span className={`inline-block ${MARK}`} style={mark(hueAt(caller))}>{status.text}</span>}
         </p>
       </div>
       <ul
