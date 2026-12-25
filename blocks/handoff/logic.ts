@@ -46,26 +46,3 @@ export function line(h: Helper): string {
   if (h.status === "queued") return "Queued";
   return h.detail || "Working";
 }
-
-/** From this many helpers, finished ones fold into a count so the list stays short. */
-export const CROWD = 9;
-
-export const isOver = (h: Helper): boolean => h.status === "done" || h.status === "stopped";
-
-/** The helper that should be opened without being asked: a question first, then a failure. */
-export const attention = (helpers: Helper[]): Helper | undefined => helpers.find((h) => h.status === "needs-you") ?? helpers.find((h) => h.status === "failed");
-
-export interface Link {
-  from: number;
-  to: number;
-  /** The work has been passed on. */
-  passed: boolean;
-}
-
-/** Who hands work to whom, as positions in the list. */
-export function links(helpers: Helper[]): Link[] {
-  return helpers.flatMap((h, to) => {
-    const from = h.waitingOn ? helpers.findIndex((o) => o.name === h.waitingOn && o.id !== h.id) : -1;
-    return from < 0 ? [] : [{ from, to, passed: h.status !== "waiting" && h.status !== "queued" }];
-  });
-}

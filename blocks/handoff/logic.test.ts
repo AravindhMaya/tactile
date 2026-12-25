@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { amount, attention, clean, line, links, settled, summary } from "./logic.ts";
+import { amount, clean, line, settled, summary } from "./logic.ts";
 import { add, answer, begin, redirect, retry, step, stop, type Run } from "./sim.ts";
 import { STORIES } from "./stories.ts";
 import type { Helper } from "./types.ts";
@@ -75,16 +75,6 @@ test("redirect sends a finished helper back to work", () => {
 test("a helper is added once", () => {
   const run = add(add(begin(scripts), extra), extra);
   assert.equal(run.helpers.length, 4);
-});
-
-test("a question is opened before a failure", () => {
-  assert.equal(attention([h("a", "failed"), h("b", "needs-you")])?.id, "b");
-  assert.equal(attention([h("a", "working")]), undefined);
-});
-
-test("links follow who is waiting on whom, and stay after the handover", () => {
-  const list = [h("a", "done"), { ...h("b", "waiting"), waitingOn: "A" }, { ...h("c", "working"), waitingOn: "A" }, { ...h("d", "waiting"), waitingOn: "nobody" }];
-  assert.deepEqual(links(list), [{ from: 0, to: 1, passed: false }, { from: 0, to: 2, passed: true }]);
 });
 
 test("a helper added midway can wait on one already working", () => {

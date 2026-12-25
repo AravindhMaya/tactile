@@ -1046,7 +1046,7 @@
       "name": "handoff",
       "type": "registry:block",
       "title": "Handoff",
-      "description": "One task splits into helpers that work side by side, then folds back into one.",
+      "description": "One task, and the helpers working on it side by side.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "motion"
@@ -1061,26 +1061,6 @@
           "path": "registry/handoff/HelperCard.tsx",
           "type": "registry:component",
           "target": "components/handoff/HelperCard.tsx"
-        },
-        {
-          "path": "registry/handoff/HelperPanel.tsx",
-          "type": "registry:component",
-          "target": "components/handoff/HelperPanel.tsx"
-        },
-        {
-          "path": "registry/handoff/AddHelper.tsx",
-          "type": "registry:component",
-          "target": "components/handoff/AddHelper.tsx"
-        },
-        {
-          "path": "registry/handoff/Split.tsx",
-          "type": "registry:component",
-          "target": "components/handoff/Split.tsx"
-        },
-        {
-          "path": "registry/handoff/Links.tsx",
-          "type": "registry:component",
-          "target": "components/handoff/Links.tsx"
         },
         {
           "path": "registry/handoff/HandoffBlock.tsx",

@@ -1,22 +1,19 @@
 import { amount, line } from "./logic";
-import { ASK, ASK_TEXT, FAIL, FAIL_TEXT, edge, ui, wash } from "./styles";
+import { ASK, ASK_TEXT, FAIL, FAIL_TEXT, edge, wash } from "./styles";
 import type { Helper } from "./types";
 
 interface Props {
   helper: Helper;
   hue: string;
-  open: boolean;
   /** Stacked as a row (narrow) or standing as a column (wide). */
   column: boolean;
-  panelId: string;
-  onToggle: () => void;
 }
 
 /** The colour a helper is showing right now: its own, unless it needs attention. */
 export const shade = (helper: Helper, hue: string) => (helper.status === "needs-you" ? ASK : helper.status === "failed" ? FAIL : helper.status === "stopped" ? "var(--h-line)" : hue);
 
-/** One helper: who it is, what it is doing, and how far along. Press it for the rest. */
-export function HelperCard({ helper, hue, open, column, panelId, onToggle }: Props) {
+/** One helper: who it is, what it is doing, and how far along. */
+export function HelperCard({ helper, hue, column }: Props) {
   const { status } = helper;
   const flag = status === "needs-you" ? ASK_TEXT : status === "failed" ? FAIL_TEXT : undefined;
   const colour = shade(helper, hue);
@@ -24,14 +21,10 @@ export function HelperCard({ helper, hue, open, column, panelId, onToggle }: Pro
   const off = status === "waiting" || status === "queued" || status === "stopped";
 
   return (
-    <button
-      type="button"
-      aria-expanded={open}
-      aria-controls={open ? panelId : undefined}
-      onClick={onToggle}
+    <div
       data-status={status}
-      style={{ background: wash(colour, off ? 8 : flag ? 26 : 18), borderColor: open || flag ? colour : edge(colour, off ? 25 : 45) }}
-      className={`relative flex w-full min-w-0 cursor-pointer overflow-hidden rounded-[18px] border text-left transition-[background-color,border-color] duration-300 ${ui.focus} ${column ? "h-full min-h-[92px] flex-col gap-1.5 p-3" : "min-h-14 items-center gap-3 px-4 py-2.5"}`}
+      style={{ background: wash(colour, off ? 8 : flag ? 26 : 18), borderColor: flag ? colour : edge(colour, off ? 25 : 45) }}
+      className={`relative flex w-full min-w-0 overflow-hidden rounded-[18px] border transition-[background-color,border-color] duration-300 ${column ? "h-full min-h-[92px] flex-col gap-1.5 p-3" : "min-h-14 items-center gap-3 px-4 py-2.5"}`}
     >
       <span className="flex min-w-0 items-center gap-2">
         <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: colour }} />
@@ -43,6 +36,6 @@ export function HelperCard({ helper, hue, open, column, panelId, onToggle }: Pro
       <span aria-hidden="true" className={`h-1 overflow-hidden rounded-full ${column ? "mt-auto block w-full" : "absolute inset-x-4 bottom-1"}`} style={{ background: edge(colour, 30) }}>
         <span className="block h-full origin-left rounded-full transition-transform duration-300 ease-linear motion-reduce:transition-none" style={{ background: colour, transform: `scaleX(${fill})` }} />
       </span>
-    </button>
+    </div>
   );
 }
