@@ -43,7 +43,7 @@ Give a done helper a `report` and its card opens to show it in a neutral block, 
 
 ## A helper fails
 
-Give it `status: "failed"`, say why in `detail`, and pass `onRetry(helperId)`, `onStop(helperId)` or both. Its card goes neutral, with a red dot and "Failed", and opens to the reason with **Retry** and **Continue without it**, while the other cards fade and carry on.
+Give it `status: "failed"`, say why in `detail`, and pass `onRetry(helperId)`, `onStop(helperId)` or both. Its card goes neutral, with a red cross and "Failed", and opens to the reason with **Retry** and **Continue without it**, while the other cards fade and carry on.
 
 ## Helper states
 

@@ -1,3 +1,4 @@
+import { Cross } from "./Cross";
 import { amount, line } from "./logic";
 import { ASK, ASK_TEXT, FAIL, FAIL_TEXT, edge, ui, wash } from "./styles";
 import type { Helper } from "./types";
@@ -38,7 +39,7 @@ export function HelperCard({ helper, hue, column, joined, onOpen, expanded }: Pr
       className={`${onOpen ? `cursor-pointer text-left ${ui.focus}` : ""} relative flex w-full min-w-0 overflow-hidden rounded-[18px] border transition-[background-color,border-color,border-radius] duration-[400ms] motion-reduce:transition-none [&>*]:transition-opacity [&>*]:duration-200 ${joined === undefined ? "[&>*]:delay-200" : "[&>*]:opacity-0"} ${column ? "h-full min-h-[104px] flex-col gap-1.5 p-3" : "min-h-14 items-center gap-3 px-4 py-2.5"}`}
     >
       <span className="flex min-w-0 items-center gap-2">
-        <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: colour }} />
+        {broken ? <Cross /> : <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: colour }} />}
         <span className="truncate text-[13px] font-semibold">{helper.name}</span>
       </span>
       <span className={`min-w-0 text-xs ${column ? "line-clamp-2 [overflow-wrap:anywhere]" : "flex-1 truncate text-right"} ${flag || status === "done" ? "font-medium" : "text-current/75"}`} style={flag ? { color: flag } : undefined}>

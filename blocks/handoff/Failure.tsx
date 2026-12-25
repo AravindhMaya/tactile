@@ -1,4 +1,5 @@
-import { FAIL, ui } from "./styles";
+import { Cross } from "./Cross";
+import { ui } from "./styles";
 import type { Helper } from "./types";
 
 interface Props {
@@ -13,7 +14,7 @@ export function Failure({ helper, id, onRetry, onSkip }: Props) {
   return (
     <div id={id} role="region" aria-label={`${helper.name} failed`} className={`mt-2 rounded-[20px] px-4 py-3.5 ${ui.card}`}>
       <p className="m-0 flex items-center gap-2 text-xs font-semibold">
-        <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: FAIL }} />
+        <Cross />
         <span className="min-w-0 truncate">{helper.name}</span>
       </p>
       <p className="m-0 mt-1.5 text-sm leading-relaxed [overflow-wrap:anywhere]">{helper.detail || "It stopped before finishing."}</p>

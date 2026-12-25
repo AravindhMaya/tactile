@@ -5251,6 +5251,11 @@
           "type": "registry:component"
         },
         {
+          "source": "blocks/handoff/Cross.tsx",
+          "target": "components/handoff/Cross.tsx",
+          "type": "registry:component"
+        },
+        {
           "source": "blocks/handoff/useAutoClose.ts",
           "target": "components/handoff/useAutoClose.ts",
           "type": "registry:hook"
