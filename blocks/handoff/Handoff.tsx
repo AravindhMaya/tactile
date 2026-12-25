@@ -58,7 +58,7 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
   return (
     <div ref={root} style={tokens(fill)} data-theme={fill} data-layout={beside ? "beside" : "stacked"} data-phase={phase} className={`relative flex w-full min-w-0 flex-col gap-2 text-(--h-ink) ${className}`}>
       {/* The task's face. It grows around the helpers, then draws back. */}
-      <span aria-hidden="true" className={`absolute inset-x-0 top-0 rounded-[22px] transition-[height] duration-[450ms] ease-in-out motion-reduce:transition-none ${ui.card}`} style={{ height: phase === "open" ? "100%" : headHeight || 60 }} />
+      <span aria-hidden="true" className={`absolute top-0 rounded-[22px] transition-[height,left,right] duration-[450ms] ease-in-out motion-reduce:transition-none ${ui.card}`} style={phase === "open" ? { left: -6, right: -6, height: "calc(100% + 6px)" } : { left: 0, right: 0, height: headHeight || 60 }} />
       <div ref={head} className="relative px-4 py-3">
         <p className="m-0 truncate text-sm font-semibold">{title}</p>
         <p role="status" className={`m-0 text-xs ${toneColor ? "font-medium" : ui.muted}`} style={toneColor ? { color: toneColor } : undefined}>
@@ -67,7 +67,7 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
       </div>
       <ul
         aria-label="Helpers"
-        className={`relative m-0 grid list-none p-0 transition-[gap,padding,transform,opacity] duration-[400ms] motion-reduce:transition-none ${phase === "apart" ? "gap-2" : "-translate-y-1.5 gap-0 px-1.5"} ${phase === "closed" ? "opacity-0" : phase === "open" ? "delay-300" : ""} ${columns === 3 ? "grid-cols-3" : columns === 2 ? "grid-cols-2" : "grid-cols-1"}`}
+        className={`relative m-0 grid list-none p-0 transition-[gap,opacity] duration-[400ms] motion-reduce:transition-none ${phase === "apart" ? "gap-2" : "gap-0"} ${phase === "closed" ? "opacity-0" : phase === "open" ? "delay-300" : ""} ${columns === 3 ? "grid-cols-3" : columns === 2 ? "grid-cols-2" : "grid-cols-1"}`}
       >
         {helpers.map((h, i) => (
           <li key={h.id} className="min-w-0">
