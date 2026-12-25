@@ -8,7 +8,7 @@ import { DoneRow } from "./DoneRow";
 import { HelperCard } from "./HelperCard";
 import { arrange, clean, handed, summary } from "./logic";
 import { Report } from "./Report";
-import { ASK_TEXT, FAIL_TEXT, tokens, ui } from "./styles";
+import { FAIL_TEXT, hueAt, tokens, ui } from "./styles";
 import type { Helper } from "./types";
 import { useAutoClose } from "./useAutoClose";
 import { joinedRadius, useSplit } from "./useSplit";
@@ -94,7 +94,7 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
     setOpenId("");
     root.current?.focus({ preventScroll: true });
   };
-  const toneColor = status.tone === "ask" ? ASK_TEXT : status.tone === "fail" ? FAIL_TEXT : undefined;
+  const toneColor = status.tone === "ask" ? "var(--h-ink)" : status.tone === "fail" ? FAIL_TEXT : undefined;
 
   return (
     <div ref={root} tabIndex={-1} {...away} onKeyDown={(e) => e.key === "Escape" && (read || broken) && close()} style={tokens(fill)} data-theme={fill} data-layout={beside ? "beside" : "stacked"} data-phase={phase} className={`relative flex w-full min-w-0 flex-col gap-2 text-(--h-ink) outline-none ${className}`}>
@@ -110,11 +110,12 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
         aria-label="Helpers"
         className={`relative m-0 grid list-none p-0 transition-[gap,opacity] duration-[400ms] motion-reduce:transition-none ${phase === "apart" ? "gap-2" : "gap-0"} ${phase === "closed" ? "opacity-0" : phase === "open" ? "delay-300" : ""} ${columns === 3 ? "grid-cols-3" : columns === 2 ? "grid-cols-2" : "grid-cols-1"}`}
       >
+        {/* Colour follows the order sent, so a card keeps its own when the list reorders. */}
         {listed.map((h, at) => (
             <Fragment key={h.id}>
               {at === open.length && <DoneRow count={folded.length} open onToggle={fold} className={faded} />}
               <li className={`min-w-0 transition-opacity duration-300 motion-reduce:transition-none ${shown && shown.id !== h.id ? "opacity-40" : ""}`}>
-                <HelperCard helper={h} column={beside} tag={tagFor(h)} expanded={shown?.id === h.id} onOpen={askable(h) || readable(h) || fixable(h) ? () => setOpenId((id) => (id === h.id ? "" : h.id)) : undefined} joined={phase === "apart" ? undefined : joinedRadius(at, listed.length, columns)} />
+                <HelperCard helper={h} hue={hueAt(helpers.indexOf(h))} column={beside} tag={tagFor(h)} expanded={shown?.id === h.id} onOpen={askable(h) || readable(h) || fixable(h) ? () => setOpenId((id) => (id === h.id ? "" : h.id)) : undefined} joined={phase === "apart" ? undefined : joinedRadius(at, listed.length, columns)} />
               </li>
             </Fragment>
         ))}

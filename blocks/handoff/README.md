@@ -53,7 +53,7 @@ Set `waitingOn` to another helper's name, and `handover` to what it needs. The c
 
 ## Colour
 
-Colour means one thing: look here. Only a helper that needs you is tinted. The rest are neutral, apart from a green check when done and a red cross when failed.
+Each helper has its own colour for its dot and progress. Only the helper that needs you, or the one you opened, has its card tinted in that colour. Red is kept for failure.
 
 ## Helper states
 

@@ -1,10 +1,11 @@
 import { Check, Cross } from "./Marks";
 import { amount, line } from "./logic";
-import { ASK, ASK_TEXT, FAIL_TEXT, QUIET, ui } from "./styles";
+import { FAIL, FAIL_TEXT, ui } from "./styles";
 import type { Helper } from "./types";
 
 interface Props {
   helper: Helper;
+  hue: string;
   /** Stacked as a row (narrow) or standing as a column (wide). */
   column: boolean;
   /** Set while the helpers are still one plain block: the corners it shows. */
@@ -17,12 +18,13 @@ interface Props {
 }
 
 /** One helper: who it is, what it is doing, and how far along. */
-export function HelperCard({ helper, column, joined, onOpen, expanded, tag }: Props) {
+export function HelperCard({ helper, hue, column, joined, onOpen, expanded, tag }: Props) {
   const { status } = helper;
-  const flag = status === "needs-you" ? ASK_TEXT : status === "failed" ? FAIL_TEXT : undefined;
-  // Only a helper that needs you takes a colour. A failed one keeps its red cross and words.
-  const asking = status === "needs-you";
   const broken = status === "failed";
+  const flag = broken ? FAIL_TEXT : status === "needs-you" ? "var(--h-ink)" : undefined;
+  const colour = broken ? FAIL : status === "stopped" ? "var(--h-line)" : hue;
+  // One card stands out in its colour: the one that needs you, or the one you opened.
+  const lit = status === "needs-you" || Boolean(expanded);
   const fill = status === "done" ? 1 : amount(helper.progress);
 
   const Tag = onOpen ? "button" : "div";
@@ -31,11 +33,11 @@ export function HelperCard({ helper, column, joined, onOpen, expanded, tag }: Pr
     <Tag
       {...(onOpen && { type: "button" as const, onClick: onOpen, "aria-expanded": expanded })}
       data-status={status}
-      style={joined === undefined ? { background: asking ? `color-mix(in srgb, ${ASK} 26%, var(--h-card))` : "var(--h-card)", borderColor: asking ? ASK : "var(--h-line)" } : { background: "var(--h-soft)", borderColor: "transparent", borderRadius: joined }}
+      style={joined === undefined ? { background: lit ? `color-mix(in srgb, ${colour} 25%, var(--h-card))` : "var(--h-card)", borderColor: lit ? colour : "var(--h-line)" } : { background: "var(--h-soft)", borderColor: "transparent", borderRadius: joined }}
       className={`${onOpen ? `cursor-pointer text-left ${ui.focus}` : ""} relative flex w-full min-w-0 overflow-hidden rounded-[18px] border transition-[background-color,border-color,border-radius] duration-[400ms] motion-reduce:transition-none [&>*]:transition-opacity [&>*]:duration-200 ${joined === undefined ? "[&>*]:delay-200" : "[&>*]:opacity-0"} ${column ? "h-full min-h-[118px] flex-col gap-1.5 p-3" : `min-h-14 items-center gap-x-3 gap-y-1.5 px-4 py-2.5 ${tag && status !== "waiting" ? "flex-wrap pb-3" : ""}`}`}
     >
       <span className="flex min-w-0 items-center gap-2">
-        {broken ? <Cross /> : status === "done" ? <Check /> : <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: asking ? ASK : QUIET }} />}
+        {broken ? <Cross /> : status === "done" ? <Check /> : <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: colour }} />}
         <span className="truncate text-[13px] font-semibold">{helper.name}</span>
       </span>
       {!(tag && status === "waiting") && (
@@ -53,7 +55,7 @@ export function HelperCard({ helper, column, joined, onOpen, expanded, tag }: Pr
         </span>
       )}
       <span aria-hidden="true" className={`h-1 overflow-hidden rounded-full ${column ? "mt-auto block w-full" : "absolute inset-x-4 bottom-1"}`} style={{ background: "var(--h-line)" }}>
-        <span className="block h-full origin-left rounded-full transition-transform duration-300 ease-linear motion-reduce:transition-none" style={{ background: asking ? ASK : QUIET, transform: `scaleX(${fill})` }} />
+        <span className="block h-full origin-left rounded-full transition-transform duration-300 ease-linear motion-reduce:transition-none" style={{ background: colour, transform: `scaleX(${fill})` }} />
       </span>
     </Tag>
   );

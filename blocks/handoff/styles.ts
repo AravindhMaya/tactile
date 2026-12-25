@@ -12,15 +12,14 @@ export const ui = {
 };
 
 /** Bright enough for borders, dots and bars. */
-export const ASK = "#f5a000";
 export const FAIL = "#ef4444";
 export const DONE = "#00b874";
-/** The same two, dark or light enough to read as text. */
-export const ASK_TEXT = "light-dark(#8a5700,#ffc04d)";
+/** The same red, dark or light enough to read as text. */
 export const FAIL_TEXT = "light-dark(#b42318,#ff8a80)";
 
-/** Colour is kept for what wants attention, so everything else is drawn in this. */
-export const QUIET = "color-mix(in srgb, var(--h-ink) 35%, var(--h-card))";
+/** A helper's own colour, for its dot, its progress and its card when highlighted. No red or amber, so none looks like a problem. */
+export const HUES = ["#3b82f6", "#22c3b5", "#c26bf0", "#e0609f", "#6366f1", "#22b8e0", "#9b8afb"] as const;
+export const hueAt = (i: number) => HUES[i % HUES.length]!;
 
 const PALETTE = {
   light: { ink: "#111111", card: "#ffffff", line: "#e3e3e5", soft: "#f0f0f1" },
