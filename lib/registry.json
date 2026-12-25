@@ -5384,6 +5384,39 @@
           }
         },
         {
+          "name": "count",
+          "type": "number",
+          "default": 3,
+          "description": "Demo: how many helpers share the work.",
+          "control": {
+            "kind": "switch",
+            "label": "Helpers",
+            "stage": true,
+            "options": [
+              {
+                "value": 3,
+                "label": "3"
+              },
+              {
+                "value": 4,
+                "label": "4"
+              },
+              {
+                "value": 5,
+                "label": "5"
+              },
+              {
+                "value": 6,
+                "label": "6"
+              },
+              {
+                "value": 7,
+                "label": "7"
+              }
+            ]
+          }
+        },
+        {
           "name": "stacked",
           "type": "boolean",
           "default": false,
