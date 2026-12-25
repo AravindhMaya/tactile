@@ -5251,8 +5251,8 @@
           "type": "registry:component"
         },
         {
-          "source": "blocks/handoff/Cross.tsx",
-          "target": "components/handoff/Cross.tsx",
+          "source": "blocks/handoff/Marks.tsx",
+          "target": "components/handoff/Marks.tsx",
           "type": "registry:component"
         },
         {

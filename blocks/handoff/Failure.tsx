@@ -1,4 +1,4 @@
-import { Cross } from "./Cross";
+import { Cross } from "./Marks";
 import { ui } from "./styles";
 import type { Helper } from "./types";
 

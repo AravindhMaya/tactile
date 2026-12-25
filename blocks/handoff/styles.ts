@@ -17,6 +17,7 @@ export const hueAt = (i: number) => HUES[i % HUES.length]!;
 /** Bright enough for borders, dots and bars. */
 export const ASK = "#f5a000";
 export const FAIL = "#ef4444";
+export const DONE = "#00b874";
 /** The same two, dark or light enough to read as text. */
 export const ASK_TEXT = "light-dark(#8a5700,#ffc04d)";
 export const FAIL_TEXT = "light-dark(#b42318,#ff8a80)";

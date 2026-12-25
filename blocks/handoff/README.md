@@ -45,6 +45,8 @@ Give a done helper a `report` and its card opens to show it in a neutral block, 
 
 Give it `status: "failed"`, say why in `detail`, and pass `onRetry(helperId)`, `onStop(helperId)` or both. Its card goes neutral, with a red cross and "Failed", and opens to the reason with **Retry** and **Continue without it**, while the other cards fade and carry on.
 
+A finished helper shows a green check in place of its dot.
+
 ## Helper states
 
 `queued`, `waiting` (with `waitingOn`), `working` (with `detail` and `progress` from 0 to 1), `needs-you`, `failed`, `stopped` and `done` (with `result`).

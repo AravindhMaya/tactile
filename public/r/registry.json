@@ -1073,9 +1073,9 @@
           "target": "components/handoff/Failure.tsx"
         },
         {
-          "path": "registry/handoff/Cross.tsx",
+          "path": "registry/handoff/Marks.tsx",
           "type": "registry:component",
-          "target": "components/handoff/Cross.tsx"
+          "target": "components/handoff/Marks.tsx"
         },
         {
           "path": "registry/handoff/useAutoClose.ts",
