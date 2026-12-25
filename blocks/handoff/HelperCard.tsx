@@ -7,13 +7,15 @@ interface Props {
   hue: string;
   /** Stacked as a row (narrow) or standing as a column (wide). */
   column: boolean;
+  /** Set while the helpers are still one plain block: the corners it shows. */
+  joined?: string;
 }
 
 /** The colour a helper is showing right now: its own, unless it needs attention. */
 export const shade = (helper: Helper, hue: string) => (helper.status === "needs-you" ? ASK : helper.status === "failed" ? FAIL : helper.status === "stopped" ? "var(--h-line)" : hue);
 
 /** One helper: who it is, what it is doing, and how far along. */
-export function HelperCard({ helper, hue, column }: Props) {
+export function HelperCard({ helper, hue, column, joined }: Props) {
   const { status } = helper;
   const flag = status === "needs-you" ? ASK_TEXT : status === "failed" ? FAIL_TEXT : undefined;
   const colour = shade(helper, hue);
@@ -23,8 +25,8 @@ export function HelperCard({ helper, hue, column }: Props) {
   return (
     <div
       data-status={status}
-      style={{ background: wash(colour, off ? 8 : flag ? 26 : 18), borderColor: flag ? colour : edge(colour, off ? 25 : 45) }}
-      className={`relative flex w-full min-w-0 overflow-hidden rounded-[18px] border transition-[background-color,border-color] duration-300 ${column ? "h-full min-h-[92px] flex-col gap-1.5 p-3" : "min-h-14 items-center gap-3 px-4 py-2.5"}`}
+      style={joined === undefined ? { background: wash(colour, off ? 8 : flag ? 26 : 18), borderColor: flag ? colour : edge(colour, off ? 25 : 45) } : { background: "var(--h-soft)", borderColor: "transparent", borderRadius: joined }}
+      className={`relative flex w-full min-w-0 overflow-hidden rounded-[18px] border transition-[background-color,border-color,border-radius] duration-[400ms] motion-reduce:transition-none [&>*]:transition-opacity [&>*]:duration-200 ${joined === undefined ? "[&>*]:delay-200" : "[&>*]:opacity-0"} ${column ? "h-full min-h-[92px] flex-col gap-1.5 p-3" : "min-h-14 items-center gap-3 px-4 py-2.5"}`}
     >
       <span className="flex min-w-0 items-center gap-2">
         <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: colour }} />

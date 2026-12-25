@@ -5182,7 +5182,7 @@
       "longDescription": "When an agent hands parts of a job to other agents, one spinner hides what matters. Handoff shows the task with a card for each helper: what it is doing, how far along it is, and what it came back with.",
       "howItWorks": [
         "Send the helpers and their states. Handoff draws them; your app runs the agents.",
-        "Helpers stand side by side, or stack as rows in a narrow space. One that depends on another says who it is waiting on."
+        "The task card grows and draws back, leaving one block that parts into the helpers. They stand side by side, or stack as rows in a narrow space. One that depends on another says who it is waiting on."
       ],
       "presets": [],
       "contexts": [
@@ -5217,7 +5217,7 @@
         }
       ],
       "keyboard": "Nothing to operate yet: the helpers are a list and the status is announced",
-      "reducedMotion": "Respected: no fade, and the wall tile holds still",
+      "reducedMotion": "Respected: no split, and the wall tile holds still",
       "free": true,
       "license": "MIT",
       "author": "Aravindh Nagarajan",
@@ -5236,6 +5236,11 @@
           "source": "blocks/handoff/HelperCard.tsx",
           "target": "components/handoff/HelperCard.tsx",
           "type": "registry:component"
+        },
+        {
+          "source": "blocks/handoff/useSplit.ts",
+          "target": "components/handoff/useSplit.ts",
+          "type": "registry:hook"
         },
         {
           "source": "blocks/handoff/HandoffBlock.tsx",

@@ -34,7 +34,7 @@ function Demo({ story, fill, play = "auto", compact = false, stacked }: Omit<Pro
 
   return (
     <div style={tokens(fill)} className="flex flex-col gap-2 text-(--h-ink)">
-      <Handoff fill={fill} stacked={stacked} title={story.title} helpers={demo.helpers} />
+      <Handoff key={demo.round} intro={!(compact && reduced)} fill={fill} stacked={stacked} title={story.title} helpers={demo.helpers} />
       {!compact && demo.done && (
         <button type="button" onClick={demo.restart} className={`${ui.soft} self-center`}>
           Run again

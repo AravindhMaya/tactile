@@ -29,6 +29,10 @@ import Handoff from "@/components/handoff/Handoff";
 />;
 ```
 
+## The split
+
+When it appears, the task card grows around one plain block, draws back, and the block parts into the helpers. Pass `intro={false}` to skip it, for example on older messages.
+
 ## Helper states
 
 `queued`, `waiting` (with `waitingOn`), `working` (with `detail` and `progress` from 0 to 1), `needs-you`, `failed`, `stopped` and `done` (with `result`).
@@ -39,7 +43,7 @@ Up to three helpers stand side by side and four make a square. In a space under 
 
 ## Accessibility
 
-Helpers are a list, and the group's line is a live status. Reduced motion removes the fade and holds the wall tile still.
+Helpers are a list, and the group's line is a live status. Reduced motion skips the split and holds the wall tile still.
 
 ## Idea origin
 

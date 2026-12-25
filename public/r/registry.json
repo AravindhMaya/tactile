@@ -1063,6 +1063,11 @@
           "target": "components/handoff/HelperCard.tsx"
         },
         {
+          "path": "registry/handoff/useSplit.ts",
+          "type": "registry:hook",
+          "target": "components/handoff/useSplit.ts"
+        },
+        {
           "path": "registry/handoff/HandoffBlock.tsx",
           "type": "registry:component",
           "target": "components/handoff/HandoffBlock.tsx"

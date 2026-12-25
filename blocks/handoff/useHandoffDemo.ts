@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { settled } from "./logic";
 import { begin, step, type Script } from "./sim";
 import type { Story } from "./stories";
@@ -14,7 +14,13 @@ const plain = (scripts: Script[]): Script[] => scripts.map((s) => ({ ...s, ask: 
 export function useHandoffDemo(story: Story, { autoplay, still }: { autoplay: boolean; still: boolean }) {
   // With motion reduced, a tile shows one moment instead of playing.
   const [run, setRun] = useState(() => (still ? step(begin(story.helpers), plain(story.helpers), 2) : begin(story.helpers)));
+  // Counts the runs, so each one shows the split again.
+  const [round, setRound] = useState(0);
   const done = settled(run.helpers);
+  const restart = useCallback(() => {
+    setRun(begin(story.helpers));
+    setRound((n) => n + 1);
+  }, [story]);
 
   useEffect(() => {
     if (still || done) return;
@@ -25,9 +31,9 @@ export function useHandoffDemo(story: Story, { autoplay, still }: { autoplay: bo
 
   useEffect(() => {
     if (!autoplay || !done) return;
-    const timer = window.setTimeout(() => setRun(begin(story.helpers)), REST);
+    const timer = window.setTimeout(restart, REST);
     return () => window.clearTimeout(timer);
-  }, [autoplay, done, story]);
+  }, [autoplay, done, restart]);
 
-  return { helpers: run.helpers, done, restart: () => setRun(begin(story.helpers)) };
+  return { helpers: run.helpers, done, round, restart };
 }

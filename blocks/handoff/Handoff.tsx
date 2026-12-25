@@ -1,11 +1,12 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { HelperCard } from "./HelperCard";
 import { clean, summary } from "./logic";
 import { ASK_TEXT, FAIL_TEXT, hueAt, tokens, ui } from "./styles";
 import type { Helper } from "./types";
+import { joinedRadius, useSplit } from "./useSplit";
 
 export type * from "./types";
 
@@ -18,14 +19,19 @@ export interface HandoffProps {
   helpers: Helper[];
   /** Stack helpers as rows. Left out, they stand side by side when there is room. */
   stacked?: boolean;
+  /** Show the task splitting into its helpers when it appears. On by default. */
+  intro?: boolean;
   fill?: "light" | "dark";
   className?: string;
 }
 
 /** One task and the helpers working on it. */
-export default function Handoff({ title, helpers: given, stacked, fill, className = "" }: HandoffProps) {
+export default function Handoff({ title, helpers: given, stacked, intro = true, fill, className = "" }: HandoffProps) {
   const helpers = clean(given);
-  const reduced = useReducedMotion();
+  const reduced = Boolean(useReducedMotion());
+  const phase = useSplit(intro, reduced);
+  const head = useRef<HTMLDivElement>(null);
+  const [headHeight, setHeadHeight] = useState(0);
   const status = summary(helpers);
   const root = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -33,10 +39,14 @@ export default function Handoff({ title, helpers: given, stacked, fill, classNam
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const measure = () => setWidth(el.clientWidth);
+    const measure = () => {
+      setWidth(el.clientWidth);
+      setHeadHeight(head.current?.offsetHeight ?? 0);
+    };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(el);
+    if (head.current) watch.observe(head.current);
     return () => watch.disconnect();
   }, []);
 
@@ -46,18 +56,23 @@ export default function Handoff({ title, helpers: given, stacked, fill, classNam
   const toneColor = status.tone === "ask" ? ASK_TEXT : status.tone === "fail" ? FAIL_TEXT : undefined;
 
   return (
-    <div ref={root} style={tokens(fill)} data-theme={fill} data-layout={beside ? "beside" : "stacked"} className={`flex w-full min-w-0 flex-col gap-2 text-(--h-ink) ${className}`}>
-      <div className={`rounded-[22px] px-4 py-3 ${ui.card}`}>
+    <div ref={root} style={tokens(fill)} data-theme={fill} data-layout={beside ? "beside" : "stacked"} data-phase={phase} className={`relative flex w-full min-w-0 flex-col gap-2 text-(--h-ink) ${className}`}>
+      {/* The task's face. It grows around the helpers, then draws back. */}
+      <span aria-hidden="true" className={`absolute inset-x-0 top-0 rounded-[22px] transition-[height] duration-[450ms] ease-in-out motion-reduce:transition-none ${ui.card}`} style={{ height: phase === "open" ? "100%" : headHeight || 60 }} />
+      <div ref={head} className="relative px-4 py-3">
         <p className="m-0 truncate text-sm font-semibold">{title}</p>
         <p role="status" className={`m-0 text-xs ${toneColor ? "font-medium" : ui.muted}`} style={toneColor ? { color: toneColor } : undefined}>
           {status.text}
         </p>
       </div>
-      <ul aria-label="Helpers" className={`m-0 grid list-none gap-2 p-0 ${columns === 3 ? "grid-cols-3" : columns === 2 ? "grid-cols-2" : "grid-cols-1"}`}>
+      <ul
+        aria-label="Helpers"
+        className={`relative m-0 grid list-none p-0 transition-[gap,padding,transform,opacity] duration-[400ms] motion-reduce:transition-none ${phase === "apart" ? "gap-2" : "-translate-y-1.5 gap-0 px-1.5"} ${phase === "closed" ? "opacity-0" : phase === "open" ? "delay-300" : ""} ${columns === 3 ? "grid-cols-3" : columns === 2 ? "grid-cols-2" : "grid-cols-1"}`}
+      >
         {helpers.map((h, i) => (
-          <motion.li key={h.id} className="min-w-0" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
-            <HelperCard helper={h} hue={hueAt(i)} column={beside} />
-          </motion.li>
+          <li key={h.id} className="min-w-0">
+            <HelperCard helper={h} hue={hueAt(i)} column={beside} joined={phase === "apart" ? undefined : joinedRadius(i, helpers.length, columns)} />
+          </li>
         ))}
       </ul>
     </div>
