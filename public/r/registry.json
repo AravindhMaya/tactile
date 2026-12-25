@@ -1101,6 +1101,41 @@
           "path": "registry/handoff/useHandoffDemo.ts",
           "type": "registry:lib",
           "target": "components/handoff/useHandoffDemo.ts"
+        },
+        {
+          "path": "registry/handoff/fork/Fork.tsx",
+          "type": "registry:component",
+          "target": "components/fork/Fork.tsx"
+        },
+        {
+          "path": "registry/handoff/fork/Options.tsx",
+          "type": "registry:component",
+          "target": "components/fork/Options.tsx"
+        },
+        {
+          "path": "registry/handoff/fork/Receipt.tsx",
+          "type": "registry:component",
+          "target": "components/fork/Receipt.tsx"
+        },
+        {
+          "path": "registry/handoff/fork/logic.ts",
+          "type": "registry:lib",
+          "target": "components/fork/logic.ts"
+        },
+        {
+          "path": "registry/handoff/fork/types.ts",
+          "type": "registry:lib",
+          "target": "components/fork/types.ts"
+        },
+        {
+          "path": "registry/handoff/fork/styles.ts",
+          "type": "registry:lib",
+          "target": "components/fork/styles.ts"
+        },
+        {
+          "path": "registry/handoff/fork/usePhone.ts",
+          "type": "registry:lib",
+          "target": "components/fork/usePhone.ts"
         }
       ],
       "meta": {

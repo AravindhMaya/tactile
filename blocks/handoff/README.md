@@ -33,6 +33,10 @@ import Handoff from "@/components/handoff/Handoff";
 
 When it appears, the task card grows around one plain block, draws back, and the block parts into the helpers. Pass `intro={false}` to skip it, for example on older messages.
 
+## A helper needs you
+
+Give a helper `status: "needs-you"` and a `question`, and pass `onAnswer(helperId, answer)`. Its card becomes a button. Pressing it opens the question underneath, drawn by the Fork block (installed with this one), and fades the other cards while they carry on working. `onSkip(helperId)` is called if it is skipped.
+
 ## Helper states
 
 `queued`, `waiting` (with `waitingOn`), `working` (with `detail` and `progress` from 0 to 1), `needs-you`, `failed`, `stopped` and `done` (with `result`).

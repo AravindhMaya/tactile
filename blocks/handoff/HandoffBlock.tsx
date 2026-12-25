@@ -18,7 +18,7 @@ interface Props {
   className?: string;
 }
 
-/** The demo: pretend agents working side by side. */
+/** The demo: pretend agents working side by side, one of which asks you something. */
 export default function HandoffBlock({ story = "team", fill, className = "", ...rest }: Props) {
   const chosen = STORIES[story] ?? STORIES.team;
   return (
@@ -34,7 +34,7 @@ function Demo({ story, fill, play = "auto", compact = false, stacked }: Omit<Pro
 
   return (
     <div style={tokens(fill)} className="flex flex-col gap-2 text-(--h-ink)">
-      <Handoff key={demo.round} intro={!(compact && reduced)} fill={fill} stacked={stacked} title={story.title} helpers={demo.helpers} />
+      <Handoff key={demo.round} intro={!(compact && reduced)} fill={fill} stacked={stacked} title={story.title} helpers={demo.helpers} onAnswer={compact ? undefined : demo.reply} onSkip={(id) => demo.reply(id, "my best guess")} />
       {!compact && demo.done && (
         <button type="button" onClick={demo.restart} className={`${ui.soft} self-center`}>
           Run again

@@ -245,6 +245,6 @@ import Handoff from "@/components/handoff/Handoff";
 import type { Helper } from "@/components/handoff/types";
 
 export default function Team({ helpers }: { helpers: Helper[] }) {
-  return <Handoff title="Plan the new checkout flow" helpers={helpers} />;
+  return <Handoff title="Plan the new checkout flow" helpers={helpers} onAnswer={(id, answer) => console.log(id, answer)} />;
 }
 ```

@@ -5182,7 +5182,8 @@
       "longDescription": "When an agent hands parts of a job to other agents, one spinner hides what matters. Handoff shows the task with a card for each helper: what it is doing, how far along it is, and what it came back with.",
       "howItWorks": [
         "Send the helpers and their states. Handoff draws them; your app runs the agents.",
-        "The task card grows and draws back, leaving one block that parts into the helpers. They stand side by side, or stack as rows in a narrow space. One that depends on another says who it is waiting on."
+        "The task card grows and draws back, leaving one block that parts into the helpers. They stand side by side, or stack as rows in a narrow space. One that depends on another says who it is waiting on.",
+        "When a helper needs a decision, its card says so. Press it and a Fork question opens underneath, while the others fade and carry on working."
       ],
       "presets": [],
       "contexts": [
@@ -5216,7 +5217,7 @@
           "reply": "I’ve brought in three. The writer needs the PM’s scope first."
         }
       ],
-      "keyboard": "Nothing to operate yet: the helpers are a list and the status is announced",
+      "keyboard": "Tab to the card that needs you, Enter opens its question; Enter picks an answer and focus returns to the block",
       "reducedMotion": "Respected: no split, and the wall tile holds still",
       "free": true,
       "license": "MIT",
@@ -5224,7 +5225,7 @@
       "dependencies": [
         "motion"
       ],
-      "inApp": "\"use client\";\n\nimport Handoff from \"@/components/handoff/Handoff\";\nimport type { Helper } from \"@/components/handoff/types\";\n\nexport default function Team({ helpers }: { helpers: Helper[] }) {\n  return <Handoff title=\"Plan the new checkout flow\" helpers={helpers} />;\n}",
+      "inApp": "\"use client\";\n\nimport Handoff from \"@/components/handoff/Handoff\";\nimport type { Helper } from \"@/components/handoff/types\";\n\nexport default function Team({ helpers }: { helpers: Helper[] }) {\n  return <Handoff title=\"Plan the new checkout flow\" helpers={helpers} onAnswer={(id, answer) => console.log(id, answer)} />;\n}",
       "component": "HandoffBlock",
       "files": [
         {
@@ -5275,6 +5276,41 @@
         {
           "source": "blocks/handoff/useHandoffDemo.ts",
           "target": "components/handoff/useHandoffDemo.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/Fork.tsx",
+          "target": "components/fork/Fork.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/fork/Options.tsx",
+          "target": "components/fork/Options.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/fork/Receipt.tsx",
+          "target": "components/fork/Receipt.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/fork/logic.ts",
+          "target": "components/fork/logic.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/types.ts",
+          "target": "components/fork/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/styles.ts",
+          "target": "components/fork/styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/fork/usePhone.ts",
+          "target": "components/fork/usePhone.ts",
           "type": "registry:lib"
         }
       ],

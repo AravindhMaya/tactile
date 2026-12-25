@@ -16,17 +16,18 @@ const ITEM_SCHEMA = "https://ui.shadcn.com/schema/registry-item.json";
 const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json";
 
 /**
- * The block's files are installed side by side in one folder, so rewrite
- * project-alias imports ("@/components/X", "@/lib/X") to relative ones.
+ * Project-alias imports ("@/components/X", "@/blocks/X") become relative ones, worked
+ * out from where each file is installed. A block that reuses another lists its files too.
  */
-function rewriteImports(code, block) {
+function rewriteImports(code, block, from) {
   const targets = new Map(block.files.map((f) => [f.source.replace(/\.tsx?$/, ""), f.target]));
   // Apps without allowImportingTsExtensions reject "./x.ts", so drop the extension.
   const bare = code.replace(/(from "\.{1,2}\/[^"]+?)\.tsx?"/g, '$1"');
   return bare.replace(/from "@\/([^"]+)"/g, (match, spec) => {
     const target = targets.get(spec);
     if (!target) return match;
-    return `from "./${posix.basename(target).replace(/\.(tsx?)$/, "")}"`;
+    const path = posix.relative(posix.dirname(from), target).replace(/\.(tsx?)$/, "");
+    return `from "${path.startsWith(".") ? path : `./${path}`}"`;
   });
 }
 
@@ -42,8 +43,10 @@ function buildItem(block, withContent) {
     author: block.author,
     dependencies: block.dependencies,
     files: block.files.map((f) => {
-      const file = { path: `registry/${block.slug}/${posix.basename(f.target)}`, type: f.type, target: f.target };
-      if (withContent) file.content = rewriteImports(readFileSync(join(root, f.source), "utf8"), block);
+      const own = `components/${block.slug}/`;
+      const name = f.target.startsWith(own) ? posix.basename(f.target) : f.target.replace(/^components\//, "");
+      const file = { path: `registry/${block.slug}/${name}`, type: f.type, target: f.target };
+      if (withContent) file.content = rewriteImports(readFileSync(join(root, f.source), "utf8"), block, f.target);
       return file;
     }),
     meta: { agentState: block.agentState, gesture: block.gesture, added: block.added, free: block.free, license: block.license },
