@@ -5184,6 +5184,7 @@
         "Send the helpers and their states. Handoff draws them; your app runs the agents.",
         "Helpers stand side by side, or stack as rows in a narrow space. One that depends on another says who it is waiting on.",
         "Questions and failures come to the top of the group’s status line, so you only step in when needed.",
+        "A question or a failure opens by itself. A line shows work passing from one helper to the next.",
         "A control appears only when you give it a callback: answer, send, stop, retry or add."
       ],
       "presets": [],
@@ -5242,6 +5243,21 @@
         {
           "source": "blocks/handoff/HelperPanel.tsx",
           "target": "components/handoff/HelperPanel.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/handoff/AddHelper.tsx",
+          "target": "components/handoff/AddHelper.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/handoff/Split.tsx",
+          "target": "components/handoff/Split.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/handoff/Links.tsx",
+          "target": "components/handoff/Links.tsx",
           "type": "registry:component"
         },
         {

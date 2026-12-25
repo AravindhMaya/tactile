@@ -1068,6 +1068,21 @@
           "target": "components/handoff/HelperPanel.tsx"
         },
         {
+          "path": "registry/handoff/AddHelper.tsx",
+          "type": "registry:component",
+          "target": "components/handoff/AddHelper.tsx"
+        },
+        {
+          "path": "registry/handoff/Split.tsx",
+          "type": "registry:component",
+          "target": "components/handoff/Split.tsx"
+        },
+        {
+          "path": "registry/handoff/Links.tsx",
+          "type": "registry:component",
+          "target": "components/handoff/Links.tsx"
+        },
+        {
           "path": "registry/handoff/HandoffBlock.tsx",
           "type": "registry:component",
           "target": "components/handoff/HandoffBlock.tsx"

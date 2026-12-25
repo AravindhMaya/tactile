@@ -11,7 +11,7 @@ const HOLD = 1800;
 const REST = 4500;
 
 export function useHandoffDemo(story: Story, { autoplay, still }: { autoplay: boolean; still: boolean }) {
-  const scripts = [...story.helpers, story.extra];
+  const scripts = [...story.helpers, ...story.extras];
   const fresh = () => begin(story.helpers);
   // With motion reduced, a tile shows one telling moment instead of playing.
   const [run, setRun] = useState<Run>(() => (still ? step(step(fresh(), scripts, 4.5), scripts, 0.1) : fresh()));
@@ -20,7 +20,7 @@ export function useHandoffDemo(story: Story, { autoplay, still }: { autoplay: bo
 
   useEffect(() => {
     if (still || !busy) return;
-    const timer = window.setInterval(() => setRun((r) => step(r, [...story.helpers, story.extra], TICK / 1000)), TICK);
+    const timer = window.setInterval(() => setRun((r) => step(r, [...story.helpers, ...story.extras], TICK / 1000)), TICK);
     return () => window.clearInterval(timer);
   }, [still, busy, story]);
 
@@ -44,8 +44,12 @@ export function useHandoffDemo(story: Story, { autoplay, still }: { autoplay: bo
   return {
     helpers: run.helpers,
     done,
-    canAdd: !run.helpers.some((h) => h.id === story.extra.id),
-    add: () => setRun((r) => add(r, story.extra)),
+    available: story.extras.filter((s) => !run.helpers.some((h) => h.id === s.id)).map(({ id, name, task }) => ({ id, name, task })),
+    add: (who: string, task: string) =>
+      setRun((r) => {
+        const script = story.extras.find((s) => s.id === who);
+        return script ? add(r, { ...script, task }) : r;
+      }),
     answer: (id: string, said: string) => setRun((r) => answer(r, id, said)),
     send: (id: string, said: string) => setRun((r) => redirect(r, id, said)),
     stop: (id: string) => setRun((r) => stop(r, id)),

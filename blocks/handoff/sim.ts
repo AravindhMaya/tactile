@@ -77,5 +77,12 @@ export const stop = (run: Run, id: string): Run => change(run, id, (h) => (h.sta
 export const retry = (run: Run, id: string): Run =>
   change(run, id, (h) => (h.status === "failed" || h.status === "stopped" ? { ...h, status: "working", detail: "Trying again" } : h));
 
-export const add = (run: Run, script: Script): Run =>
-  run.helpers.some((h) => h.id === script.id) ? run : { ...run, helpers: [...run.helpers, ...begin([script]).helpers] };
+export function add(run: Run, script: Script): Run {
+  if (run.helpers.some((h) => h.id === script.id)) return run;
+  const [joined] = begin([script]).helpers;
+  const first = run.helpers.find((h) => h.id === script.waitsFor);
+  if (!joined) return run;
+  if (!first) return { ...run, helpers: [...run.helpers, joined] };
+  const waiting: Helper = { id: joined.id, name: joined.name, task: joined.task, progress: 0, status: "waiting", waitingOn: first.name };
+  return { ...run, helpers: [...run.helpers, waiting] };
+}

@@ -35,6 +35,18 @@ import Handoff from "@/components/handoff/Handoff";
 
 A control without a callback is not shown, so pass only what your agents can do.
 
+To let people bring someone in, pass who is available:
+
+```tsx
+<Handoff
+  {...props}
+  available={[{ id: "qa", name: "QA", task: "List the edge cases" }]}
+  onAdd={(who, task) => agents.add(who.id, task)}
+/>
+```
+
+A question or a failure opens its helper by itself (`autoOpen={false}` turns that off). A helper with `waitingOn` is linked to the one it needs; keep the value after it starts so the handover stays drawn.
+
 ## Helper states
 
 `queued`, `waiting` (with `waitingOn`), `working` (with `detail` and `progress` from 0 to 1), `needs-you` (with `question`), `failed`, `stopped` and `done` (with `result`).
@@ -43,7 +55,9 @@ The group folds up once every helper is done or stopped. A failed helper keeps i
 
 ## Layout
 
-Up to three helpers stand side by side and four make a square. In a space under 340px, or with five or more, they stack as rows and the details open under the row you pressed.
+Up to three helpers stand side by side and four make a square. In a space under 340px, or with five or more, they stack as rows and the details open under the row you pressed. From nine, finished helpers fold into a count.
+
+The handover lines show between cards in the same row. In stacked rows, the card says who it is waiting on.
 
 ## Accessibility
 

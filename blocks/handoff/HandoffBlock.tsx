@@ -49,8 +49,9 @@ function Demo({ story, fill, play = "auto", compact = false, stacked }: Omit<Pro
         onSend={demo.send}
         onStop={demo.stop}
         onRetry={demo.retry}
-        onAdd={!compact && demo.canAdd ? demo.add : undefined}
-        addLabel={`Add ${story.extra.name.toLowerCase()}`}
+        available={demo.available}
+        onAdd={compact ? undefined : (who, task) => demo.add(who.id, task)}
+        autoOpen={!compact}
       />
       {!compact && demo.done && (
         <button type="button" onClick={demo.restart} className={`${ui.soft} self-center`}>
