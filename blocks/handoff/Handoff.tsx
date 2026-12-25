@@ -3,6 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Fork from "@/blocks/fork/Fork";
+import { Failure } from "./Failure";
 import { HelperCard } from "./HelperCard";
 import { clean, summary } from "./logic";
 import { Report } from "./Report";
@@ -29,11 +30,15 @@ export interface HandoffProps {
   onAnswer?: (helperId: string, answer: string) => void;
   /** The question was skipped. */
   onSkip?: (helperId: string) => void;
+  /** Try a failed helper again. */
+  onRetry?: (helperId: string) => void;
+  /** Carry on without a failed helper. */
+  onStop?: (helperId: string) => void;
   className?: string;
 }
 
 /** One task and the helpers working on it. */
-export default function Handoff({ title, helpers: given, stacked, intro = true, fill, onAnswer, onSkip, className = "" }: HandoffProps) {
+export default function Handoff({ title, helpers: given, stacked, intro = true, fill, onAnswer, onSkip, onRetry, onStop, className = "" }: HandoffProps) {
   const helpers = clean(given);
   const reduced = Boolean(useReducedMotion());
   const phase = useSplit(intro, reduced);
@@ -60,13 +65,15 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
   // Up to three stand in one row, four make a square. Past that, or in a narrow space, rows read better.
   const beside = !stacked && (width === 0 || width >= ROOMY) && helpers.length > 1 && helpers.length <= 4;
   const columns = !beside ? 1 : helpers.length === 4 ? 2 : helpers.length;
-  // A helper waits to be pressed, to be answered or read. One is open at a time.
+  // A helper waits to be pressed, to be answered, fixed or read. One is open at a time.
   const [openId, setOpenId] = useState("");
   const askable = (h: Helper) => Boolean(onAnswer) && phase === "apart" && h.status === "needs-you" && Boolean(h.question);
   const readable = (h: Helper) => phase === "apart" && h.status === "done" && Boolean(h.report);
   const asker = helpers.find((h) => h.id === openId && askable(h));
   const read = helpers.find((h) => h.id === openId && readable(h));
-  const shown = asker ?? read;
+  const fixable = (h: Helper) => Boolean(onRetry || onStop) && phase === "apart" && h.status === "failed";
+  const broken = helpers.find((h) => h.id === openId && fixable(h));
+  const shown = asker ?? read ?? broken;
   const reportId = useId();
   const away = useAutoClose(Boolean(read), root, () => setOpenId(""));
   // The question leaves once answered, so focus moves back to the group rather than being lost.
@@ -77,7 +84,7 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
   const toneColor = status.tone === "ask" ? ASK_TEXT : status.tone === "fail" ? FAIL_TEXT : undefined;
 
   return (
-    <div ref={root} tabIndex={-1} {...away} onKeyDown={(e) => e.key === "Escape" && read && setOpenId("")} style={tokens(fill)} data-theme={fill} data-layout={beside ? "beside" : "stacked"} data-phase={phase} className={`relative flex w-full min-w-0 flex-col gap-2 text-(--h-ink) outline-none ${className}`}>
+    <div ref={root} tabIndex={-1} {...away} onKeyDown={(e) => e.key === "Escape" && (read || broken) && close()} style={tokens(fill)} data-theme={fill} data-layout={beside ? "beside" : "stacked"} data-phase={phase} className={`relative flex w-full min-w-0 flex-col gap-2 text-(--h-ink) outline-none ${className}`}>
       {/* The task's face. It grows around the helpers, then draws back. */}
       <span aria-hidden="true" className={`absolute top-0 rounded-[22px] transition-[height,left,right] duration-[450ms] ease-in-out motion-reduce:transition-none ${ui.card}`} style={phase === "open" ? { left: -6, right: -6, height: "calc(100% + 6px)" } : { left: 0, right: 0, height: headHeight || 60 }} />
       <div ref={head} className="relative px-4 py-3">
@@ -92,7 +99,7 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
       >
         {helpers.map((h, i) => (
           <li key={h.id} className={`min-w-0 transition-opacity duration-300 motion-reduce:transition-none ${shown && shown.id !== h.id ? "opacity-40" : ""}`}>
-            <HelperCard helper={h} hue={hueAt(i)} column={beside} expanded={shown?.id === h.id} onOpen={askable(h) || readable(h) ? () => setOpenId((id) => (id === h.id ? "" : h.id)) : undefined} joined={phase === "apart" ? undefined : joinedRadius(i, helpers.length, columns)} />
+            <HelperCard helper={h} hue={hueAt(i)} column={beside} expanded={shown?.id === h.id} onOpen={askable(h) || readable(h) || fixable(h) ? () => setOpenId((id) => (id === h.id ? "" : h.id)) : undefined} joined={phase === "apart" ? undefined : joinedRadius(i, helpers.length, columns)} />
           </li>
         ))}
       </ul>
@@ -121,6 +128,36 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
                 }}
               />
             </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence initial={false}>
+        {broken && (
+          <motion.div
+            key={broken.id}
+            className="relative overflow-hidden"
+            initial={reduced ? false : { height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1, transition: { duration: 0.3 } }}
+            exit={reduced ? undefined : { height: 0, opacity: 0, transition: { duration: 0.2 } }}
+          >
+            <Failure
+              id={reportId}
+              helper={broken}
+              onRetry={
+                onRetry &&
+                (() => {
+                  close();
+                  onRetry(broken.id);
+                })
+              }
+              onSkip={
+                onStop &&
+                (() => {
+                  close();
+                  onStop(broken.id);
+                })
+              }
+            />
           </motion.div>
         )}
       </AnimatePresence>

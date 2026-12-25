@@ -41,6 +41,10 @@ Give a helper `status: "needs-you"` and a `question`, and pass `onAnswer(helperI
 
 Give a done helper a `report` and its card opens to show it in a neutral block, while the other cards fade. Press again to close. With a mouse it also closes 4 seconds after the pointer leaves; on touch, or while the keyboard is inside, it stays. Escape closes it.
 
+## A helper fails
+
+Give it `status: "failed"`, say why in `detail`, and pass `onRetry(helperId)`, `onStop(helperId)` or both. Its card turns red and opens to the reason with **Retry** and **Continue without it**, while the other cards fade and carry on.
+
 ## Helper states
 
 `queued`, `waiting` (with `waitingOn`), `working` (with `detail` and `progress` from 0 to 1), `needs-you`, `failed`, `stopped` and `done` (with `result`).

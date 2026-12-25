@@ -5184,6 +5184,7 @@
         "Send the helpers and their states. Handoff draws them; your app runs the agents.",
         "The task card grows and draws back, leaving one block that parts into the helpers. They stand side by side, or stack as rows in a narrow space. One that depends on another says who it is waiting on.",
         "When a helper needs a decision, its card says so. Press it and a Fork question opens underneath, while the others fade and carry on working.",
+        "If one fails, open its card for the reason, then retry it or carry on without it.",
         "A finished helper with a report opens to show it. With a mouse it closes a few seconds after you move away."
       ],
       "presets": [],
@@ -5218,7 +5219,7 @@
           "reply": "I’ve brought in three. The writer needs the PM’s scope first."
         }
       ],
-      "keyboard": "Tab to a card, Enter answers its question or opens its report; Escape closes a report",
+      "keyboard": "Tab to a card, Enter opens its question, failure or report; Escape closes a failure or report",
       "reducedMotion": "Respected: no split, and the wall tile holds still",
       "free": true,
       "license": "MIT",
@@ -5242,6 +5243,11 @@
         {
           "source": "blocks/handoff/Report.tsx",
           "target": "components/handoff/Report.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/handoff/Failure.tsx",
+          "target": "components/handoff/Failure.tsx",
           "type": "registry:component"
         },
         {

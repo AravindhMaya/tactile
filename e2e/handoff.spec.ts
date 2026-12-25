@@ -1,12 +1,15 @@
 import { expect, open, test } from "./helpers";
 
-test("handoff: a helper asks, then everyone finishes and can run again", async ({ page }) => {
+test("handoff: a helper asks, one fails, then everyone finishes and can run again", async ({ page }) => {
   test.setTimeout(60_000);
   const main = await open(page, "handoff");
   await expect(main.getByRole("list", { name: "Helpers" }).getByRole("listitem")).toHaveCount(3);
   await main.getByRole("button", { name: /Engineer.*Needs you/ }).click({ timeout: 20_000 });
   await main.getByRole("button", { name: "Stripe" }).click();
   await expect(main.getByRole("button", { name: "Adyen" })).toHaveCount(0);
+  await main.getByRole("button", { name: /UX writer.*Failed/ }).click({ timeout: 20_000 });
+  await expect(main.getByRole("region", { name: "UX writer failed" })).toContainText("style guide");
+  await main.getByRole("button", { name: "Retry" }).click();
   await expect(main.getByText("3 helpers done")).toBeVisible({ timeout: 30_000 });
   const pm = main.getByRole("button", { name: /PM.*tap to read/ });
   await pm.click();
