@@ -5182,7 +5182,7 @@
       "longDescription": "When an agent hands parts of a job to other agents, one spinner hides what matters. Handoff splits the task into a card for each helper. See who is doing what and who is waiting on whom, answer the one that needs you, retry the one that failed, and open each result.",
       "howItWorks": [
         "Send the helpers and their states. Handoff draws them; your app runs the agents.",
-        "The task card grows and draws back, leaving one block that parts into the helpers. They stand side by side, or stack as rows in a narrow space. One that depends on another shows a tag for what it is waiting on.",
+        "The task card grows and draws back, leaving one block that parts into the helpers. They stand side by side, or stack as rows in a narrow space. One that depends on another shows a tag for what it is waiting on. From six helpers on, those that need you move to the top and the finished ones fold into one row.",
         "When a helper needs a decision, its card says so. Press it and a Fork question opens underneath, while the others fade and carry on working.",
         "If one fails, open its card for the reason, then retry it or carry on without it.",
         "A finished helper with a report opens to show it. With a mouse it closes a few seconds after you move away."
@@ -5253,6 +5253,11 @@
         {
           "source": "blocks/handoff/Marks.tsx",
           "target": "components/handoff/Marks.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/handoff/DoneRow.tsx",
+          "target": "components/handoff/DoneRow.tsx",
           "type": "registry:component"
         },
         {

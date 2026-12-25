@@ -58,3 +58,21 @@ export function handed(h: Helper, from: Helper | undefined) {
   if (h.status === "working" && from.status === "done") return h.handover ? `Got ${what}` : `Got ${from.name}’s work`;
   return undefined;
 }
+
+/** From this many helpers on, the list is reordered and the finished ones are folded away. */
+export const CROWD = 6;
+
+const URGENCY: Partial<Record<HelperStatus, number>> = { "needs-you": 0, failed: 1 };
+
+/**
+ * A crowd puts whoever wants something first and sets the finished ones aside. Smaller groups
+ * stay as they were sent, since nothing in them is hard to find.
+ */
+export function arrange(helpers: Helper[]) {
+  if (helpers.length < CROWD) return { open: helpers, folded: [] as Helper[] };
+  const done = helpers.filter((h) => h.status === "done");
+  // Folding a single one would save nothing.
+  const folded = done.length > 1 ? done : [];
+  const open = helpers.filter((h) => !folded.includes(h)).sort((a, b) => (URGENCY[a.status] ?? 2) - (URGENCY[b.status] ?? 2));
+  return { open, folded };
+}

@@ -57,6 +57,8 @@ Set `waitingOn` to another helper's name, and `handover` to what it needs. The c
 
 ## Layout
 
+From six helpers on, those that need you or have failed move to the top, and the finished ones fold into one "2 done" row that opens on press.
+
 Up to three helpers stand side by side and four make a square. In a space under 340px, or with five or more, they stack as rows.
 
 ## Accessibility

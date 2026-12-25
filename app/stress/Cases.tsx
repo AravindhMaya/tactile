@@ -25,6 +25,7 @@ const CASES: Record<string, ReactNode> = {
   "handoff-empty": <Handoff title="" helpers={[]} />,
   "handoff-bad": <Handoff title="x" helpers={[null as never, { id: "a", name: "A", status: "nope" as never, progress: NaN }, { id: "b", name: "B", status: "needs-you" }]} />,
   "handoff-long": <Handoff title={long} helpers={["a", "b", "c"].map((id) => ({ id, name: long, task: long, status: "needs-you" as const, question: { text: long, options: [long, long] } }))} />,
+  "handoff-crowd": <Handoff title="Crowd" intro={false} onAnswer={() => {}} helpers={(["done", "working", "failed", "done", "waiting", "needs-you", "done"] as const).map((status, i) => ({ id: `${i}`, name: `Helper ${i}`, status, report: "Notes.", question: { text: "Which?", options: ["This"] } }))} />,
   "handoff-many": <Handoff title="Many" helpers={Array.from({ length: 9 }, (_, i) => ({ id: `${i}`, name: `Helper ${i}`, status: "working" as const, detail: long }))} />,
   "rewind-empty": <Rewind messages={[]} />,
   "rewind-one": <Rewind messages={[{ role: "user", text: "hi" }]} defaultOpen />,

@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useId, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Fork from "@/blocks/fork/Fork";
 import { Failure } from "./Failure";
+import { DoneRow } from "./DoneRow";
 import { HelperCard } from "./HelperCard";
-import { clean, handed, summary } from "./logic";
+import { arrange, clean, handed, summary } from "./logic";
 import { Report } from "./Report";
 import { ASK_TEXT, FAIL_TEXT, hueAt, tokens, ui } from "./styles";
 import type { Helper } from "./types";
@@ -75,6 +76,17 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
   const broken = helpers.find((h) => h.id === openId && fixable(h));
   const shown = asker ?? read ?? broken;
   const reportId = useId();
+  const [unfolded, setUnfolded] = useState(false);
+  const { open, folded } = arrange(helpers);
+  // An open report keeps its card in view, even if that card has just been set aside.
+  const showDone = unfolded || folded.some((h) => h.id === openId);
+  const listed = showDone ? [...open, ...folded] : open;
+  const faded = `transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-40" : ""}`;
+  // Folding the finished ones away also closes a report that was open among them.
+  const fold = () => {
+    setUnfolded(!showDone);
+    if (read && folded.includes(read)) setOpenId("");
+  };
   const tagFor = (h: Helper) => {
     const i = helpers.findIndex((o) => o.name === h.waitingOn);
     const text = handed(h, helpers[i]);
@@ -102,11 +114,19 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
         aria-label="Helpers"
         className={`relative m-0 grid list-none p-0 transition-[gap,opacity] duration-[400ms] motion-reduce:transition-none ${phase === "apart" ? "gap-2" : "gap-0"} ${phase === "closed" ? "opacity-0" : phase === "open" ? "delay-300" : ""} ${columns === 3 ? "grid-cols-3" : columns === 2 ? "grid-cols-2" : "grid-cols-1"}`}
       >
-        {helpers.map((h, i) => (
-          <li key={h.id} className={`min-w-0 transition-opacity duration-300 motion-reduce:transition-none ${shown && shown.id !== h.id ? "opacity-40" : ""}`}>
-            <HelperCard helper={h} hue={hueAt(i)} column={beside} tag={tagFor(h)} expanded={shown?.id === h.id} onOpen={askable(h) || readable(h) || fixable(h) ? () => setOpenId((id) => (id === h.id ? "" : h.id)) : undefined} joined={phase === "apart" ? undefined : joinedRadius(i, helpers.length, columns)} />
-          </li>
-        ))}
+        {listed.map((h, at) => {
+          // Colour follows the order sent, so a card keeps its own when the list reorders.
+          const hue = hueAt(helpers.indexOf(h));
+          return (
+            <Fragment key={h.id}>
+              {at === open.length && <DoneRow count={folded.length} open onToggle={fold} className={faded} />}
+              <li className={`min-w-0 transition-opacity duration-300 motion-reduce:transition-none ${shown && shown.id !== h.id ? "opacity-40" : ""}`}>
+                <HelperCard helper={h} hue={hue} column={beside} tag={tagFor(h)} expanded={shown?.id === h.id} onOpen={askable(h) || readable(h) || fixable(h) ? () => setOpenId((id) => (id === h.id ? "" : h.id)) : undefined} joined={phase === "apart" ? undefined : joinedRadius(at, listed.length, columns)} />
+              </li>
+            </Fragment>
+          );
+        })}
+        {!showDone && folded.length > 0 && <DoneRow count={folded.length} open={false} onToggle={fold} className={faded} />}
       </ul>
       {/* The question of the helper you pressed. The others keep working. */}
       <AnimatePresence initial={false}>

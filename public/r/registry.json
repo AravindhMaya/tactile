@@ -1078,6 +1078,11 @@
           "target": "components/handoff/Marks.tsx"
         },
         {
+          "path": "registry/handoff/DoneRow.tsx",
+          "type": "registry:component",
+          "target": "components/handoff/DoneRow.tsx"
+        },
+        {
           "path": "registry/handoff/useAutoClose.ts",
           "type": "registry:hook",
           "target": "components/handoff/useAutoClose.ts"
