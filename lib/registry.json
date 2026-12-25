@@ -5179,10 +5179,10 @@
         "height": 300
       },
       "description": "One task, and the helpers working on it side by side.",
-      "longDescription": "When an agent hands parts of a job to other agents, one spinner hides what matters. Handoff shows the task with a card for each helper: what it is doing, how far along it is, and what it came back with.",
+      "longDescription": "When an agent hands parts of a job to other agents, one spinner hides what matters. Handoff splits the task into a card for each helper. See who is doing what and who is waiting on whom, answer the one that needs you, retry the one that failed, and open each result.",
       "howItWorks": [
         "Send the helpers and their states. Handoff draws them; your app runs the agents.",
-        "The task card grows and draws back, leaving one block that parts into the helpers. They stand side by side, or stack as rows in a narrow space. One that depends on another says who it is waiting on.",
+        "The task card grows and draws back, leaving one block that parts into the helpers. They stand side by side, or stack as rows in a narrow space. One that depends on another shows a tag for what it is waiting on.",
         "When a helper needs a decision, its card says so. Press it and a Fork question opens underneath, while the others fade and carry on working.",
         "If one fails, open its card for the reason, then retry it or carry on without it.",
         "A finished helper with a report opens to show it. With a mouse it closes a few seconds after you move away."
