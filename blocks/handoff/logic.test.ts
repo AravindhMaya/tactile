@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { amount, clean, line, settled, summary } from "./logic.ts";
+import { amount, clean, line, settled, summary, handed } from "./logic.ts";
 import { add, answer, begin, redirect, retry, step, stop, type Run } from "./sim.ts";
 import { STORIES } from "./stories.ts";
 import type { Helper } from "./types.ts";
@@ -77,6 +77,15 @@ test("a report arrives when a helper finishes, and a redirect clears it", () => 
   assert.equal(get(run, "pm").report, scripts[0]!.report);
   run = redirect(run, "pm", "mobile only");
   assert.equal(get(run, "pm").report, undefined);
+});
+
+test("the tag says what is coming, then that it arrived", () => {
+  const pm = h("pm", "working");
+  const ux = { ...h("ux", "waiting"), waitingOn: pm.name, handover: "scope" };
+  assert.equal(handed(ux, pm), `After ${pm.name}’s scope`);
+  assert.equal(handed({ ...ux, status: "working" }, { ...pm, status: "done" }), `Got ${pm.name}’s scope`);
+  // Carrying on without the other helper passes nothing over.
+  assert.equal(handed({ ...ux, status: "working" }, { ...pm, status: "stopped" }), undefined);
 });
 
 test("a helper is added once", () => {

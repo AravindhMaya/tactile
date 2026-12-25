@@ -15,11 +15,11 @@ export const STORIES: Record<Story["id"], Story> = {
     helpers: [
       { id: "pm", name: "PM", task: "Write the scope and success measures", seconds: 4, steps: ["Reading feedback", "Writing scope"], result: "Scope ready", report: "Guest checkout in 3 steps. Success means fewer people dropping off at payment." },
       { id: "eng", name: "Engineer", task: "Plan the build and the payment setup", seconds: 9, steps: ["Reading the code", "Planning the API", "Sizing the work"], result: "2-week plan", report: "Week 1 covers payments, week 2 covers errors and testing.", ask: { at: 0.45, text: "Which payment provider should I plan for?", options: ["Stripe", "Adyen"] } },
-      { id: "ux", name: "UX writer", task: "Draft the button labels and error messages", seconds: 6, waitsFor: "pm", steps: ["Reading the scope", "Drafting labels"], result: "14 strings", report: "Button labels and error messages, such as “Pay now” and “Card was declined”.", fail: { at: 0.5, why: "The style guide would not load." } },
+      { id: "ux", name: "UX writer", task: "Draft the button labels and error messages", seconds: 6, waitsFor: "pm", handover: "scope", steps: ["Reading the scope", "Drafting labels"], result: "14 strings", report: "Button labels and error messages, such as “Pay now” and “Card was declined”.", fail: { at: 0.5, why: "The style guide would not load." } },
     ],
     extras: [
       { id: "design", name: "Designer", task: "Sketch the three checkout screens", seconds: 7, steps: ["Reading the scope", "Sketching screens"], result: "3 screens" },
-      { id: "qa", name: "QA", task: "List the edge cases to test", seconds: 7, waitsFor: "eng", steps: ["Reading the plan", "Writing cases"], result: "22 cases" },
+      { id: "qa", name: "QA", task: "List the edge cases to test", seconds: 7, waitsFor: "eng", handover: "plan", steps: ["Reading the plan", "Writing cases"], result: "22 cases" },
       { id: "data", name: "Analyst", task: "Find where people drop off today", seconds: 6, steps: ["Pulling the funnel", "Comparing steps"], result: "Step 2 leaks" },
       { id: "legal", name: "Legal", task: "Check the payment wording", seconds: 6, steps: ["Reading the terms", "Marking changes"], result: "2 changes" },
     ],

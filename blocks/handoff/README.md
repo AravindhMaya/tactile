@@ -24,7 +24,7 @@ import Handoff from "@/components/handoff/Handoff";
   helpers={[
     { id: "pm", name: "PM", status: "done", result: "Scope ready" },
     { id: "eng", name: "Engineer", status: "working", detail: "Planning the API", progress: 0.4 },
-    { id: "ux", name: "UX writer", status: "waiting", waitingOn: "PM" },
+    { id: "ux", name: "UX writer", status: "waiting", waitingOn: "PM", handover: "scope" },
   ]}
 />;
 ```
@@ -46,6 +46,10 @@ Give a done helper a `report` and its card opens to show it in a neutral block, 
 Give it `status: "failed"`, say why in `detail`, and pass `onRetry(helperId)`, `onStop(helperId)` or both. Its card goes neutral, with a red cross and "Failed", and opens to the reason with **Retry** and **Continue without it**, while the other cards fade and carry on.
 
 A finished helper shows a green check in place of its dot.
+
+## Work passed between helpers
+
+Set `waitingOn` to another helper's name, and `handover` to what it needs. The card shows a tag in that helper's colour: "After PM’s scope", then "Got PM’s scope" once it has started. There is nothing to press.
 
 ## Helper states
 

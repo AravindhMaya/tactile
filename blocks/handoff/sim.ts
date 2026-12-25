@@ -11,6 +11,7 @@ export interface Script {
   result: string;
   report?: string;
   waitsFor?: string;
+  handover?: string;
   ask?: { at: number; text: string; options: string[] };
   fail?: { at: number; why: string };
 }
@@ -31,7 +32,7 @@ export function begin(scripts: Script[]): Run {
     helpers: scripts.map((s) => {
       const after = scripts.find((o) => o.id === s.waitsFor);
       const base = { id: s.id, name: s.name, task: s.task, progress: 0 };
-      return after ? { ...base, status: "waiting", waitingOn: after.name } : { ...base, status: "working", detail: doing(s, 0) };
+      return after ? { ...base, status: "waiting", waitingOn: after.name, handover: s.handover } : { ...base, status: "working", detail: doing(s, 0) };
     }),
   };
 }
@@ -84,6 +85,6 @@ export function add(run: Run, script: Script): Run {
   const first = run.helpers.find((h) => h.id === script.waitsFor);
   if (!joined) return run;
   if (!first) return { ...run, helpers: [...run.helpers, joined] };
-  const waiting: Helper = { id: joined.id, name: joined.name, task: joined.task, progress: 0, status: "waiting", waitingOn: first.name };
+  const waiting: Helper = { id: joined.id, name: joined.name, task: joined.task, progress: 0, status: "waiting", waitingOn: first.name, handover: script.handover };
   return { ...run, helpers: [...run.helpers, waiting] };
 }

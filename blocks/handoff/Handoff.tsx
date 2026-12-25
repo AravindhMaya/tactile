@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Fork from "@/blocks/fork/Fork";
 import { Failure } from "./Failure";
 import { HelperCard } from "./HelperCard";
-import { clean, summary } from "./logic";
+import { clean, handed, summary } from "./logic";
 import { Report } from "./Report";
 import { ASK_TEXT, FAIL_TEXT, hueAt, tokens, ui } from "./styles";
 import type { Helper } from "./types";
@@ -75,6 +75,11 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
   const broken = helpers.find((h) => h.id === openId && fixable(h));
   const shown = asker ?? read ?? broken;
   const reportId = useId();
+  const tagFor = (h: Helper) => {
+    const i = helpers.findIndex((o) => o.name === h.waitingOn);
+    const text = handed(h, helpers[i]);
+    return text ? { text, hue: hueAt(i) } : undefined;
+  };
   const away = useAutoClose(Boolean(read), root, () => setOpenId(""));
   // The question leaves once answered, so focus moves back to the group rather than being lost.
   const close = () => {
@@ -99,7 +104,7 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
       >
         {helpers.map((h, i) => (
           <li key={h.id} className={`min-w-0 transition-opacity duration-300 motion-reduce:transition-none ${shown && shown.id !== h.id ? "opacity-40" : ""}`}>
-            <HelperCard helper={h} hue={hueAt(i)} column={beside} expanded={shown?.id === h.id} onOpen={askable(h) || readable(h) || fixable(h) ? () => setOpenId((id) => (id === h.id ? "" : h.id)) : undefined} joined={phase === "apart" ? undefined : joinedRadius(i, helpers.length, columns)} />
+            <HelperCard helper={h} hue={hueAt(i)} column={beside} tag={tagFor(h)} expanded={shown?.id === h.id} onOpen={askable(h) || readable(h) || fixable(h) ? () => setOpenId((id) => (id === h.id ? "" : h.id)) : undefined} joined={phase === "apart" ? undefined : joinedRadius(i, helpers.length, columns)} />
           </li>
         ))}
       </ul>

@@ -15,8 +15,10 @@ export interface Helper {
   result?: string;
   /** The full answer. With it, a done helper's card opens to read it. */
   report?: string;
-  /** The name of the helper it is waiting for. */
+  /** The name of the helper whose work it needs. Keep it after it starts, to show the work arrived. */
   waitingOn?: string;
+  /** What it takes from that helper, such as "scope". */
+  handover?: string;
   /** Asked when the status is `needs-you`. */
   question?: { text: string; options: string[] };
 }

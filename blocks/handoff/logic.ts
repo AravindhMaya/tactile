@@ -46,3 +46,15 @@ export function line(h: Helper): string {
   if (h.status === "queued") return "Queued";
   return h.detail || "Working";
 }
+
+/**
+ * The tag for work passed between two helpers: "After PM’s scope" while it waits, then
+ * "Got PM’s scope" while it works. Nothing is claimed if the other one never finished.
+ */
+export function handed(h: Helper, from: Helper | undefined) {
+  if (!from) return undefined;
+  const what = h.handover ? `${from.name}’s ${h.handover}` : from.name;
+  if (h.status === "waiting") return `After ${what}`;
+  if (h.status === "working" && from.status === "done") return h.handover ? `Got ${what}` : `Got ${from.name}’s work`;
+  return undefined;
+}
