@@ -54,6 +54,10 @@ const CASES = [
   "handoff-long",
   "handoff-many",
   "handoff-crowd",
+  "rundown-empty",
+  "rundown-bad",
+  "rundown-long",
+  "rundown-fail",
 ];
 
 for (const id of CASES) {

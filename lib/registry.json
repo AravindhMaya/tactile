@@ -5468,6 +5468,213 @@
           "color-tick-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "Rundown",
+      "slug": "rundown",
+      "gesture": "Press",
+      "agentState": "Review",
+      "added": "2026-12-28",
+      "tile": {
+        "height": 560
+      },
+      "description": "What the agent changed, the few that need your eyes, and a way back.",
+      "longDescription": "Agents now make many changes without asking first, so the checking moves to the end. Rundown folds the routine changes away and opens the ones that deserve care. Each shows what changed, whether the agent checked it or assumed it, and an honest undo: the button names everything that goes with it, and a change that can't be undone never shows one.",
+      "howItWorks": [
+        "Send the changes and where each one stands. Rundown draws them; your app does the undoing.",
+        "It opens on the routine changes for a moment, then folds them into one row and opens the first change to review.",
+        "What can't be undone is listed first, then what the agent assumed. Rows stay where they are as you decide.",
+        "Rest the pointer on Undo and the diff leans back toward its old value. If other changes go with it, the routine row lights up and says how many.",
+        "Keep closes the row and opens the next. The count rolls down until everything is reviewed."
+      ],
+      "presets": [],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "At the end of a run",
+          "description": "The rundown sits in the agent’s last message, so checking the work is part of the conversation.",
+          "props": {
+            "intro": true
+          },
+          "app": {
+            "title": "Coding agent",
+            "subtitle": "web-app"
+          },
+          "lead": "People keep getting logged out. Can you fix it?",
+          "reply": "Fixed. Three changes are worth a look before you ship.",
+          "tall": true
+        },
+        {
+          "scene": "phone",
+          "title": "On a phone",
+          "description": "The same card at full width. There is no hover, so the button says what goes with an undo.",
+          "props": {
+            "intro": true
+          },
+          "app": {
+            "title": "Coding agent",
+            "subtitle": "web-app"
+          },
+          "lead": "People keep getting logged out. Can you fix it?",
+          "reply": "Fixed. Three changes are worth a look before you ship.",
+          "tall": true
+        }
+      ],
+      "keyboard": "Tab to a row, Enter opens it; Tab to Keep or Undo. Focusing Undo shows its preview, and Keep moves focus to the next row",
+      "reducedMotion": "Respected: no arrival, no rolling count, and the wall tile holds still",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion"
+      ],
+      "inApp": "\"use client\";\n\nimport { useState } from \"react\";\nimport Rundown, { type Change, type ChangeStatus } from \"@/components/rundown/Rundown\";\n\ninterface Props {\n  run: { title: string; changes: Change[] };\n  /** Really takes the change back. Rejects if it could not. */\n  revert: (id: string) => Promise<void>;\n}\n\nexport default function Review({ run, revert }: Props) {\n  const [changes, setChanges] = useState(run.changes);\n  const mark = (id: string, status: ChangeStatus) => setChanges((all) => all.map((c) => (c.id === id ? { ...c, status } : c)));\n\n  return (\n    <Rundown\n      title={run.title}\n      changes={changes}\n      onKeep={(id) => mark(id, \"kept\")}\n      onUndo={async (id) => {\n        await revert(id);\n        mark(id, \"undone\");\n      }}\n    />\n  );\n}",
+      "component": "RundownBlock",
+      "files": [
+        {
+          "source": "blocks/rundown/Rundown.tsx",
+          "target": "components/rundown/Rundown.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/rundown/ChangePanel.tsx",
+          "target": "components/rundown/ChangePanel.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/rundown/Row.tsx",
+          "target": "components/rundown/Row.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/rundown/Diff.tsx",
+          "target": "components/rundown/Diff.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/rundown/Count.tsx",
+          "target": "components/rundown/Count.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/rundown/Marks.tsx",
+          "target": "components/rundown/Marks.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/rundown/useArrival.ts",
+          "target": "components/rundown/useArrival.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/rundown/useRunOnce.ts",
+          "target": "components/rundown/useRunOnce.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/rundown/RundownBlock.tsx",
+          "target": "components/rundown/RundownBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/rundown/logic.ts",
+          "target": "components/rundown/logic.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/rundown/types.ts",
+          "target": "components/rundown/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/rundown/styles.ts",
+          "target": "components/rundown/styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/rundown/sample.ts",
+          "target": "components/rundown/sample.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/rundown/useRundownDemo.ts",
+          "target": "components/rundown/useRundownDemo.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "dark",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "intro",
+          "type": "boolean",
+          "default": true,
+          "description": "Show the routine changes for a moment before they fold away.",
+          "control": {
+            "kind": "switch",
+            "label": "Arrival",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ]
+          }
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

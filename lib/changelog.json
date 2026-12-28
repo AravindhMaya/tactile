@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-28",
+    "slug": "rundown",
+    "title": "Rundown",
+    "note": "What the agent changed while you were away. Routine changes fold into one row, the few that need your eyes open with their proof, and Undo shows what it will do before you press it."
+  },
+  {
     "date": "2026-12-24",
     "slug": "handoff",
     "title": "Handoff",

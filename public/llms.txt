@@ -248,3 +248,37 @@ export default function Team({ helpers }: { helpers: Helper[] }) {
   return <Handoff title="Plan the new checkout flow" helpers={helpers} onAnswer={(id, answer) => console.log(id, answer)} />;
 }
 ```
+
+## Rundown (Review)
+What the agent changed, the few that need your eyes, and a way back.
+Install: https://tactile-beta.vercel.app/r/rundown.json
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import Rundown, { type Change, type ChangeStatus } from "@/components/rundown/Rundown";
+
+interface Props {
+  run: { title: string; changes: Change[] };
+  /** Really takes the change back. Rejects if it could not. */
+  revert: (id: string) => Promise<void>;
+}
+
+export default function Review({ run, revert }: Props) {
+  const [changes, setChanges] = useState(run.changes);
+  const mark = (id: string, status: ChangeStatus) => setChanges((all) => all.map((c) => (c.id === id ? { ...c, status } : c)));
+
+  return (
+    <Rundown
+      title={run.title}
+      changes={changes}
+      onKeep={(id) => mark(id, "kept")}
+      onUndo={async (id) => {
+        await revert(id);
+        mark(id, "undone");
+      }}
+    />
+  );
+}
+```
