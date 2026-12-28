@@ -1170,6 +1170,106 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "rundown",
+      "type": "registry:block",
+      "title": "Rundown",
+      "description": "What the agent changed, the few that need your eyes, and a way back.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/rundown/Rundown.tsx",
+          "type": "registry:component",
+          "target": "components/rundown/Rundown.tsx"
+        },
+        {
+          "path": "registry/rundown/Timeline.tsx",
+          "type": "registry:component",
+          "target": "components/rundown/Timeline.tsx"
+        },
+        {
+          "path": "registry/rundown/Ticker.tsx",
+          "type": "registry:component",
+          "target": "components/rundown/Ticker.tsx"
+        },
+        {
+          "path": "registry/rundown/ChangePanel.tsx",
+          "type": "registry:component",
+          "target": "components/rundown/ChangePanel.tsx"
+        },
+        {
+          "path": "registry/rundown/Diff.tsx",
+          "type": "registry:component",
+          "target": "components/rundown/Diff.tsx"
+        },
+        {
+          "path": "registry/rundown/Fold.tsx",
+          "type": "registry:component",
+          "target": "components/rundown/Fold.tsx"
+        },
+        {
+          "path": "registry/rundown/Roll.tsx",
+          "type": "registry:component",
+          "target": "components/rundown/Roll.tsx"
+        },
+        {
+          "path": "registry/rundown/Marks.tsx",
+          "type": "registry:component",
+          "target": "components/rundown/Marks.tsx"
+        },
+        {
+          "path": "registry/rundown/useArrival.ts",
+          "type": "registry:hook",
+          "target": "components/rundown/useArrival.ts"
+        },
+        {
+          "path": "registry/rundown/useRunOnce.ts",
+          "type": "registry:hook",
+          "target": "components/rundown/useRunOnce.ts"
+        },
+        {
+          "path": "registry/rundown/RundownBlock.tsx",
+          "type": "registry:component",
+          "target": "components/rundown/RundownBlock.tsx"
+        },
+        {
+          "path": "registry/rundown/logic.ts",
+          "type": "registry:lib",
+          "target": "components/rundown/logic.ts"
+        },
+        {
+          "path": "registry/rundown/types.ts",
+          "type": "registry:lib",
+          "target": "components/rundown/types.ts"
+        },
+        {
+          "path": "registry/rundown/styles.ts",
+          "type": "registry:lib",
+          "target": "components/rundown/styles.ts"
+        },
+        {
+          "path": "registry/rundown/sample.ts",
+          "type": "registry:lib",
+          "target": "components/rundown/sample.ts"
+        },
+        {
+          "path": "registry/rundown/useRundownDemo.ts",
+          "type": "registry:lib",
+          "target": "components/rundown/useRundownDemo.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Review",
+        "gesture": "Press",
+        "added": "2026-12-28",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

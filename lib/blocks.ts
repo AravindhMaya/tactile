@@ -48,6 +48,8 @@ export interface ContextScene {
   app?: { title: string; subtitle: string };
   /** Earlier turns, oldest first, so the screen reads as a real product. */
   before?: { role: "user" | "assistant"; text: string }[];
+  /** More height, for a block that would not fit the usual frame. */
+  tall?: boolean;
   /** What the assistant says just above the block. */
   reply?: string;
   /** The block replaces the reply box, so the screen draws none of its own. */
@@ -101,7 +103,7 @@ export const GESTURES = ["Press", "Drag", "Hover", "Type", "Slide", "Loading"] a
 export type Gesture = (typeof GESTURES)[number];
 
 /** The agent moment a block covers. The wall filters by this. */
-export const AGENT_STATES = ["Thinking", "Streaming", "Tool use", "Approval", "Needs input", "Waiting", "Handoff", "History"] as const;
+export const AGENT_STATES = ["Thinking", "Streaming", "Tool use", "Approval", "Needs input", "Waiting", "Handoff", "Review", "History"] as const;
 export type AgentState = (typeof AGENT_STATES)[number];
 
 export interface ChangelogEntry {

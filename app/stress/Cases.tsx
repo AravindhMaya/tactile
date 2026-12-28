@@ -19,9 +19,16 @@ import Fork from "@/blocks/fork/Fork";
 import ForkChat from "@/blocks/fork/ForkChat";
 import TalkAloud from "@/blocks/talk-aloud/TalkAloud";
 import Handoff from "@/blocks/handoff/Handoff";
+import Rundown from "@/blocks/rundown/Rundown";
 const long = "supercalifragilistic".repeat(15);
 const base = { icon: "code", title: long, meta: long, verb: "Run", risk: "low" } as const;
 const CASES: Record<string, ReactNode> = {
+  "rundown-empty": <Rundown title="" changes={[]} />,
+  "rundown-bad": <Rundown title="x" steps={[null as never, { label: "s", status: "nope" as never }]} changes={[null as never, { id: "a", title: "", status: "nope" as never, before: "x" as never, linked: { count: NaN, what: "tests" } }, { id: "a", title: "Twice", status: "review" }]} routine={{ count: NaN }} />,
+  "rundown-long": <Rundown title={long} intro={false} onKeep={() => {}} onUndo={() => {}} changes={["a", "b"].map((id) => ({ id, title: long, where: long, status: "review" as const, undoable: true, before: Array(9).fill(long), after: [long], checked: false, note: long, linked: { count: 1200, what: long } }))} steps={[{ label: long, time: long }]} routine={{ count: 1200, items: [long] }} />,
+  "rundown-long-ticker": <Rundown variant="ticker" title={long} intro={false} onKeep={() => {}} onUndo={() => {}} changes={["a", "b"].map((id) => ({ id, title: long, where: long, status: "review" as const, undoable: true, before: Array(9).fill(long), after: [long], checked: false, note: long, linked: { count: 1200, what: long } }))} steps={[{ label: long, time: long }]} routine={{ count: 1200, items: [long] }} />,
+  "rundown-many": <Rundown title="Many" variant="ticker" intro={false} onKeep={() => {}} changes={Array.from({ length: 30 }, (_, i) => ({ id: `${i}`, title: `Change ${i}`, status: i % 2 ? ("kept" as const) : ("review" as const) }))} />,
+  "rundown-fail": <Rundown title="Fails" onUndo={() => Promise.reject(new Error("no"))} changes={[{ id: "a", title: "Edited a file", status: "review", undoable: true }]} />,
   "handoff-empty": <Handoff title="" helpers={[]} />,
   "handoff-bad": <Handoff title="x" helpers={[null as never, { id: "a", name: "A", status: "nope" as never, progress: NaN }, { id: "b", name: "B", status: "needs-you" }]} />,
   "handoff-long": <Handoff title={long} helpers={["a", "b", "c"].map((id) => ({ id, name: long, task: long, status: "needs-you" as const, question: { text: long, options: [long, long] } }))} />,

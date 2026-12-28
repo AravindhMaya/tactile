@@ -4,7 +4,7 @@
 
 Tactile is a catalog of small, hands-on React components ("blocks"). There are three places to meet one:
 
-- **The wall** (`/`): every block, live and playable, in an uneven-height grid. Search by name, filter by the agent state a block covers (Thinking, Streaming, Tool use, Approval, Waiting, Handoff). Each tile has copy-install and open buttons.
+- **The wall** (`/`): every block, live and playable, in an uneven-height grid. Search by name, filter by the agent state a block covers (Thinking, Streaming, Tool use, Approval, Waiting, Handoff, Review). Each tile has copy-install and open buttons.
 - **The block page** (`/blocks/<slug>`), with three tabs:
   - **Preview**: a large live stage and a control panel with Feel presets. Every control updates the block instantly *and* the URL (`/blocks/tick?bounce=45&stagger=45…`), so a tuned block can be shared or reloaded.
   - **In context**: the block inside real AI-product moments (a chat, a dialog, a phone), each with a Copy recipe button.

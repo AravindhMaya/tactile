@@ -157,7 +157,7 @@ export default function ContextScenes({ block }: { block: Block }) {
         const recipe = recipeFor(block, scene);
         return (
           <article key={`${index}:${picked ?? ""}`} aria-label={scene.title} className={`flex min-w-0 flex-col rounded-[28px] bg-tactile-bg p-2 ${isPhone(scene) ? "" : "lg:col-span-2"}`}>
-            <div className="h-[560px] overflow-hidden rounded-[22px]">
+            <div className={`overflow-hidden rounded-[22px] ${scene.tall ? "h-[800px]" : "h-[560px]"}`}>
               {isPhone(scene) ? (
                 <Scene block={block} scene={scene} />
               ) : (
