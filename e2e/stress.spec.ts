@@ -57,6 +57,8 @@ const CASES = [
   "rundown-empty",
   "rundown-bad",
   "rundown-long",
+  "rundown-long-ticker",
+  "rundown-many",
   "rundown-fail",
 ];
 

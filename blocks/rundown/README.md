@@ -18,7 +18,7 @@ npx shadcn@latest add https://tactile-beta.vercel.app/r/rundown.json
 import Rundown from "@/components/rundown/Rundown";
 
 <Rundown
-  title="Fixed the login timeout"
+  title="Fixed the login bug"
   changes={[
     {
       id: "session",
@@ -33,7 +33,8 @@ import Rundown from "@/components/rundown/Rundown";
       linked: { count: 2, what: "tests" },
     },
   ]}
-  routine={{ count: 11, summary: "Formatting, imports and tests", items: ["8 files formatted"] }}
+  steps={[{ label: "Found the cause", time: "1.6s" }, { label: "Ran the tests", time: "2.4s" }]}
+  routine={{ count: 11, items: ["8 files formatted"] }}
   onKeep={(id) => mark(id, "kept")}
   onUndo={async (id) => {
     await revert(id);
@@ -41,6 +42,17 @@ import Rundown from "@/components/rundown/Rundown";
   }}
 />;
 ```
+
+## Two styles
+
+- `variant="timeline"` (default): every change on one line, under the dots of the steps that made them.
+- `variant="ticker"`: a pill that rolls to the change you are deciding, with a segment for each. Press it to list them all.
+
+They look like the Timeline and Ticker of AI running status, so the two sit well together. Neither block needs the other.
+
+## From the run to the review
+
+Pass `steps` with a `status` of `waiting`, `running` or `done` and Rundown shows the work first. Once every step is done it rests for a moment, then the review takes its place. Leave `steps` out to start with the review, or pass `intro={false}` to skip the rest.
 
 ## Undo is a promise you make
 
@@ -64,13 +76,13 @@ What can't be undone comes first, then what was assumed, then the order you sent
 
 ## Motion
 
-- **Arrival:** the routine changes show for a moment, then fold into one row. `intro={false}` skips it.
+- **Arrival:** finished steps shrink to dots and the line carries on into the changes. In the ticker, the segments empty and start again for your decisions.
 - **Resting on Undo**, or focusing it, leans the diff toward its old value before you press.
-- **Keep** draws a check, closes the row and opens the next.
+- **Keep** draws a check and opens the next change.
 
 ## Accessibility
 
-Rows are buttons in a list, and a live status gives the count. Closed rows are out of the tab order. On touch there is no hover, so the button names what goes with an undo. Reduced motion skips the arrival and the rolling count.
+Changes are buttons in a list, and a live status gives the count. Closed changes are out of the tab order, and focus moves on with you. On touch there is no hover, so the button names what goes with an undo. Reduced motion goes straight to the review.
 
 ## Idea origin
 

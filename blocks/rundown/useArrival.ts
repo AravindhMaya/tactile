@@ -2,14 +2,18 @@
 
 import { useEffect, useState } from "react";
 
-const SHOW = 1300;
+const REST = 1100;
 
-/** True for a moment at the start, while the routine changes are shown before they fold away. */
-export function useArrival(on: boolean): boolean {
-  const [arriving, setArriving] = useState(true);
+/** True once the review can begin: the work is finished and, if `hold` is set, has been seen finished for a moment. */
+export function useArrival(finished: boolean, hold: boolean): boolean {
+  const [rested, setRested] = useState(false);
   useEffect(() => {
-    const timer = window.setTimeout(() => setArriving(false), SHOW);
-    return () => window.clearTimeout(timer);
-  }, []);
-  return on && arriving;
+    if (!finished) return;
+    const timer = window.setTimeout(() => setRested(true), REST);
+    return () => {
+      window.clearTimeout(timer);
+      setRested(false);
+    };
+  }, [finished]);
+  return finished && (rested || !hold);
 }

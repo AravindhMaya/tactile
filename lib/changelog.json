@@ -3,7 +3,7 @@
     "date": "2026-12-28",
     "slug": "rundown",
     "title": "Rundown",
-    "note": "What the agent changed while you were away. Routine changes fold into one row, the few that need your eyes open with their proof, and Undo shows what it will do before you press it."
+    "note": "What the agent changed, right after the run. The steps shrink away, the changes that need your eyes take their place, and Undo shows what it will do before you press it. Two styles, Timeline and Ticker, matching AI running status."
   },
   {
     "date": "2026-12-24",

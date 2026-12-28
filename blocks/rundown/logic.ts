@@ -1,4 +1,4 @@
-import type { Change, ChangeStatus, Routine } from "./types";
+import type { Change, ChangeStatus, Routine, Step } from "./types";
 
 const STATUSES: ChangeStatus[] = ["review", "kept", "undone", "asked"];
 /** The most lines shown on each side of a change. */
@@ -40,7 +40,15 @@ export function tally(changes: Change[], routine?: Routine) {
   return { total, left: waiting(changes).length, all: `${total} ${total === 1 ? "change" : "changes"}` };
 }
 
-/** The line under the title, as a screen reader hears it. */
+const STEPS = ["waiting", "running", "done"];
+
+export const cleanSteps = (steps?: Step[]): Step[] =>
+  (Array.isArray(steps) ? steps : []).filter((s) => s && typeof s.label === "string").map((s) => ({ ...s, status: s.status && STEPS.includes(s.status) ? s.status : ("done" as const) }));
+
+/** The step under way, counting from 0; -1 once all are done. */
+export const stepAt = (steps: Step[]) => steps.findIndex((s) => s.status !== "done");
+
+/** Where the review stands, as a screen reader hears it. */
 export function spoken(changes: Change[], routine?: Routine): string {
   const { total, left, all } = tally(changes, routine);
   if (!total) return "No changes";
@@ -49,16 +57,17 @@ export function spoken(changes: Change[], routine?: Routine): string {
   return `${all}, ${left ? `${left} to review` : "all reviewed"}${undone ? `, ${undone} undone` : ""}`;
 }
 
-/** The small line under a change's title. */
-export function subtitle(c: Change): string {
+/** The few words at the end of a change's row. */
+export function aside(c: Change): string {
   if (c.status === "kept") return "Kept";
   if (c.status === "undone") return "Undone";
-  if (c.status === "asked") return "Asked the agent for a fix";
+  if (c.status === "asked") return "Asked";
   return c.undoable ? (c.where ?? "") : "Can’t undo";
 }
 
 /** What the agent verified or assumed, or what an undo did. */
 export function evidence(c: Change): string {
+  if (c.status === "asked") return "You asked the agent for a fix.";
   if (c.status === "undone") return c.linked ? `Back to how it was, with ${c.linked.count} ${c.linked.what}.` : "Back to how it was.";
   if (c.checked === undefined) return c.note ?? "";
   if (!c.note) return c.checked ? "Checked." : "Not checked.";
@@ -68,13 +77,15 @@ export function evidence(c: Change): string {
 /** The button says everything that will go. */
 export const undoLabel = (c: Change) => (c.linked ? `Undo with ${c.linked.count} ${c.linked.what}` : "Undo");
 
-/** The routine row's line. It speaks up when an undo would reach, or has reached, into it. */
-export function routineLine(routine: Routine, changes: Change[], previewId?: string | null): string {
+/** The words at the end of the routine row, when an undo would reach, or has reached, into it. */
+export function routineAside(routine: Routine, changes: Change[], previewId?: string | null): string {
   const reach = changes.find((c) => c.id === previewId)?.linked?.count ?? 0;
-  if (reach) return `${Math.min(reach, whole(routine.count))} of these will be undone too`;
+  if (reach) return `${Math.min(reach, whole(routine.count))} would go too`;
   const gone = changes.reduce((n, c) => n + (c.status === "undone" ? (c.linked?.count ?? 0) : 0), 0);
-  return gone ? `${Math.min(gone, whole(routine.count))} undone` : (routine.summary ?? "");
+  return gone ? `${Math.min(gone, whole(routine.count))} undone` : "";
 }
+
+export const routineTitle = (r: Routine) => `${whole(r.count)} routine ${whole(r.count) === 1 ? "change" : "changes"}`;
 
 /** Keep long diffs short. */
 export function cut(all: string[]) {

@@ -1188,14 +1188,19 @@
           "target": "components/rundown/Rundown.tsx"
         },
         {
+          "path": "registry/rundown/Timeline.tsx",
+          "type": "registry:component",
+          "target": "components/rundown/Timeline.tsx"
+        },
+        {
+          "path": "registry/rundown/Ticker.tsx",
+          "type": "registry:component",
+          "target": "components/rundown/Ticker.tsx"
+        },
+        {
           "path": "registry/rundown/ChangePanel.tsx",
           "type": "registry:component",
           "target": "components/rundown/ChangePanel.tsx"
-        },
-        {
-          "path": "registry/rundown/Row.tsx",
-          "type": "registry:component",
-          "target": "components/rundown/Row.tsx"
         },
         {
           "path": "registry/rundown/Diff.tsx",
@@ -1203,9 +1208,14 @@
           "target": "components/rundown/Diff.tsx"
         },
         {
-          "path": "registry/rundown/Count.tsx",
+          "path": "registry/rundown/Fold.tsx",
           "type": "registry:component",
-          "target": "components/rundown/Count.tsx"
+          "target": "components/rundown/Fold.tsx"
+        },
+        {
+          "path": "registry/rundown/Roll.tsx",
+          "type": "registry:component",
+          "target": "components/rundown/Roll.tsx"
         },
         {
           "path": "registry/rundown/Marks.tsx",

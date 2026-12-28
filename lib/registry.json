@@ -5479,49 +5479,60 @@
         "height": 560
       },
       "description": "What the agent changed, the few that need your eyes, and a way back.",
-      "longDescription": "Agents now make many changes without asking first, so the checking moves to the end. Rundown folds the routine changes away and opens the ones that deserve care. Each shows what changed, whether the agent checked it or assumed it, and an honest undo: the button names everything that goes with it, and a change that can't be undone never shows one.",
+      "longDescription": "Agents now make many changes without asking first, so the checking moves to the end. Rundown picks up where AI running status leaves off: the finished steps shrink away and the changes that deserve care take their place. Each shows what changed, whether the agent checked it or assumed it, and an honest undo: the button names everything that goes with it, and a change that can't be undone never shows one.",
       "howItWorks": [
         "Send the changes and where each one stands. Rundown draws them; your app does the undoing.",
-        "It opens on the routine changes for a moment, then folds them into one row and opens the first change to review.",
-        "What can't be undone is listed first, then what the agent assumed. Rows stay where they are as you decide.",
-        "Rest the pointer on Undo and the diff leans back toward its old value. If other changes go with it, the routine row lights up and says how many.",
-        "Keep closes the row and opens the next. The count rolls down until everything is reviewed."
+        "Send the steps too and it shows the work first. Once every step is done it rests a moment, then moves on to the review in the same place.",
+        "Timeline keeps every change on one line, under the dots of the steps that made them. Ticker is one pill that rolls to the change you are deciding, with a segment for each; press it to list them all.",
+        "What can't be undone is listed first, then what the agent assumed. A dashed circle waits for you. Rows stay where they are as you decide.",
+        "Rest the pointer on Undo and the diff leans back toward its old value. If routine changes go with it, their row says how many.",
+        "Keep draws a check and opens the next change, until everything is reviewed."
       ],
       "presets": [],
       "contexts": [
         {
           "scene": "chat",
-          "title": "At the end of a run",
-          "description": "The rundown sits in the agent’s last message, so checking the work is part of the conversation.",
+          "title": "Right after the run",
+          "description": "The steps finish and the review takes their place, in the same message.",
           "props": {
-            "intro": true
+            "variant": "timeline"
           },
           "app": {
             "title": "Coding agent",
             "subtitle": "web-app"
           },
           "lead": "People keep getting logged out. Can you fix it?",
-          "reply": "Fixed. Three changes are worth a look before you ship.",
+          "reply": "On it. I’ll show you what I changed when it’s done.",
           "tall": true
         },
         {
           "scene": "phone",
           "title": "On a phone",
-          "description": "The same card at full width. There is no hover, so the button says what goes with an undo.",
+          "description": "One decision at a time. There is no hover, so the button says what goes with an undo.",
           "props": {
-            "intro": true
+            "variant": "ticker"
           },
           "app": {
             "title": "Coding agent",
             "subtitle": "web-app"
           },
           "lead": "People keep getting logged out. Can you fix it?",
-          "reply": "Fixed. Three changes are worth a look before you ship.",
-          "tall": true
+          "reply": "On it. I’ll show you what I changed when it’s done.",
+          "tall": true,
+          "before": [
+            {
+              "role": "user",
+              "text": "Is the build green again?"
+            },
+            {
+              "role": "assistant",
+              "text": "Yes. It was a flaky test, so I made it wait for the page to load."
+            }
+          ]
         }
       ],
-      "keyboard": "Tab to a row, Enter opens it; Tab to Keep or Undo. Focusing Undo shows its preview, and Keep moves focus to the next row",
-      "reducedMotion": "Respected: no arrival, no rolling count, and the wall tile holds still",
+      "keyboard": "Tab to a change, Enter opens it; Tab to Keep or Undo. Focusing Undo shows its preview, and Keep moves focus to the next change",
+      "reducedMotion": "Respected: goes straight to the review, nothing rolls or slides, and the wall tile holds still",
       "free": true,
       "license": "MIT",
       "author": "Aravindh Nagarajan",
@@ -5537,13 +5548,18 @@
           "type": "registry:component"
         },
         {
-          "source": "blocks/rundown/ChangePanel.tsx",
-          "target": "components/rundown/ChangePanel.tsx",
+          "source": "blocks/rundown/Timeline.tsx",
+          "target": "components/rundown/Timeline.tsx",
           "type": "registry:component"
         },
         {
-          "source": "blocks/rundown/Row.tsx",
-          "target": "components/rundown/Row.tsx",
+          "source": "blocks/rundown/Ticker.tsx",
+          "target": "components/rundown/Ticker.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/rundown/ChangePanel.tsx",
+          "target": "components/rundown/ChangePanel.tsx",
           "type": "registry:component"
         },
         {
@@ -5552,8 +5568,13 @@
           "type": "registry:component"
         },
         {
-          "source": "blocks/rundown/Count.tsx",
-          "target": "components/rundown/Count.tsx",
+          "source": "blocks/rundown/Fold.tsx",
+          "target": "components/rundown/Fold.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/rundown/Roll.tsx",
+          "target": "components/rundown/Roll.tsx",
           "type": "registry:component"
         },
         {
@@ -5624,13 +5645,34 @@
           }
         },
         {
+          "name": "variant",
+          "type": "\"timeline\" | \"ticker\"",
+          "default": "timeline",
+          "description": "Every change on one line, or a pill with one decision at a time.",
+          "control": {
+            "kind": "switch",
+            "label": "Style",
+            "stage": true,
+            "options": [
+              {
+                "value": "timeline",
+                "label": "Timeline"
+              },
+              {
+                "value": "ticker",
+                "label": "Ticker"
+              }
+            ]
+          }
+        },
+        {
           "name": "intro",
           "type": "boolean",
           "default": true,
-          "description": "Show the routine changes for a moment before they fold away.",
+          "description": "Demo: play the run that leads up to the review.",
           "control": {
             "kind": "switch",
-            "label": "Arrival",
+            "label": "Run first",
             "options": [
               {
                 "value": false,

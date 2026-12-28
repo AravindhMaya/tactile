@@ -1,6 +1,13 @@
-import type { Change, Routine } from "./types";
+import type { Change, Routine, Step } from "./types";
 
-export const TITLE = "Fixed the login timeout";
+export const TITLE = "Fixed the login bug";
+export const WORKING = "Fixing the login bug";
+
+export const STEPS: Step[] = [
+  { label: "Found the cause", time: "1.3s" },
+  { label: "Changed the session length", time: "1.3s" },
+  { label: "Ran the tests", time: "1.3s" },
+];
 
 /** A coding agent's finished run. */
 export const CHANGES: Change[] = [
@@ -11,6 +18,5 @@ export const CHANGES: Change[] = [
 
 export const ROUTINE: Routine = {
   count: 11,
-  summary: "Formatting, imports and tests",
   items: ["8 files formatted", "2 tests updated for the new session length", "1 unused import removed"],
 };

@@ -6,10 +6,14 @@ const PILL = `h-11 min-w-0 flex-auto cursor-pointer truncate rounded-full px-4 t
 export const ui = {
   primary: `${PILL} bg-(--r-ink) text-(--r-card)`,
   soft: `${PILL} bg-(--r-soft) hover:bg-(--r-line)`,
+  icon: `-mr-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-current/60 transition-colors hover:bg-(--r-soft) hover:text-(--r-ink) ${FOCUS}`,
   muted: "text-current/70",
-  // Inside the card's clipped edge, so the ring is drawn inwards.
-  row: "-outline-offset-2 outline-(--r-ink) focus-visible:outline-2",
+  row: "rounded-[12px] outline-offset-2 outline-(--r-ink) focus-visible:outline-2",
+  // The same lifted surface as AI running status, so one can follow the other.
+  card: "border border-(--r-line) bg-(--r-card) shadow-[0_10px_24px_-10px_light-dark(rgba(0,0,0,0.16),rgba(0,0,0,0.65)),0_1px_2px_light-dark(rgba(0,0,0,0.06),rgba(0,0,0,0.3))]",
 };
+
+export const EASE = "ease-[cubic-bezier(.2,.9,.25,1)] motion-reduce:transition-none";
 
 export const DONE = "#00b874";
 export const OLD = "light-dark(#b42318,#ff8a80)";

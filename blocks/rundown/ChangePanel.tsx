@@ -1,11 +1,13 @@
 import type { FocusEvent, PointerEvent } from "react";
 import { Diff } from "./Diff";
-import { evidence, undoLabel } from "./logic";
+import { undoLabel } from "./logic";
 import { ui } from "./styles";
 import type { Change } from "./types";
 
 interface Props {
   change: Change;
+  /** What was checked, assumed or undone. */
+  note: string;
   previewing: boolean;
   working: boolean;
   failed: boolean;
@@ -19,7 +21,7 @@ interface Props {
 }
 
 /** The proof for one change, and what to do about it. */
-export function ChangePanel({ change, previewing, working, failed, onPreview, onKeep, onUndo, onRedo, onAsk, onNext }: Props) {
+export function ChangePanel({ change, note, previewing, working, failed, onPreview, onKeep, onUndo, onRedo, onAsk, onNext }: Props) {
   const { status } = change;
   const undone = status === "undone";
   // One button, so focus stays on it as Undo turns into Redo.
@@ -31,12 +33,11 @@ export function ChangePanel({ change, previewing, working, failed, onPreview, on
     onFocus: (e: FocusEvent) => e.target.matches(":focus-visible") && onPreview(true),
     onBlur: () => onPreview(false),
   };
-  const text = evidence(change);
 
   return (
     <>
       <Diff before={change.before ?? []} after={change.after ?? []} state={undone ? "back" : previewing ? "lean" : "now"} />
-      {text && <p className={`m-0 text-[13px] leading-snug [overflow-wrap:anywhere] ${ui.muted}`}>{text}</p>}
+      {note && <p className={`m-0 text-[13px] leading-snug [overflow-wrap:anywhere] ${ui.muted}`}>{note}</p>}
       <p role="alert" className={failed ? "m-0 mt-1.5 text-[13px] font-medium" : "sr-only"}>
         {failed ? "That didn’t work. Check before you try again." : ""}
       </p>
