@@ -30,3 +30,14 @@ test("handoff: a phone stacks the helpers", async ({ page }) => {
   await expect(main.locator("[data-layout]")).toHaveAttribute("data-layout", "stacked");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test("handoff: more helpers can be added under the preview, and finished ones fold", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 360, height: 800 });
+  const main = await open(page, "handoff");
+  const rows = main.getByRole("list", { name: "Helpers" }).getByRole("listitem");
+  await main.getByRole("group", { name: "Helpers" }).getByRole("button", { name: "7" }).click();
+  await expect(rows).toHaveCount(7);
+  await expect(main.getByRole("button", { name: /\d done.*tap to show/ })).toBeVisible({ timeout: 30_000 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { amount, clean, line, settled, summary, handed } from "./logic.ts";
+import { amount, clean, line, settled, summary, handed, arrange } from "./logic.ts";
 import { add, answer, begin, redirect, retry, step, stop, type Run } from "./sim.ts";
 import { STORIES } from "./stories.ts";
 import type { Helper } from "./types.ts";
@@ -86,6 +86,20 @@ test("the tag says what is coming, then that it arrived", () => {
   assert.equal(handed({ ...ux, status: "working" }, { ...pm, status: "done" }), `Got ${pm.name}’s scope`);
   // Carrying on without the other helper passes nothing over.
   assert.equal(handed({ ...ux, status: "working" }, { ...pm, status: "stopped" }), undefined);
+});
+
+test("a small group keeps its order, a crowd leads with whoever wants something", () => {
+  const few = [h("a", "done"), h("b", "done"), h("c", "needs-you")];
+  assert.deepEqual(arrange(few), { open: few, folded: [] });
+  const many = [h("a", "done"), h("b", "working"), h("c", "failed"), h("d", "done"), h("e", "waiting"), h("f", "needs-you")];
+  const { open, folded } = arrange(many);
+  assert.deepEqual(open.map((x) => x.id), ["f", "c", "b", "e"]);
+  assert.deepEqual(folded.map((x) => x.id), ["a", "d"]);
+});
+
+test("a crowd with one finished helper does not fold it", () => {
+  const many = ["a", "b", "c", "d", "e", "f"].map((id) => h(id, id === "a" ? "done" : "working"));
+  assert.equal(arrange(many).folded.length, 0);
 });
 
 test("a helper is added once", () => {

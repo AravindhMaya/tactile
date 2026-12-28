@@ -49,13 +49,19 @@ A finished helper shows a green check in place of its dot.
 
 ## Work passed between helpers
 
-Set `waitingOn` to another helper's name, and `handover` to what it needs. The card shows a tag in that helper's colour: "After PM’s scope", then "Got PM’s scope" once it has started. There is nothing to press.
+Set `waitingOn` to another helper's name, and `handover` to what it needs. The card shows a tag: "After PM’s scope", then "Got PM’s scope" once it has started. There is nothing to press.
+
+## Colour
+
+Each helper has its own colour for its dot and progress. Only the helper that needs you, or the one you opened, has its card tinted in that colour. Red is kept for failure.
 
 ## Helper states
 
 `queued`, `waiting` (with `waitingOn`), `working` (with `detail` and `progress` from 0 to 1), `needs-you`, `failed`, `stopped` and `done` (with `result`).
 
 ## Layout
+
+From six helpers on, those that need you or have failed move to the top, and the finished ones fold into one "2 done" row that opens on press.
 
 Up to three helpers stand side by side and four make a square. In a space under 340px, or with five or more, they stack as rows.
 

@@ -1,13 +1,14 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useId, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Fork from "@/blocks/fork/Fork";
 import { Failure } from "./Failure";
+import { DoneRow } from "./DoneRow";
 import { HelperCard } from "./HelperCard";
-import { clean, handed, summary } from "./logic";
+import { arrange, clean, handed, summary } from "./logic";
 import { Report } from "./Report";
-import { ASK_TEXT, FAIL_TEXT, hueAt, tokens, ui } from "./styles";
+import { FAIL_TEXT, MARK, hueAt, mark, tokens, ui } from "./styles";
 import type { Helper } from "./types";
 import { useAutoClose } from "./useAutoClose";
 import { joinedRadius, useSplit } from "./useSplit";
@@ -75,18 +76,27 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
   const broken = helpers.find((h) => h.id === openId && fixable(h));
   const shown = asker ?? read ?? broken;
   const reportId = useId();
-  const tagFor = (h: Helper) => {
-    const i = helpers.findIndex((o) => o.name === h.waitingOn);
-    const text = handed(h, helpers[i]);
-    return text ? { text, hue: hueAt(i) } : undefined;
+  const [unfolded, setUnfolded] = useState(false);
+  const { open, folded } = arrange(helpers);
+  // An open report keeps its card in view, even if that card has just been set aside.
+  const showDone = unfolded || folded.some((h) => h.id === openId);
+  const listed = showDone ? [...open, ...folded] : open;
+  const faded = `transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-40" : ""}`;
+  // Folding the finished ones away also closes a report that was open among them.
+  const fold = () => {
+    setUnfolded(!showDone);
+    if (read && folded.includes(read)) setOpenId("");
   };
+  const tagFor = (h: Helper) => handed(h, helpers.find((o) => o.name === h.waitingOn));
   const away = useAutoClose(Boolean(read), root, () => setOpenId(""));
   // The question leaves once answered, so focus moves back to the group rather than being lost.
   const close = () => {
     setOpenId("");
     root.current?.focus({ preventScroll: true });
   };
-  const toneColor = status.tone === "ask" ? ASK_TEXT : status.tone === "fail" ? FAIL_TEXT : undefined;
+  const toneColor = status.tone === "fail" ? FAIL_TEXT : undefined;
+  // The line at the top is marked in the colour of the helper it names.
+  const caller = status.tone === "ask" ? helpers.findIndex((h) => h.status === "needs-you") : -1;
 
   return (
     <div ref={root} tabIndex={-1} {...away} onKeyDown={(e) => e.key === "Escape" && (read || broken) && close()} style={tokens(fill)} data-theme={fill} data-layout={beside ? "beside" : "stacked"} data-phase={phase} className={`relative flex w-full min-w-0 flex-col gap-2 text-(--h-ink) outline-none ${className}`}>
@@ -94,19 +104,24 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
       <span aria-hidden="true" className={`absolute top-0 rounded-[22px] transition-[height,left,right] duration-[450ms] ease-in-out motion-reduce:transition-none ${ui.card}`} style={phase === "open" ? { left: -6, right: -6, height: "calc(100% + 6px)" } : { left: 0, right: 0, height: headHeight || 60 }} />
       <div ref={head} className="relative px-4 py-3">
         <p className="m-0 truncate text-sm font-semibold">{title}</p>
-        <p role="status" className={`m-0 text-xs ${toneColor ? "font-medium" : ui.muted}`} style={toneColor ? { color: toneColor } : undefined}>
-          {status.text}
+        <p role="status" className={`m-0 text-xs ${caller >= 0 ? "mt-1" : toneColor ? "font-medium" : ui.muted}`} style={toneColor ? { color: toneColor } : undefined}>
+          {caller < 0 ? status.text : <span className={`inline-block ${MARK}`} style={mark(hueAt(caller))}>{status.text}</span>}
         </p>
       </div>
       <ul
         aria-label="Helpers"
         className={`relative m-0 grid list-none p-0 transition-[gap,opacity] duration-[400ms] motion-reduce:transition-none ${phase === "apart" ? "gap-2" : "gap-0"} ${phase === "closed" ? "opacity-0" : phase === "open" ? "delay-300" : ""} ${columns === 3 ? "grid-cols-3" : columns === 2 ? "grid-cols-2" : "grid-cols-1"}`}
       >
-        {helpers.map((h, i) => (
-          <li key={h.id} className={`min-w-0 transition-opacity duration-300 motion-reduce:transition-none ${shown && shown.id !== h.id ? "opacity-40" : ""}`}>
-            <HelperCard helper={h} hue={hueAt(i)} column={beside} tag={tagFor(h)} expanded={shown?.id === h.id} onOpen={askable(h) || readable(h) || fixable(h) ? () => setOpenId((id) => (id === h.id ? "" : h.id)) : undefined} joined={phase === "apart" ? undefined : joinedRadius(i, helpers.length, columns)} />
-          </li>
+        {/* Colour follows the order sent, so a card keeps its own when the list reorders. */}
+        {listed.map((h, at) => (
+            <Fragment key={h.id}>
+              {at === open.length && <DoneRow count={folded.length} open onToggle={fold} className={faded} />}
+              <li className={`min-w-0 transition-opacity duration-300 motion-reduce:transition-none ${shown && shown.id !== h.id ? "opacity-40" : ""}`}>
+                <HelperCard helper={h} hue={hueAt(helpers.indexOf(h))} column={beside} tag={tagFor(h)} expanded={shown?.id === h.id} onOpen={askable(h) || readable(h) || fixable(h) ? () => setOpenId((id) => (id === h.id ? "" : h.id)) : undefined} joined={phase === "apart" ? undefined : joinedRadius(at, listed.length, columns)} />
+              </li>
+            </Fragment>
         ))}
+        {!showDone && folded.length > 0 && <DoneRow count={folded.length} open={false} onToggle={fold} className={faded} />}
       </ul>
       {/* The question of the helper you pressed. The others keep working. */}
       <AnimatePresence initial={false}>
@@ -175,7 +190,7 @@ export default function Handoff({ title, helpers: given, stacked, intro = true, 
             animate={{ height: "auto", opacity: 1, transition: { duration: 0.3 } }}
             exit={reduced ? undefined : { height: 0, opacity: 0, transition: { duration: 0.2 } }}
           >
-            <Report id={reportId} helper={read} hue={hueAt(helpers.indexOf(read))} />
+            <Report id={reportId} helper={read} />
           </motion.div>
         )}
       </AnimatePresence>
