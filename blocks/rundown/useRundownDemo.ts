@@ -13,9 +13,10 @@ interface Shot {
 }
 
 const STEP = 1300;
-/** What the wall tile plays, once the steps are done. */
+/** What the wall tile plays. It begins and ends with everything closed, so the loop has no jump. */
 const SHOTS: Shot[] = [
-  { after: 3200, open: "session", preview: "session" },
+  { after: 1200, open: "session" },
+  { after: 2200, open: "session", preview: "session" },
   { after: 1700, open: "session", set: ["session", "undone"] },
   { after: 2200, open: "helper" },
   { after: 1500, open: "column", set: ["helper", "kept"] },
@@ -58,6 +59,6 @@ export function useRundownDemo({ work, autoplay }: { work: boolean; autoplay: bo
   }, [autoplay, finished, shot, mark, restart]);
 
   const steps: Step[] = STEPS.map((s, i) => ({ ...s, status: finished || i < step ? "done" : i === step ? "running" : "waiting" }));
-  const now = autoplay && shot > 0 ? SHOTS[shot - 1] : undefined;
+  const now = !autoplay ? undefined : shot > 0 ? SHOTS[shot - 1] : { open: null, preview: undefined };
   return { changes, steps, finished, round, mark, restart, openId: now?.open, previewId: now?.preview };
 }

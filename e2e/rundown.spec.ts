@@ -14,6 +14,14 @@ test("rundown: the run finishes, then the review takes its place", async ({ page
   await expect(block).toHaveAttribute("data-phase", "work");
 });
 
+test("rundown: the wall tile starts at the review, not the run", async ({ page }) => {
+  await page.goto("/");
+  const tile = page.locator('[data-variant="timeline"][data-phase]');
+  await expect(tile).toHaveAttribute("data-phase", "review");
+  await expect(tile).toContainText("3 to review");
+  await expect(tile.locator('[data-status="undone"]')).toHaveCount(1, { timeout: 10_000 });
+});
+
 test("rundown timeline: preview an undo, undo it, keep one, ask about one", async ({ page }) => {
   const main = await open(page, "rundown", "?intro=off");
   const block = card(main);
