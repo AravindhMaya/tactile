@@ -2440,6 +2440,396 @@
       }
     },
     {
+      "name": "Orb",
+      "slug": "orb",
+      "gesture": "Press",
+      "agentState": "Streaming",
+      "added": "2026-12-05",
+      "tile": {
+        "height": 360
+      },
+      "description": "An assistant orb you tune live: dots, glass, pearl, wave or ring.",
+      "longDescription": "A voice visualizer for idle, listening, thinking and speaking, in five forms. Pick the form, colours, glow and reactivity, then try your own microphone.",
+      "howItWorks": [
+        "Each state has a mood: a resting energy, how much the voice level adds, and how fast the colours sweep.",
+        "Energy rises quickly and falls slowly, so the shape follows speech without flicker at any frame rate.",
+        "Each form is one small canvas drawing: a dot mesh on a sphere, glass with rim ribbons, a pearl with a fold, a wave curtain, or a ring."
+      ],
+      "presets": [
+        {
+          "name": "Mesh",
+          "note": "A sphere of dots that ripples with the voice.",
+          "values": {
+            "form": "dots",
+            "thickness": 9,
+            "reactivity": 100,
+            "speed": 100,
+            "glow": 50,
+            "color1": "#7c5cff",
+            "color2": "#4cc2ff",
+            "color3": "#ff4fd0"
+          }
+        },
+        {
+          "name": "Bubble",
+          "note": "A clear bubble with silky ribbons on its rim.",
+          "values": {
+            "form": "glass",
+            "thickness": 9,
+            "reactivity": 100,
+            "speed": 100,
+            "glow": 40,
+            "color1": "#7c5cff",
+            "color2": "#4cc2ff",
+            "color3": "#ff4fd0"
+          }
+        },
+        {
+          "name": "Pearl",
+          "note": "A soft sphere with a bright fold.",
+          "values": {
+            "form": "pearl",
+            "thickness": 9,
+            "reactivity": 100,
+            "speed": 100,
+            "glow": 40,
+            "color1": "#7c5cff",
+            "color2": "#4cc2ff",
+            "color3": "#ff4fd0"
+          }
+        },
+        {
+          "name": "Voice",
+          "note": "A waveform curtain inside glass.",
+          "values": {
+            "form": "wave",
+            "thickness": 9,
+            "reactivity": 120,
+            "speed": 100,
+            "glow": 50,
+            "color1": "#7c5cff",
+            "color2": "#4cc2ff",
+            "color3": "#ff4fd0"
+          }
+        },
+        {
+          "name": "Mono",
+          "note": "White dots on dark, like a point cloud.",
+          "values": {
+            "form": "dots",
+            "thickness": 9,
+            "reactivity": 100,
+            "speed": 100,
+            "glow": 30,
+            "color1": "#ffffff",
+            "color2": "#c9ceff",
+            "color3": "#8f98ff"
+          }
+        }
+      ],
+      "contexts": [],
+      "keyboard": "Tab to the pickers",
+      "reducedMotion": "Respected: one still frame per state",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "component": "OrbBlock",
+      "files": [
+        {
+          "source": "blocks/orb/OrbBlock.tsx",
+          "target": "components/orb/OrbBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/orb/Orb.tsx",
+          "target": "components/orb/Orb.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/orb/useMicLevel.ts",
+          "target": "components/orb/useMicLevel.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/orb/engine.ts",
+          "target": "components/orb/engine.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/orb/draw.ts",
+          "target": "components/orb/draw.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/orb/types.ts",
+          "target": "components/orb/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/orb/utils.ts",
+          "target": "components/orb/utils.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/orb/dots.ts",
+          "target": "components/orb/dots.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/orb/glass.ts",
+          "target": "components/orb/glass.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/orb/pearl.ts",
+          "target": "components/orb/pearl.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/orb/wave.ts",
+          "target": "components/orb/wave.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/orb/ring.ts",
+          "target": "components/orb/ring.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "form",
+          "type": "\"dots\" | \"glass\" | \"pearl\" | \"wave\" | \"ring\"",
+          "default": "dots",
+          "description": "Shape of the visualizer.",
+          "control": {
+            "kind": "switch",
+            "label": "Form",
+            "options": [
+              {
+                "value": "dots",
+                "label": "Dots"
+              },
+              {
+                "value": "glass",
+                "label": "Glass"
+              },
+              {
+                "value": "pearl",
+                "label": "Pearl"
+              },
+              {
+                "value": "wave",
+                "label": "Wave"
+              },
+              {
+                "value": "ring",
+                "label": "Ring"
+              }
+            ],
+            "section": "Shape"
+          }
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "default": 260,
+          "description": "Width and height in px. Shrinks to fit a narrow parent.",
+          "control": {
+            "kind": "level",
+            "label": "Size",
+            "min": 140,
+            "max": 360,
+            "unit": "px",
+            "section": "Shape"
+          }
+        },
+        {
+          "name": "thickness",
+          "type": "number",
+          "default": 9,
+          "description": "Ring weight, as a percent of the size.",
+          "control": {
+            "kind": "level",
+            "label": "Ring weight",
+            "min": 4,
+            "max": 16,
+            "unit": "%",
+            "section": "Shape",
+            "when": {
+              "form": "ring"
+            }
+          }
+        },
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "dark",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ],
+            "section": "Colour"
+          }
+        },
+        {
+          "name": "color1",
+          "type": "string",
+          "default": "#7c5cff",
+          "description": "First colour of the sweep.",
+          "control": {
+            "kind": "color",
+            "label": "First colour",
+            "section": "Colour"
+          }
+        },
+        {
+          "name": "color2",
+          "type": "string",
+          "default": "#4cc2ff",
+          "description": "Middle colour, also the glow.",
+          "control": {
+            "kind": "color",
+            "label": "Middle colour",
+            "section": "Colour"
+          }
+        },
+        {
+          "name": "color3",
+          "type": "string",
+          "default": "#ff4fd0",
+          "description": "Last colour of the sweep.",
+          "control": {
+            "kind": "color",
+            "label": "Last colour",
+            "section": "Colour"
+          }
+        },
+        {
+          "name": "reactivity",
+          "type": "number",
+          "default": 100,
+          "description": "How hard the voice level moves the shape.",
+          "control": {
+            "kind": "level",
+            "label": "Reactivity",
+            "min": 20,
+            "max": 160,
+            "unit": "%",
+            "step": 5,
+            "section": "Motion"
+          }
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "default": 100,
+          "description": "Time multiplier for all motion.",
+          "control": {
+            "kind": "level",
+            "label": "Speed",
+            "min": 25,
+            "max": 200,
+            "unit": "%",
+            "step": 5,
+            "section": "Motion"
+          }
+        },
+        {
+          "name": "glow",
+          "type": "number",
+          "default": 50,
+          "description": "Soft light around the shape.",
+          "control": {
+            "kind": "level",
+            "label": "Glow",
+            "min": 0,
+            "max": 100,
+            "unit": "%",
+            "group": "effects"
+          }
+        },
+        {
+          "name": "halo",
+          "type": "boolean",
+          "default": true,
+          "description": "Wide ambient light behind the shape.",
+          "control": {
+            "kind": "switch",
+            "label": "Halo",
+            "options": [
+              {
+                "value": true,
+                "label": "On"
+              },
+              {
+                "value": false,
+                "label": "Off"
+              }
+            ],
+            "group": "effects"
+          }
+        },
+        {
+          "name": "state",
+          "type": "\"idle\" | \"listening\" | \"thinking\" | \"speaking\"",
+          "default": "idle",
+          "description": "What the assistant is doing. Set it from your own app state."
+        },
+        {
+          "name": "level",
+          "type": "number | { current: number }",
+          "default": 0,
+          "description": "Voice level, 0 to 1. Pass a ref to update it every frame without re-rendering."
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+          "tactile-page": "#ffffff"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff",
+          "tactile-page": "#0f1011"
+        },
+        "theme": {
+          "color-tactile-page": "var(--tactile-page)",
+          "color-tactile-bg": "var(--tactile-bg)",
+          "color-tactile-ink": "var(--tactile-ink)",
+          "color-tactile-muted": "var(--tactile-muted)",
+          "color-tactile-card": "var(--tactile-card)",
+          "color-tactile-line": "var(--tactile-line)",
+          "color-tactile-soft": "var(--tactile-soft)"
+        }
+      }
+    },
+    {
       "name": "Voice Edge",
       "slug": "voice-edge",
       "gesture": "Press",

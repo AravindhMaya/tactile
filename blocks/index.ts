@@ -7,6 +7,7 @@ import Rewind from "./rewind/Rewind";
 import AgentGlyph from "./agent-glyph/AgentGlyph";
 import IconMorphBlock from "./icon-morph/IconMorphBlock";
 import Lookup from "./lookup/Lookup";
+import OrbBlock from "./orb/OrbBlock";
 import VoiceEdgeBlock from "./voice-edge/VoiceEdgeBlock";
 import ApprovalBarBlock from "./approval-bar/ApprovalBarBlock";
 import StatusReelBlock from "./status-reel/StatusReelBlock";
@@ -26,6 +27,7 @@ export const blockComponents: Record<string, ComponentType<any>> = {
   "agent-glyph": AgentGlyph,
   "icon-morph": IconMorphBlock,
   lookup: Lookup,
+  orb: OrbBlock,
   "voice-edge": VoiceEdgeBlock,
   "approval-bar": ApprovalBarBlock,
   "status-reel": StatusReelBlock,
