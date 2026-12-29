@@ -126,3 +126,25 @@ test("orb: the microphone starts listening, and a blocked one says so", async ({
   await press.click();
   await expect(page.getByText(/Microphone blocked/)).toBeVisible();
 });
+
+test("orb: a new look fades in, so no frame is empty", async ({ page }) => {
+  await open(page, "orb", "?state=listening");
+  await page.getByRole("combobox", { name: "Look" }).selectOption("silk");
+  for (let i = 0; i < 4; i++) expect((await orb(page).screenshot()).length).toBeGreaterThan(6000);
+});
+
+test("orb: the homepage tile plays the looks of Glow in turn, in one canvas", async ({ page }) => {
+  await page.goto("/");
+  const tile = page.locator("[data-tile=orb]");
+  await tile.scrollIntoViewIfNeeded();
+  for (const look of ["mesh", "threads", "silk", "curtain"]) await expect(tile.locator("[data-look]")).toHaveAttribute("data-look", look, { timeout: 8000 });
+  await expect(tile.locator("canvas")).toHaveCount(1);
+});
+
+test("orb: the homepage tile holds one look under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto("/");
+  await page.clock.runFor(12_000);
+  await expect(page.locator("[data-tile=orb] [data-look]")).toHaveAttribute("data-look", "mesh");
+});

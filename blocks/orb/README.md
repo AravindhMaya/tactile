@@ -78,6 +78,8 @@ Every number that shapes a look is a prop too. 1 is the designed amount for most
 - **Clay:** `press`, `lumps`, `stripes`, `shadow`.
 - **All:** `speed`, `reactivity`, `seed`, `saturation`, `warmth`, `contrast`.
 
+Changing `theme`, `look` or `pattern` fades from one to the other.
+
 Unknown themes, looks, states, colours and out-of-range numbers fall back instead of breaking the screen.
 
 ## How it works

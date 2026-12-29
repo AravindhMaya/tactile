@@ -4,7 +4,7 @@ import { FLAT, SHARED } from "./shaders";
 
 const BALL = /* glsl */ `${SHARED}
 varying vec2 at;
-uniform float pixels;
+uniform float pixels, shown;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 mat2 spin(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 `;
@@ -27,7 +27,7 @@ vec2 stir(vec2 p) {
 }
 float ballSize() { return .66 * (1. + .36 * small) * (1. + .012 * sin(time * 1.1) + .05 * voice * speak); }
 float edge() { return 3. / (pixels * ballSize()); }
-void show(vec3 c, float r) { float a = smoothstep(1. + edge(), 1. - edge(), r); gl_FragColor = vec4(clamp(c, 0., 1.) * a, a); }
+void show(vec3 c, float r) { float a = smoothstep(1. + edge(), 1. - edge(), r); gl_FragColor = vec4(clamp(c, 0., 1.) * a, a) * shown; }
 // Near-black would sink into a dark surface, so it is lifted there.
 void showTones(vec3 c, float r) { show(dark > .5 ? c + .2 * smoothstep(.22, .08, dot(c, vec3(.3, .6, .1))) : c, r); }
 `;
@@ -121,7 +121,7 @@ void main() {
   vec4 ground = vec4(0., 0., 0., min(1., exp(-dot(g, g) * 1.5) * (dark > .5 ? .55 : .26) * shadow * (1. - small)));
   // Just past the edge the clay fades over about a pixel, so its outline stays smooth.
   float cover = hit ? 1. : smoothstep(2.2 / pixels, 0., near);
-  if (cover <= 0.) { gl_FragColor = ground; return; }
+  if (cover <= 0.) { gl_FragColor = ground * shown; return; }
 
   vec3 p = eye - vec3(0., 0., hit ? gone : nearAt);
   vec2 e = vec2(.004, 0.);
@@ -132,7 +132,7 @@ void main() {
   vec3 c = mix(colors[0], colors[1], smoothstep(.42, .58, .5 + .5 * sin(stripes * (p.y * 4.2 + 1.6 * sin(p.x * 2.6 + .8) + 1.2 * p.z) + seed)));
   c *= mix(colors[2] * .62, vec3(1.1), lamp * lamp * (3. - 2. * lamp));
   c += colors[3] * .16 * pow(1. - clamp(n.z, 0., 1.), 2.) * clamp(.3 - n.y, 0., 1.) + .05 * pow(lamp, 14.) + grit * .03;
-  gl_FragColor = mix(ground, vec4(clamp(c, 0., 1.), 1.), cover);
+  gl_FragColor = mix(ground, vec4(clamp(c, 0., 1.), 1.), cover) * shown;
 }`;
 
 export const SOLIDS = {

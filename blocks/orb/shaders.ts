@@ -99,15 +99,17 @@ void main() {
 
 const DOT = /* glsl */ `precision mediump float;
 varying vec4 tint;
+uniform float shown;
 void main() {
-  float a = smoothstep(.5, .28, length(gl_PointCoord - .5)) * tint.a;
+  float a = smoothstep(.5, .28, length(gl_PointCoord - .5)) * tint.a * shown;
   gl_FragColor = vec4(tint.rgb * a, a);
 }`;
 
 const LINE = /* glsl */ `precision mediump float;
 varying vec4 tint;
+uniform float shown;
 void main() {
-  float a = clamp(tint.a, 0., 1.);
+  float a = clamp(tint.a, 0., 1.) * shown;
   gl_FragColor = vec4(tint.rgb * a, a);
 }`;
 
@@ -118,6 +120,8 @@ void main() { at = point.xy; gl_Position = vec4(point.xy, 0., 1.); }`;
 // Silk and Curtain add up light on a dark surface and layer ink on a light one.
 const GLASS = /* glsl */ `
 varying vec2 at;
+// 1, or less while this form fades into another.
+uniform float shown;
 vec3 light = vec3(0.), ink = vec3(0.);
 float cover = 0.;
 void add(vec3 c, float amount, float weight) { light += c * amount; ink += c * amount; cover += amount * weight; }
@@ -125,6 +129,7 @@ void finish() {
   light = 1. - exp(-light * 1.55);
   cover = clamp(cover, 0., 1.);
   gl_FragColor = dark > .5 ? vec4(light, max(light.r, max(light.g, light.b))) : vec4(ink / max(max(ink.r, max(ink.g, ink.b)), .001) * .82 * cover, cover);
+  gl_FragColor *= shown;
 }
 float hair(float away, float width) { float l = width / (abs(away) + width); return l * l; }
 `;

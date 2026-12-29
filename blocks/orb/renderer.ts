@@ -7,16 +7,24 @@ import { PROGRAMS } from "./shaders";
 import { SOLIDS } from "./solids";
 import { SCREEN, meshPoints, noise, swarmPoints, threadPoints } from "./shapes";
 
-export interface Picture {
+/** One form of the orb. Two overlap while one fades into the other. */
+export interface Form {
   theme: OrbTheme;
   kind: OrbKind;
+  colors?: OrbColors;
+}
+
+export interface Picture {
+  form: Form;
+  /** The form that is leaving, and how far the new one has arrived, 0 to 1. */
+  leaving?: Form | null;
+  arrived: number;
   /** Width of the canvas, in device pixels. */
   pixels: number;
   /** Width on the page, in CSS pixels. */
   size: number;
   dark: boolean;
   bloom: boolean;
-  colors?: OrbColors;
   settings: OrbSettings;
   motion: Motion;
 }
@@ -67,38 +75,47 @@ export function createRenderer(gl: WebGLRenderingContext) {
     return scene;
   }
 
+  /** Draws one form, `shown` from 0 to 1, over what is already there. */
+  function layer({ theme, kind, colors }: Form, shown: number, { pixels, size, dark, settings, motion }: Picture): boolean {
+    const amount = amountFor(kind, size, settings);
+    const scene = sceneFor(kind, amount);
+    if (!scene) return false;
+
+    // Light adds up on a dark surface. Ink on a light one, and the solid themes, cover what is behind them.
+    gl.blendFunc(gl.ONE, theme === "glow" && dark ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(scene.program.handle);
+
+    // Fewer dots are drawn larger, so a small orb stays as solid as a big one.
+    const spread = kind === "mesh" ? Math.min(settings.density, START_ROWS) / amount : kind === "swarm" ? Math.sqrt(Math.min(settings.particles, START_PARTICLES) / amount) : 1;
+    const dotSize = settings.dotSize * Math.max(1, spread);
+    const values: Record<string, number> = { ...settings, ...motion, dotSize, pixels, shown, small: smallness(size), dark: +dark };
+    for (const [name, at] of scene.program.uniforms) {
+      if (name === "colors") gl.uniform3fv(at, gradeColors(theme, colors, settings, dark).flat());
+      else gl.uniform1f(at, values[name] ?? 0);
+    }
+    readPoints(gl, 0, scene.points);
+    if (scene.random) readPoints(gl, scene.randomSlot, scene.random);
+    gl.drawArrays(kind === "threads" ? gl.LINES : kind === "mesh" || kind === "swarm" ? gl.POINTS : gl.TRIANGLES, 0, scene.count);
+    if (scene.random) gl.disableVertexAttribArray(scene.randomSlot);
+    return true;
+  }
+
   return {
     draw(picture: Picture): boolean {
-      const { theme, kind, pixels, dark, settings, motion } = picture;
-      const amount = amountFor(kind, picture.size, settings);
-      const scene = sceneFor(kind, amount);
-      if (!scene) return false;
-
+      const { form, leaving, arrived, pixels, dark, settings, motion } = picture;
       gl.viewport(0, 0, pixels, pixels);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);
-      // Light adds up on a dark surface. Ink on a light one, and the solid themes, cover what is behind them.
-      const shines = theme === "glow";
-      gl.blendFunc(gl.ONE, shines && dark ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(scene.program.handle);
+      if (leaving && !layer(leaving, 1 - arrived, picture)) return false;
+      if (!layer(form, leaving ? arrived : 1, picture)) return false;
 
-      // Fewer dots are drawn larger, so a small orb stays as solid as a big one.
-      const spread = kind === "mesh" ? Math.min(settings.density, START_ROWS) / amount : kind === "swarm" ? Math.sqrt(Math.min(settings.particles, START_PARTICLES) / amount) : 1;
-      const dotSize = settings.dotSize * Math.max(1, spread);
-      const values: Record<string, number> = { ...settings, ...motion, dotSize, pixels, small: smallness(picture.size), dark: +dark };
-      for (const [name, at] of scene.program.uniforms) {
-        if (name === "colors") gl.uniform3fv(at, gradeColors(theme, picture.colors, settings, dark).flat());
-        else gl.uniform1f(at, values[name] ?? 0);
-      }
-      readPoints(gl, 0, scene.points);
-      if (scene.random) readPoints(gl, scene.randomSlot, scene.random);
-      gl.drawArrays(kind === "threads" ? gl.LINES : kind === "mesh" || kind === "swarm" ? gl.POINTS : gl.TRIANGLES, 0, scene.count);
-      if (scene.random) gl.disableVertexAttribArray(scene.randomSlot);
-
-      if (shines && picture.bloom && settings.glow > 0) {
+      // The glow follows whichever form shines, so it fades with it.
+      const shine = leaving ? (form.theme === "glow" ? arrived : 0) + (leaving.theme === "glow" ? 1 - arrived : 0) : +(form.theme === "glow");
+      if (shine > 0 && picture.bloom && settings.glow > 0) {
         bloom ??= createBloom(gl);
-        bloom?.draw(pixels, settings.glow * (1.1 + 2.2 * motion.voice + 0.5 * motion.think), dark);
+        gl.blendFunc(gl.ONE, dark ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+        bloom?.draw(pixels, shine * settings.glow * (1.1 + 2.2 * motion.voice + 0.5 * motion.think), dark);
       }
       return true;
     },

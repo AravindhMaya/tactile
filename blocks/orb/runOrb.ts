@@ -1,5 +1,5 @@
 import { QUALITY, advance, newMotion, nextQuality, stillMotion, toState, type OrbState } from "./motion";
-import { createRenderer } from "./renderer";
+import { createRenderer, type Form } from "./renderer";
 import { resolveSettings, toKind, toTheme, type OrbColors, type OrbLook, type OrbPattern, type OrbSettings, type OrbTheme } from "./settings";
 
 export interface OrbInput extends Partial<OrbSettings> {
@@ -16,6 +16,9 @@ export interface OrbInput extends Partial<OrbSettings> {
 
 /** Frames measured before deciding whether the device keeps up. */
 const SAMPLE = 45;
+
+/** How long one look or theme takes to fade into another, in seconds. */
+const FADE = 0.8;
 
 /** Light text means a dark surface. */
 function onDark(el: HTMLElement): boolean {
@@ -44,6 +47,9 @@ export function runOrb(el: HTMLCanvasElement, read: () => OrbInput, onFail: () =
   let slow = { frames: 0, ms: 0 };
   let dark = true;
   let looked = -Infinity;
+  let form: Form | null = null;
+  let leaving: Form | null = null;
+  let arrived = 1;
 
   function draw(now: number) {
     const size = el.clientWidth;
@@ -60,10 +66,16 @@ export function runOrb(el: HTMLCanvasElement, read: () => OrbInput, onFail: () =
       looked = now;
     }
     const theme = toTheme(input.theme);
+    const next: Form = { theme, kind: toKind(theme, input.look, input.pattern), colors: input.colors };
+    if (form && form.kind !== next.kind && !calm.matches) {
+      leaving = form;
+      arrived = 0;
+    }
+    form = next;
+    if (arrived >= 1) leaving = null;
     const drawn = renderer.draw({
-      theme, kind: toKind(theme, input.look, input.pattern), pixels, size, bloom: step.bloom,
+      form, leaving, arrived: arrived * arrived * (3 - 2 * arrived), pixels, size, bloom: step.bloom,
       dark: input.dark ?? dark,
-      colors: input.colors,
       settings: resolveSettings(input),
       motion: calm.matches ? stillMotion(toState(input.state)) : motion,
     });
@@ -81,7 +93,9 @@ export function runOrb(el: HTMLCanvasElement, read: () => OrbInput, onFail: () =
     const { speed, reactivity } = resolveSettings(input);
     const level = typeof input.level === "object" ? input.level?.current : input.level;
     // A tab that slept must not jump, so one step is capped.
-    advance(motion, toState(input.state), level, Math.min(0.05, ms / 1000), speed, reactivity);
+    const dt = Math.min(0.05, ms / 1000);
+    advance(motion, toState(input.state), level, dt, speed, reactivity);
+    arrived = Math.min(1, arrived + dt / FADE);
     if (ms < 250) slow = { frames: slow.frames + 1, ms: slow.ms + ms };
     if (slow.frames === SAMPLE) {
       quality = nextQuality(quality, slow.ms / SAMPLE);
@@ -99,7 +113,10 @@ export function runOrb(el: HTMLCanvasElement, read: () => OrbInput, onFail: () =
   function settle() {
     rest();
     looked = -Infinity;
-    if (calm.matches) return draw(performance.now());
+    if (calm.matches) {
+      arrived = 1;
+      return draw(performance.now());
+    }
     if (!visible) return;
     last = performance.now();
     slow = { frames: 0, ms: 0 };

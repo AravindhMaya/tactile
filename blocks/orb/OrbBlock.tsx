@@ -3,7 +3,7 @@
 import { Mic, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import Orb, { type OrbProps, type OrbState } from "./Orb";
-import { pickColors, toTheme } from "./settings";
+import { THEMES, pickColors, toTheme, type OrbLook } from "./settings";
 import { useAudioLevel } from "./useAudioLevel";
 
 interface Props extends Omit<OrbProps, "state" | "level" | "colors" | "dark"> {
@@ -14,7 +14,7 @@ interface Props extends Omit<OrbProps, "state" | "level" | "colors" | "dark"> {
   color3?: string;
   color4?: string;
   fill?: "light" | "dark";
-  /** The orb and its state, without the microphone. */
+  /** The homepage tile: plays the looks of Glow in turn, without the microphone. */
   compact?: boolean;
   /** A small orb and its state in one row, for a chat. */
   inline?: boolean;
@@ -30,29 +30,35 @@ const TURN: { state: OrbState; ms: number; word: string; line: string }[] = [
   { state: "idle", ms: 2200, word: "Ready", line: "Anything else?" },
 ];
 
-/** Walks through the turn. Under reduced motion it stays on the first part. */
-function useTurn(playing: boolean) {
+/** Walks through the turn, counting the steps. Under reduced motion it stays on the first. */
+function useTurn(playing: boolean, turn: typeof TURN) {
   const [step, setStep] = useState(0);
   useEffect(() => {
     if (!playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setTimeout(() => setStep((n) => (n + 1) % TURN.length), TURN[step]!.ms);
+    const id = window.setTimeout(() => setStep((n) => n + 1), turn[step % turn.length]!.ms);
     return () => window.clearTimeout(id);
-  }, [playing, step]);
-  return TURN[step]!;
+  }, [playing, step, turn]);
+  return step;
 }
+
+/** The tile leaves out idle, the shortest part. Three states and five looks then meet in every pairing. */
+const TILE_TURN = TURN.slice(0, 3);
+const TILE_LOOKS = THEMES.glow.kinds as OrbLook[];
 
 /** The demo: a pretend conversation, or your own microphone. */
 export default function OrbBlock({ state = "auto", fill = "dark", compact = false, inline = false, call = false, color1 = "", color2 = "", color3 = "", color4 = "", size, className = "", ...look }: Props) {
   const mic = useAudioLevel();
   const { stop } = mic;
-  const turn = useTurn(state === "auto" && !mic.active);
-  const now = mic.active ? TURN[0]! : (TURN.find((t) => t.state === state) ?? turn);
+  const turn = compact ? TILE_TURN : TURN;
+  const step = useTurn(state === "auto" && !mic.active, turn);
+  const now = mic.active ? TURN[0]! : (TURN.find((t) => t.state === state) ?? turn[step % turn.length]!);
   const colors = pickColors(toTheme(look.theme), [color1, color2, color3, color4]);
 
   // Picking another state hands the orb back to the demo.
   useEffect(() => stop(), [state, stop]);
 
-  const orb = { ...look, state: now.state, colors, dark: fill === "dark", level: mic.active ? mic.level : undefined };
+  // The look changes together with the state, so the tile has one calm beat and not two.
+  const orb = { ...look, ...(compact && toTheme(look.theme) === "glow" ? { look: TILE_LOOKS[step % TILE_LOOKS.length] } : {}), state: now.state, colors, dark: fill === "dark", level: mic.active ? mic.level : undefined };
   if (inline)
     return (
       <div data-theme={fill} className={`flex items-center gap-3 text-tactile-ink ${className}`}>
