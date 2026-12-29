@@ -12,7 +12,7 @@ type Placement = { section?: string; when?: Record<string, PropValue | PropValue
 export const onStage = (p: BlockProp) => p.control?.kind === "switch" && p.control.stage === true;
 
 export type Control = Placement & (
-  | { kind: "switch"; label: string; group?: "effects"; stage?: boolean; options: { value: PropValue; label: string }[] }
+  | { kind: "switch"; label: string; group?: "effects"; stage?: boolean; /** Sits at the top of the panel, before the presets: the choice the rest depends on. */ lead?: boolean; options: { value: PropValue; label: string; /** Other props this choice brings with it, such as its own colours. */ set?: Record<string, PropValue> }[] }
   | { kind: "level"; label: string; group?: "effects"; min: number; max: number; unit: string; step?: number; /** The range Shuffle picks from. Left out: Shuffle leaves it alone. */ shuffle?: [number, number] }
   | { kind: "color"; label: string; group?: "effects" }
 );
@@ -35,6 +35,8 @@ export interface Preset {
   name: string;
   note: string;
   values: Record<string, PropValue>;
+  /** Offered only with these values, as for a control. */
+  when?: Placement["when"];
 }
 
 export interface ContextScene {
@@ -130,9 +132,12 @@ export function tunableProps(block: Block): (BlockProp & { control: Control })[]
   return block.props.filter((p): p is BlockProp & { control: Control } => Boolean(p.control));
 }
 
-/** Whether the current values show this control: some only apply to one look or form. */
-export const isShown = (p: { control: Control }, values: Values) =>
-  Object.entries(p.control.when ?? {}).every(([k, v]) => (Array.isArray(v) ? v.includes(values[k] as never) : values[k] === v));
+/** Whether the current values meet a condition: some controls and presets only apply to one look or form. */
+export const fits = (when: Placement["when"], values: Values) =>
+  Object.entries(when ?? {}).every(([k, v]) => (Array.isArray(v) ? v.includes(values[k] as never) : values[k] === v));
+
+export const isShown = (p: { control: Control }, values: Values) => fits(p.control.when, values);
+export const shownPresets = (block: Block, values: Values) => block.presets.filter((preset) => fits(preset.when, values));
 
 /** New values for the controls on show, within the range each one allows, plus the colours of one of the presets. Null if the block has none. */
 export function shuffleValues(block: Block, values: Values, random: () => number = Math.random): Values | null {
@@ -144,7 +149,8 @@ export function shuffleValues(block: Block, values: Values, random: () => number
     next[name] = +(Math.round((low + random() * (high - low)) / step) * step).toFixed(2);
   }
   if (Object.keys(next).length === 0) return null;
-  const preset = block.presets[Math.floor(random() * block.presets.length)];
+  const presets = shownPresets(block, values);
+  const preset = presets[Math.floor(random() * presets.length)];
   for (const p of tunableProps(block)) if (p.control.kind === "color" && preset?.values[p.name] !== undefined) next[p.name] = preset.values[p.name]!;
   return next;
 }
@@ -178,7 +184,9 @@ export function valuesFromParams(block: Block, params: URLSearchParams): Values 
     const raw = params.get(prop.name);
     if (raw === null) continue;
     const v = decode(prop, raw);
-    if (v !== undefined) values[prop.name] = v;
+    if (v === undefined) continue;
+    if (prop.control.kind === "switch") Object.assign(values, prop.control.options.find((o) => o.value === v)?.set);
+    values[prop.name] = v;
   }
   return values;
 }

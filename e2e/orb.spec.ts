@@ -3,37 +3,63 @@ import { expect, open, test } from "./helpers";
 
 const orb = (page: Page) => page.getByRole("region", { name: "Orb preview" }).getByRole("img", { name: /^Assistant/ });
 
-for (const look of ["mesh", "threads", "silk", "curtain", "swarm"]) {
-  test(`orb: ${look} paints a picture and moves`, async ({ page }) => {
-    await open(page, "orb", `?look=${look}&state=speaking`);
+const FORMS = [
+  ...["mesh", "threads", "silk", "curtain", "swarm"].map((look) => ["glow", `look=${look}`]),
+  ...["drift", "fold", "tide"].map((pattern) => ["plain", `pattern=${pattern}`]),
+  ["gradient", ""],
+  ["clay", ""],
+];
+for (const [theme, form] of FORMS) {
+  test(`orb: ${theme} ${form} paints a picture and moves`.replace("  ", " "), async ({ page }) => {
+    await open(page, "orb", `?theme=${theme}&${form}&state=speaking`);
     await expect(orb(page)).toHaveAttribute("data-state", "speaking");
     // A blank square squeezes to almost nothing. A drawn one doesn't.
     const first = await orb(page).screenshot();
-    expect(first.length).toBeGreaterThan(8000);
-    await page.waitForTimeout(400);
-    expect((await orb(page).screenshot()).equals(first)).toBe(false);
+    expect(first.length).toBeGreaterThan(6000);
+    await expect.poll(async () => (await orb(page).screenshot()).equals(first)).toBe(false);
   });
 }
 
 test("orb: stays round at every size, also the size a new canvas starts with", async ({ page }) => {
-  for (const size of [48, 300, 420]) {
+  for (const size of [24, 300, 420]) {
     await open(page, "orb", `?size=${size}`);
     await expect.poll(() => orb(page).evaluate((el) => (el as HTMLCanvasElement).width - (el as HTMLCanvasElement).height)).toBe(0);
   }
 });
 
-test("orb: the state switch drives it, and the controls follow the look", async ({ page }) => {
+test("orb: the state switch drives it, and the panel follows the theme and the look", async ({ page }) => {
   await open(page, "orb");
+  const theme = page.getByRole("group", { name: "Theme" });
+  const slider = (name: string) => page.locator("aside").getByLabel(name, { exact: true });
   await page.getByRole("group", { name: "State" }).getByRole("button", { name: "Thinking" }).click();
   await expect(orb(page)).toHaveAccessibleName("Assistant thinking");
-  await expect(page.getByRole("slider", { name: "Fold depth" })).toBeVisible();
-  await page.getByRole("group", { name: "Look" }).getByRole("button", { name: "Swarm" }).click();
-  await expect(page.getByRole("slider", { name: "Fold depth" })).toHaveCount(0);
-  await expect(page.getByRole("slider", { name: "Rings" })).toBeVisible();
+  await expect(slider("Fold depth")).toHaveCount(1);
+  await page.getByRole("combobox", { name: "Look" }).selectOption("swarm");
+  await expect(slider("Fold depth")).toHaveCount(0);
+  await expect(slider("Rings")).toHaveCount(1);
+  await theme.getByRole("button", { name: "Gradient" }).click();
+  await expect(page.getByRole("combobox", { name: "Look" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Coral" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Aurora" })).toHaveCount(0);
+  await theme.getByRole("button", { name: "Plain" }).click();
+  await expect(page.getByRole("group", { name: "Pattern" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Persimmon" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("orb: a link that only names the theme brings its colours", async ({ page }) => {
+  await open(page, "orb", "?theme=clay");
+  await expect(page.getByRole("button", { name: "Terracotta" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("orb: the switches fit one row each on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "orb");
+  for (const name of ["State", "Theme"]) expect((await page.getByRole("group", { name }).boundingBox())!.height).toBeLessThan(40);
 });
 
 test("orb: shuffle changes the settings and can be taken back", async ({ page }) => {
   await open(page, "orb", "?look=silk");
+  await page.locator("summary", { hasText: "Shape" }).click();
   const ribbons = page.getByRole("slider", { name: "Fold in" });
   const undo = page.getByRole("button", { name: "Undo shuffle" });
   await expect(undo).toBeDisabled();

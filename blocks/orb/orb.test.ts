@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { QUALITY, advance, ease, newMotion, nextQuality, standInVoice, stillMotion, toState } from "./motion.ts";
-import { LOOKS, SETTINGS, gradeColors, parseHex, resolveSettings, type SettingName } from "./settings.ts";
+import { amountFor, smallness } from "./fit.ts";
+import { SETTINGS, THEMES, gradeColors, parseHex, pickColors, resolveSettings, toKind, toTheme, type OrbKind, type OrbTheme, type SettingName } from "./settings.ts";
 import { meshPoints, noise, swarmPoints, threadPoints } from "./shapes.ts";
 
 const plain = { saturation: 1, warmth: 0, contrast: 1 };
@@ -16,18 +17,33 @@ test("settings: gaps are filled, bad values fall back, wild ones are pulled in",
   assert.equal(s.density, SETTINGS.density.start);
 });
 
-test("settings: the block page offers the same ranges, defaults and looks", () => {
+test("settings: the block page offers the same ranges and defaults, and shows each one for the right forms", () => {
+  type Control = { min: number; max: number; options?: { value: number }[]; when?: Record<string, string | string[]>; shuffle?: [number, number] };
   const { blocks } = JSON.parse(readFileSync(new URL("../../lib/registry.json", import.meta.url), "utf8"));
-  const props = blocks.find((b: { slug: string }) => b.slug === "orb").props as { name: string; default: number; control?: { min: number; max: number; when?: { look: string[] }; shuffle?: [number, number] } }[];
+  const props = blocks.find((b: { slug: string }) => b.slug === "orb").props as { name: string; default: number; control?: Control }[];
+  const fits = (when: Control["when"], values: Record<string, string>) => Object.entries(when ?? {}).every(([k, v]) => [v].flat().includes(values[k]!));
   for (const name of Object.keys(SETTINGS) as SettingName[]) {
-    const setting: { min: number; max: number; start: number; looks?: string[] } = SETTINGS[name];
-    const prop = props.find((p) => p.name === name);
-    assert.ok(prop?.control, `${name} has a control`);
-    assert.deepEqual([prop.control.min, prop.control.max, prop.default], [setting.min, setting.max, setting.start], name);
-    assert.deepEqual(prop.control.when?.look, setting.looks, name);
-    const [low, high] = prop.control.shuffle ?? [setting.min, setting.max];
-    assert.ok(low >= setting.min && high <= setting.max, `${name} shuffles inside its range`);
+    const { min, max, start, kinds }: { min: number; max: number; start: number; kinds?: OrbKind[] } = SETTINGS[name];
+    const { control, default: first } = props.find((p) => p.name === name) ?? {};
+    assert.ok(control, `${name} has a control`);
+    const [low, high] = control.options ? [control.options[0]!.value, control.options.at(-1)!.value] : [control.min, control.max];
+    assert.deepEqual([low, high, first], [min, max, start], name);
+    for (const theme of Object.keys(THEMES) as OrbTheme[])
+      for (const kind of THEMES[theme].kinds)
+        assert.equal(fits(control.when, { theme, look: kind, pattern: kind }), !kinds || kinds.includes(kind), `${name} on ${kind}`);
+    const [from, to] = control.shuffle ?? [min, max];
+    assert.ok(from >= min && to <= max, `${name} shuffles inside its range`);
   }
+});
+
+test("themes: each keeps its own forms, and anything unknown falls back", () => {
+  assert.equal(toTheme("nope"), "glow");
+  assert.equal(toTheme("toString"), "glow");
+  assert.equal(toKind("glow", "silk", "tide"), "silk");
+  assert.equal(toKind("plain", "silk", "tide"), "tide");
+  assert.equal(toKind("plain", "silk"), "drift");
+  assert.equal(toKind("clay", "silk", "tide"), "clay");
+  assert.deepEqual(pickColors("clay", ["#000", "red"]), ["#000", ...THEMES.clay.colors.slice(1)]);
 });
 
 test("colours: hex in both lengths, anything else is refused", () => {
@@ -38,17 +54,18 @@ test("colours: hex in both lengths, anything else is refused", () => {
 
 test("grading: neutral changes nothing, 0 saturation is grey, warmth moves red and blue apart", () => {
   const blue = ["#3366cc", "#3366cc", "#3366cc"] as [string, string, string];
-  gradeColors(blue, plain, true)[0]!.forEach((c, i) => assert.ok(Math.abs(c - parseHex("#3366cc")![i]!) < 1e-9));
-  const [r, g, b] = gradeColors(blue, { ...plain, saturation: 0 }, true)[0]!;
+  gradeColors("glow", blue, plain, true)[0]!.forEach((c, i) => assert.ok(Math.abs(c - parseHex("#3366cc")![i]!) < 1e-9));
+  const [r, g, b] = gradeColors("glow", blue, { ...plain, saturation: 0 }, true)[0]!;
   assert.ok(Math.abs(r - g) < 1e-9 && Math.abs(g - b) < 1e-9);
-  const warm = gradeColors(blue, { ...plain, warmth: 1 }, true)[0]!;
+  const warm = gradeColors("glow", blue, { ...plain, warmth: 1 }, true)[0]!;
   assert.ok(warm[0] > parseHex("#3366cc")![0] && warm[2] < parseHex("#3366cc")![2]);
 });
 
-test("grading: white is darkened on a light surface, so it can be seen", () => {
+test("grading: glowing white is darkened on a light surface, so it can be seen", () => {
   const white = ["#ffffff", "#ffffff", "#ffffff"] as [string, string, string];
-  assert.equal(gradeColors(white, plain, true)[0]![0], 1);
-  assert.ok(gradeColors(white, plain, false)[0]![0] < 0.7);
+  assert.equal(gradeColors("glow", white, plain, true)[0]![0], 1);
+  assert.ok(gradeColors("glow", white, plain, false)[0]![0] < 0.7);
+  assert.equal(gradeColors("plain", white, plain, false)[0]![0], 1, "a solid ball keeps its colour");
 });
 
 test("motion: the same second looks the same at 30 and 120 frames a second", () => {
@@ -122,5 +139,13 @@ test("shapes: a thousand particles already cover both halves of the sphere", () 
   for (let i = 1; i < some.length; i += 3) if (some[i]! > 0) up += 1;
   assert.ok(Math.abs(up - 500) < 30);
   assert.ok(noise(999).every((v) => v >= 0 && v < 1));
-  assert.equal(LOOKS.length, 5);
+});
+
+test("small orbs: fewer rows at every step down, never more than asked for", () => {
+  const rows = [24, 48, 96, 180, 300].map((size) => amountFor("mesh", size, { density: 104, particles: 7000 }));
+  assert.deepEqual([...rows].sort((a, b) => a - b), rows);
+  assert.ok(rows[0]! >= 10 && rows[0]! < 16);
+  assert.equal(amountFor("mesh", 640, { density: 50, particles: 1 }), 50);
+  assert.equal(amountFor("clay", 300, { density: 50, particles: 1 }), 0);
+  assert.deepEqual([24, 180, 640].map(smallness), [1, 0, 0]);
 });

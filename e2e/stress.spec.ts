@@ -61,6 +61,7 @@ const CASES = [
   "rundown-many",
   "rundown-fail",
   "orb-bad",
+  "orb-24",
   "orb-max",
   "orb-tiny",
   "orb-call",

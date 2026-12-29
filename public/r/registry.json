@@ -1276,7 +1276,7 @@
       "name": "orb",
       "type": "registry:block",
       "title": "Orb",
-      "description": "The face of a voice assistant. Five looks, each showing when it listens, thinks and speaks.",
+      "description": "The face of a voice assistant. Four themes, each showing when it listens, thinks and speaks.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "lucide-react"
@@ -1323,9 +1323,19 @@
           "target": "components/orb/shaders.ts"
         },
         {
+          "path": "registry/orb/solids.ts",
+          "type": "registry:lib",
+          "target": "components/orb/solids.ts"
+        },
+        {
           "path": "registry/orb/shapes.ts",
           "type": "registry:lib",
           "target": "components/orb/shapes.ts"
+        },
+        {
+          "path": "registry/orb/fit.ts",
+          "type": "registry:lib",
+          "target": "components/orb/fit.ts"
         },
         {
           "path": "registry/orb/bloom.ts",

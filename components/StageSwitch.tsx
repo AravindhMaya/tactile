@@ -24,7 +24,7 @@ export default function StageSwitch({
           type="button"
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`h-8 cursor-pointer rounded-full px-3.5 text-[13px] font-medium outline-offset-2 outline-tactile-ink transition-colors focus-visible:outline-2 ${
+          className={`h-8 cursor-pointer rounded-full px-3.5 max-[420px]:px-2 text-[13px] font-medium outline-offset-2 outline-tactile-ink transition-colors focus-visible:outline-2 ${
             o.value === value ? "bg-tactile-card text-tactile-ink" : "text-tactile-muted hover:text-tactile-ink"
           }`}
         >

@@ -1,11 +1,15 @@
 import { QUALITY, advance, newMotion, nextQuality, stillMotion, toState, type OrbState } from "./motion";
 import { createRenderer } from "./renderer";
-import { LOOKS, resolveSettings, type OrbColors, type OrbLook, type OrbSettings } from "./settings";
+import { resolveSettings, toKind, toTheme, type OrbColors, type OrbLook, type OrbPattern, type OrbSettings, type OrbTheme } from "./settings";
 
 export interface OrbInput extends Partial<OrbSettings> {
   state?: OrbState;
   level?: number | { readonly current: number };
+  theme?: OrbTheme;
+  /** Only in the Glow theme. */
   look?: OrbLook;
+  /** Only in the Plain theme. */
+  pattern?: OrbPattern;
   colors?: OrbColors;
   dark?: boolean;
 }
@@ -46,7 +50,8 @@ export function runOrb(el: HTMLCanvasElement, read: () => OrbInput, onFail: () =
     if (!size || gl!.isContextLost()) return;
     const input = read();
     const step = QUALITY[quality]!;
-    const pixels = Math.round(size * Math.min(window.devicePixelRatio || 1, step.ratio));
+    // An icon is cheap to draw, so it always gets every pixel of the screen.
+    const pixels = Math.round(size * Math.min(window.devicePixelRatio || 1, size <= 96 ? 3 : step.ratio));
     // Both sides: a new canvas is 300 by 150, so its width alone can already match.
     if (el.width !== pixels || el.height !== pixels) el.width = el.height = pixels;
     // The surface rarely changes, so its colour is read twice a second and not every frame.
@@ -54,9 +59,9 @@ export function runOrb(el: HTMLCanvasElement, read: () => OrbInput, onFail: () =
       dark = onDark(el);
       looked = now;
     }
-    const look = LOOKS.includes(input.look!) ? input.look! : "mesh";
+    const theme = toTheme(input.theme);
     const drawn = renderer.draw({
-      look, pixels, size, bloom: step.bloom,
+      theme, kind: toKind(theme, input.look, input.pattern), pixels, size, bloom: step.bloom,
       dark: input.dark ?? dark,
       colors: input.colors,
       settings: resolveSettings(input),

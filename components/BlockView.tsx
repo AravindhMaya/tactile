@@ -212,7 +212,7 @@ export default function BlockView({ slug }: { slug: string }) {
                             options={prop.control.options.map((o) => ({ value: String(o.value), label: o.label }))}
                             onChange={(raw) => {
                               const match = prop.control?.kind === "switch" && prop.control.options.find((o) => String(o.value) === raw);
-                              if (match) update({ [prop.name]: match.value });
+                              if (match) update({ ...match.set, [prop.name]: match.value });
                             }}
                           />
                         ) : null,

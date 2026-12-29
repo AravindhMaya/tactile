@@ -24,8 +24,15 @@ import Orb from "@/blocks/orb/Orb";
 import OrbBlock from "@/blocks/orb/OrbBlock";
 const long = "supercalifragilistic".repeat(15);
 const base = { icon: "code", title: long, meta: long, verb: "Run", risk: "low" } as const;
+/** Every form of the orb, to check one size at a time: a page can hold about 16. */
+const ORBS = [
+  { look: "mesh" }, { look: "threads" }, { look: "silk" }, { look: "curtain" }, { look: "swarm" },
+  { theme: "plain", pattern: "drift" }, { theme: "plain", pattern: "fold" }, { theme: "plain", pattern: "tide" }, { theme: "gradient" }, { theme: "clay" },
+] as const;
+
 const CASES: Record<string, ReactNode> = {
-  "orb-bad": <Orb look={"nope" as never} state={"nope" as never} level={NaN} size={NaN} colors={["red", 5, null] as never} depth={NaN} rings={-4} speed={Infinity} />,
+  "orb-bad": <Orb theme={"nope" as never} pattern={7 as never} look={"nope" as never} state={"nope" as never} level={NaN} size={NaN} colors={["red", 5, null] as never} depth={NaN} rings={-4} speed={Infinity} />,
+  ...Object.fromEntries([24, 32, 40, 48, 64, 96, 150].map((size) => [`orb-${size}`, <div key={size} className="flex flex-wrap gap-4">{ORBS.map((form) => <Orb key={JSON.stringify(form)} {...form} size={size} state="listening" />)}</div>])),
   "orb-max": <Orb look="swarm" state="speaking" level={99} size={99999} particles={1e9} rings={99} ringWidth={99} glow={99} density={1e9} />,
   "orb-tiny": <Orb look="mesh" size={1} state="thinking" level={{ current: undefined as never }} label={long} />,
   "orb-call": <div style={{ height: 520 }}><OrbBlock call look="curtain" size={9999} state={"nope" as never} /></div>,

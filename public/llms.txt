@@ -284,7 +284,7 @@ export default function Review({ run, revert }: Props) {
 ```
 
 ## Orb (Streaming)
-The face of a voice assistant. Five looks, each showing when it listens, thinks and speaks.
+The face of a voice assistant. Four themes, each showing when it listens, thinks and speaks.
 Install: https://tactile-beta.vercel.app/r/orb.json
 
 ```tsx
@@ -312,7 +312,7 @@ export default function VoiceMode({ state, reply }: Props) {
 
   return (
     <div>
-      <Orb look="mesh" state={state} level={state === "speaking" ? voice.level : mic.level} />
+      <Orb theme="glow" look="mesh" state={state} level={state === "speaking" ? voice.level : mic.level} />
       {!mic.active && <button onClick={begin}>Start talking</button>}
       <p role="status">{mic.error}</p>
     </div>

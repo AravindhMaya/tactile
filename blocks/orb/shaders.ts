@@ -1,14 +1,16 @@
-// The shaders. A uniform always has the name of the motion value or setting it carries,
+// The Glow theme, and the glow itself. The solid themes are in solids.ts. A uniform always has the name of the motion value or setting it carries,
 // so adding a setting means adding it to settings.ts and using it here.
 
-const SHARED = /* glsl */ `
+export const SHARED = /* glsl */ `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
 #endif
 uniform float time, energy, voice, listen, think, speak, thinkTime, speakTime, seed, dark;
-uniform vec3 colors[3];
+// 0 at full size, 1 for an icon. A small orb fills its square, folds less and hides its far side.
+uniform float small;
+uniform vec3 colors[4];
 vec3 ramp(float u) {
   u = clamp(u, 0., 1.);
   return u < .5 ? mix(colors[0], colors[1], smoothstep(0., 1., u * 2.)) : mix(colors[1], colors[2], smoothstep(0., 1., u * 2. - 1.));
@@ -28,15 +30,17 @@ float lift(vec3 p) {
   float fold = ripple(q + .35 * vec3(ripple(q.yzx, time * .4), ripple(q.zxy, -time * .3), 0.), time * .55);
   float away = acos(clamp(p.z, -1., 1.));
   return fold * (.07 + .16 * energy + .06 * think) * depth
-    + listen * voice * .09 * sin(away * 11. + time * 9.)
-    + speak * voice * .13 * sin(away * 7. - time * 11.) * exp(-away * .45);
+    + (listen * voice * .09 * sin(away * 11. + time * 9.)
+    + speak * voice * .13 * sin(away * 7. - time * 11.) * exp(-away * .45)) * (1. - .4 * small);
 }
 vec3 turn(vec3 p) {
   float a = time * .18 + think * p.y * 1.5 * sin(time * .9) + twist * p.y, c = cos(a), s = sin(a);
   p = vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s);
   return vec3(p.x, p.y * .9 - p.z * .436, p.z * .9 + p.y * .436);
 }
-vec4 place(vec3 q, float radius) { return vec4(q.xy * radius * (1. + q.z * .12), 0., 1.); }
+vec4 place(vec3 q, float radius) { return vec4(q.xy * radius * (1. + .27 * small) * (1. + q.z * .12), 0., 1.); }
+// How much of a point shows, from the back (0) to the front (1).
+float facing(float front, float back) { return mix(mix(back, 1., front * front), smoothstep(.42, .62, front), small); }
 // The colour at u, pulled into veins by flow. On a light surface it sits a little deeper.
 vec3 paint(float u, vec3 p, float light) {
   float n = ripple(p * 2.1 + seed, time * .35);
@@ -54,7 +58,7 @@ void main() {
   float front = q.z * .5 + .5;
   gl_Position = place(q, radius());
   gl_PointSize = dotSize * pixels * (.0034 + .0042 * front) * (1. + d * 1.5);
-  tint = vec4(paint(.5 - .48 * q.y + d * 1.3 + .12 * sin(time * .4), point, 1. + max(0., d) * 3.), mix(.16, 1., front * front) * (.75 + d * 2.));
+  tint = vec4(paint(.5 - .48 * q.y + d * 1.3 + .12 * sin(time * .4), point, 1. + max(0., d) * 3.), facing(front, .16) * (.75 + .5 * small + d * 2.));
 }`;
 
 const THREADS = /* glsl */ `${SHARED}${SPHERE}
@@ -63,7 +67,7 @@ void main() {
   vec3 q = turn(point * (1. + d * 1.25));
   float front = q.z * .5 + .5;
   gl_Position = place(q, radius());
-  tint = vec4(paint(.5 + .42 * q.x + d * 1.4, point, 1.35 + max(0., d) * 3.), mix(.08, 1., front) * (1.05 + d * 2.5));
+  tint = vec4(paint(.5 + .42 * q.x + d * 1.4, point, 1.35 + max(0., d) * 3.), mix(mix(.08, 1., front), smoothstep(.42, .6, front) * 1.4, small) * (1.05 + d * 2.5));
 }`;
 
 // A shell at rest, a tight core while listening, orbiting rings while thinking, a burst while speaking.
@@ -90,7 +94,7 @@ void main() {
   gl_Position = place(q, .7);
   gl_PointSize = dotSize * pixels * (.0034 + .0052 * front) * (.6 + random.z * .8);
   float u = mix(.5 - .5 * q.y + .2 * (random.x - .5), ring / last, think);
-  tint = vec4(paint(u, point, 1.15), mix(.2, 1., front * front) * mix(1., 1. - out1 * .85, leaves) * smoothstep(1., .86, length(gl_Position.xy)));
+  tint = vec4(paint(u, point, 1.15), mix(.2, 1., front * front) * (1. + .5 * small) * mix(1., 1. - out1 * .85, leaves) * smoothstep(1., .86, length(gl_Position.xy)));
 }`;
 
 const DOT = /* glsl */ `precision mediump float;
@@ -128,7 +132,7 @@ float hair(float away, float width) { float l = width / (abs(away) + width); ret
 const SILK = /* glsl */ `${SHARED}${GLASS}
 uniform float ribbons, foldIn, waves, sheen, line;
 void main() {
-  vec2 p = at / .7;
+  vec2 p = at / (.7 * (1. + .3 * small));
   float r = length(p), a = atan(p.y, p.x);
   for (int i = 0; i < 14; i++) {
     float k = float(i);
@@ -139,7 +143,7 @@ void main() {
     float shiver = .02 * voice * (listen * sin(a * 9. + time * 8.) + speak * sin(a * 9. - time * 8.));
     float inside = .985 - deep * dip * dip - shiver - r;
     float sheet = smoothstep(1., .96, r) * step(inside, 0.) * exp(inside * (9. - 3. * energy)) * .34 * sheen;
-    float amount = (hair(inside, .006 * line) * .9 + sheet) * smoothstep(1.02, .985, r) * sqrt(8. / ribbons);
+    float amount = (hair(inside, .006 * line * (1. + small)) * .9 + sheet) * (1. - .55 * small) * smoothstep(1.02, .985, r) * sqrt(8. / ribbons);
     add(ramp(fract(k * .29 + .08 * (time + 3. * thinkTime)) * .5 + .25 + .25 * sin(a + k + time * .2)), amount, .8);
   }
   add(ramp(.5 + .5 * sin(a + time * .5)), smoothstep(1.012, .995, r) * smoothstep(.86, 1., r) * .45, 1.1);
@@ -149,7 +153,7 @@ void main() {
 const CURTAIN = /* glsl */ `${SHARED}${GLASS}
 uniform float height, layers, tightness, line, glass;
 void main() {
-  vec2 p = at / .7;
+  vec2 p = at / (.7 * (1. + .3 * small));
   float r = length(p), ball = smoothstep(1., .985, r), edge = pow(max(0., 1. - p.x * p.x), 1.4);
   float slide = 1.5 * time + 1.2 * speakTime + 1.6 * thinkTime, x = p.x * tightness;
   for (int i = 0; i < 40; i++) {
@@ -157,7 +161,7 @@ void main() {
     float k = float(i) / max(layers - 1., 1.);
     float tall = (.06 + .95 * energy + .1 * think) * edge * (1. - .55 * k) * height;
     float y = tall * (.62 * sin(x * 3.4 + slide + k * 1.9 + seed) + .33 * sin(x * 7.3 - slide * 1.5 + k * 3.1 + seed * 2.3) + .12 * sin(x * 13. + slide * 2. + k * 4.));
-    float amount = hair(p.y - y, .0045 * line) * (.9 - .6 * k) + exp(-abs(p.y - y) * (9. - 4. * energy)) * .05 * edge;
+    float amount = hair(p.y - y, .0045 * line * (1. + 4. * small)) * (.9 - .6 * k) + exp(-abs(p.y - y) * (9. - 4. * energy)) * .05 * edge;
     add(ramp(p.x * .42 + .5 + .3 * (k - .5) + .12 * sin(time * .5)), amount * ball * smoothstep(1., .72, abs(p.x)) * sqrt(22. / layers), .8);
   }
   light += hair(p.y, .007) * edge * ball * (.28 + .4 * voice);

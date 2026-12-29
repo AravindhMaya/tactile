@@ -1,12 +1,12 @@
 # Orb
 
-![Orb through its five looks: mesh, threads, silk, curtain and swarm, each listening, thinking and speaking](preview.gif)
+![Orb in its four themes: glow, plain, gradient and clay, each listening, thinking and speaking](preview.gif)
 
-The face of a voice assistant. Five looks, each showing when it listens, thinks and speaks. Agent state: **Streaming**. Gesture: **Press**.
+The face of a voice assistant. Four themes, each showing when it listens, thinks and speaks. Agent state: **Streaming**. Gesture: **Press**.
 
-Each state has its own motion, so you can read it without words: your voice travels **in** while it listens, the shape **twists or orbits** while it thinks, and the reply travels **out** while it speaks.
+Each state has its own motion, so you can read it without words: your voice goes **in** while it listens, it **turns over** while it thinks, and the reply comes back **out** while it speaks.
 
-Idea from: the assistant orbs in today's voice products, and stock sets of dotted spheres, glass bubbles and wave spheres. The drawing code here is original.
+Idea from: the assistant orbs in today's voice products, stock sets of dotted spheres and glass bubbles, risograph gradients and modelling clay. The drawing code here is original.
 
 ## Install
 
@@ -25,30 +25,45 @@ import { useAudioLevel } from "@/components/orb/useAudioLevel";
 const mic = useAudioLevel(); // mic.start() from a click
 const voice = useAudioLevel(); // voice.start(stream) with the assistant's audio
 
-<Orb look="mesh" state={state} level={state === "speaking" ? voice.level : mic.level} />;
+<Orb theme="glow" look="mesh" state={state} level={state === "speaking" ? voice.level : mic.level} />;
 ```
 
 `level` can be a number or a ref. A ref is read every frame, so nothing re-renders while someone talks. Without a level, a stand-in voice plays.
 
-## Which look?
+## Which theme?
 
-| Look | What it is | Good for |
+| Theme | What it is | Good for |
 | --- | --- | --- |
-| `mesh` | A sphere of fine dots that folds | Full-screen voice mode. The all-rounder. |
-| `threads` | The same sphere in thin lines | Developer and pro tools, or a single colour |
-| `silk` | Ribbons inside a clear bubble | Calm products. The empty middle can hold a timer or an icon. |
-| `curtain` | A wave of light in glass | Calls, dictation and notes, where people need to see they are heard |
-| `swarm` | Particles that change formation | Agents that work for a while: thinking is easy to spot |
+| `glow` | Light on a dark surface, in five looks | Dark apps and full-screen voice |
+| `plain` | A solid ball in close tones, in three patterns | Everyday apps on white, and small sizes |
+| `gradient` | Two to four colours folded together | Creative and consumer products |
+| `clay` | A matte lump you could hold | Friendly companions and hardware |
+
+- **Looks of Glow** (`look`): `mesh` is the all-rounder, `threads` works in a single colour, `silk` leaves its middle free for a timer or icon, `curtain` shows most plainly that you are heard, `swarm` makes thinking easy to spot.
+- **Patterns of Plain** (`pattern`): `drift` is like dye in water, `fold` is soft creases, `tide` is a level that rises with the voice.
+
+## Which size?
+
+A small orb is redrawn, not shrunk: fewer and larger dots, thicker lines, calmer folds, and it fills its square. `size` is the whole square.
+
+| Where | Size | Works best |
+| --- | --- | --- |
+| Beside a line of text | 24 to 32 px | `plain`, `gradient`, `curtain` |
+| Avatar or chat header | 40 to 56 px | any theme. Avoid `swarm` below 64 px. |
+| Card or bottom sheet | 96 to 160 px | any |
+| Full-screen voice | 240 px and up | any |
 
 ## Props
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| `look` | `"mesh" \| "threads" \| "silk" \| "curtain" \| "swarm"` | `"mesh"` |
+| `theme` | `"glow" \| "plain" \| "gradient" \| "clay"` | `"glow"` |
+| `look` | `"mesh" \| "threads" \| "silk" \| "curtain" \| "swarm"`, in Glow | `"mesh"` |
+| `pattern` | `"drift" \| "fold" \| "tide"`, in Plain | `"drift"` |
 | `state` | `"idle" \| "listening" \| "thinking" \| "speaking"` | `"idle"` |
 | `level` | `number \| { current: number }`, 0 to 1 | a stand-in voice |
 | `size` | `number` (px, 16 to 640; shrinks to fit) | `260` |
-| `colors` | three hex colours | violet, blue, pink |
+| `colors` | up to four hex colours | the theme's own |
 | `dark` | `boolean`: is the surface behind it dark? | read from the text colour |
 | `label` | `string`: what a screen reader hears | `"Assistant listening"`, and so on |
 
@@ -58,15 +73,19 @@ Every number that shapes a look is a prop too. 1 is the designed amount for most
 - **Silk:** `ribbons`, `foldIn`, `waves`, `sheen`, `line`.
 - **Curtain:** `height`, `layers`, `tightness`, `glass`, `line`.
 - **Swarm:** `particles`, `scatter`, `dotSize`, `burst`, `rings`, `tilt`, `ringWidth`, `flow`.
-- **All:** `glow`, `speed`, `reactivity`, `seed`, `saturation`, `warmth`, `contrast`.
+- **Every look of Glow:** `glow`.
+- **Plain, Gradient:** `softness`, `swirl`. Gradient also takes `colorCount` (2 to 4) and `grain`.
+- **Clay:** `press`, `lumps`, `stripes`, `shadow`.
+- **All:** `speed`, `reactivity`, `seed`, `saturation`, `warmth`, `contrast`.
 
-Unknown looks, states, colours and out-of-range numbers fall back instead of breaking the screen.
+Unknown themes, looks, states, colours and out-of-range numbers fall back instead of breaking the screen.
 
 ## How it works
 
 - `motion.ts`: state and voice level in, smooth numbers out. No DOM, tested.
-- `settings.ts`: the looks, the ranges and the colour grading. No DOM, tested.
-- `shapes.ts`, `shaders.ts`: the points of each look, and how the graphics card moves and paints them. A shader value has the same name as its setting.
+- `settings.ts`: the themes, the ranges and the colour grading. No DOM, tested.
+- `fit.ts`: what changes when the orb is small. No DOM, tested.
+- `shapes.ts`, `shaders.ts`, `solids.ts`: the points Glow is built from, how the graphics card moves and paints them, and the three solid themes. A shader value has the same name as its setting.
 - `renderer.ts`, `bloom.ts`, `gl.ts`: draw one frame, then the glow on small fixed images, so its cost doesn't grow with the orb.
 - `runOrb.ts`: the loop. It rests off screen, steps its sharpness down on a slow device before it drops the glow, and comes back if the browser takes the graphics card away.
 

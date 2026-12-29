@@ -2,8 +2,8 @@
 
 import { Mic, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import Orb, { type OrbColors, type OrbProps, type OrbState } from "./Orb";
-import { COLORS } from "./settings";
+import Orb, { type OrbProps, type OrbState } from "./Orb";
+import { pickColors, toTheme } from "./settings";
 import { useAudioLevel } from "./useAudioLevel";
 
 interface Props extends Omit<OrbProps, "state" | "level" | "colors" | "dark"> {
@@ -12,9 +12,12 @@ interface Props extends Omit<OrbProps, "state" | "level" | "colors" | "dark"> {
   color1?: string;
   color2?: string;
   color3?: string;
+  color4?: string;
   fill?: "light" | "dark";
   /** The orb and its state, without the microphone. */
   compact?: boolean;
+  /** A small orb and its state in one row, for a chat. */
+  inline?: boolean;
   /** A voice call around the orb: what is being said, and the call buttons. */
   call?: boolean;
 }
@@ -39,19 +42,31 @@ function useTurn(playing: boolean) {
 }
 
 /** The demo: a pretend conversation, or your own microphone. */
-export default function OrbBlock({ state = "auto", fill = "dark", compact = false, call = false, color1 = COLORS[0], color2 = COLORS[1], color3 = COLORS[2], size, className = "", ...look }: Props) {
+export default function OrbBlock({ state = "auto", fill = "dark", compact = false, inline = false, call = false, color1 = "", color2 = "", color3 = "", color4 = "", size, className = "", ...look }: Props) {
   const mic = useAudioLevel();
   const { stop } = mic;
   const turn = useTurn(state === "auto" && !mic.active);
   const now = mic.active ? TURN[0]! : (TURN.find((t) => t.state === state) ?? turn);
-  const colors: OrbColors = [color1, color2, color3];
+  const colors = pickColors(toTheme(look.theme), [color1, color2, color3, color4]);
 
   // Picking another state hands the orb back to the demo.
   useEffect(() => stop(), [state, stop]);
 
+  const orb = { ...look, state: now.state, colors, dark: fill === "dark", level: mic.active ? mic.level : undefined };
+  if (inline)
+    return (
+      <div data-theme={fill} className={`flex items-center gap-3 text-tactile-ink ${className}`}>
+        <Orb {...orb} size={size ?? 40} className="shrink-0" />
+        <span className="min-w-0">
+          <span className="block text-[13px] font-medium text-tactile-muted">{now.word}</span>
+          <span className="block min-h-12 text-base leading-6 text-pretty">{now.line}</span>
+        </span>
+      </div>
+    );
+
   return (
     <div data-theme={fill} className={`flex w-full flex-col items-center justify-center text-tactile-ink ${call ? "h-full gap-2 px-6 pb-6" : "gap-1"} ${className}`}>
-      <Orb {...look} state={now.state} size={size ?? (compact ? 240 : 300)} colors={colors} dark={fill === "dark"} level={mic.active ? mic.level : undefined} className={call ? "-my-5 shrink-0" : ""} />
+      <Orb {...orb} size={size ?? (compact ? 240 : 300)} className={call ? "-my-5 shrink-0" : ""} />
       {call ? (
         <>
           <p className="text-[13px] font-medium text-tactile-muted">{now.word}</p>

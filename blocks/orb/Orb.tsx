@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { toState } from "./motion";
 import { runOrb, type OrbInput } from "./runOrb";
-import { COLORS, parseHex } from "./settings";
+import { pickColors, toTheme } from "./settings";
 
 export type { OrbState } from "./motion";
-export type { OrbColors, OrbLook, OrbSettings } from "./settings";
+export type { OrbColors, OrbLook, OrbPattern, OrbSettings, OrbTheme } from "./settings";
 
 export interface OrbProps extends OrbInput {
   /** Width and height in px. Shrinks to fit a narrow parent. */
@@ -52,7 +52,7 @@ export default function Orb(props: OrbProps) {
   if (!plain) return <canvas ref={canvas} {...shared} />;
 
   // No WebGL: a plain ball in the same colours that still changes size with the state.
-  const [a, b, c] = COLORS.map((fallback, i) => (parseHex(props.colors?.[i]) ? props.colors![i] : fallback));
+  const [a, b, c] = pickColors(toTheme(props.theme), props.colors);
   return (
     <div {...shared} data-plain>
       <div
