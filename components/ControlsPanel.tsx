@@ -2,7 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { Segmented } from "@/components/Controls";
-import { onStage, tunableProps, type Block, type Values } from "@/lib/blocks";
+import { isShown, onStage, tunableProps, type Block, type Values } from "@/lib/blocks";
 
 /**
  * Builds a block's controls from its registry entry: every "switch" prop under
@@ -22,7 +22,7 @@ export default function ControlsPanel({
   group?: "effects";
 }) {
   const props = tunableProps(block).filter(
-    (p) => !onStage(p) && p.control.group === group && Object.entries(p.control.when ?? {}).every(([k, v]) => (Array.isArray(v) ? v.includes(values[k] as never) : values[k] === v)),
+    (p) => !onStage(p) && p.control.group === group && isShown(p, values),
   );
   const sections = [...new Set(props.flatMap((p) => p.control.section ?? []))];
   const activePreset = block.presets.find((preset) =>

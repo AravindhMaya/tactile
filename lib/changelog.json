@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-29",
+    "slug": "orb",
+    "title": "Orb",
+    "note": "The face of a voice assistant, in five looks: Mesh, Threads, Silk, Curtain and Swarm. Your voice travels in while it listens, the shape twists or orbits while it thinks, and the reply travels out. Tune it, shuffle a new one, or try your own microphone."
+  },
+  {
     "date": "2026-12-28",
     "slug": "rundown",
     "title": "Rundown",
@@ -52,12 +58,6 @@
     "slug": "tick",
     "title": "Tick, now split-flap",
     "note": "Clock, stopwatch and timer on a split-flap board, with an arc dial to set the timer."
-  },
-  {
-    "date": "2026-12-05",
-    "slug": "orb",
-    "title": "Orb",
-    "note": "An assistant visualizer you tune live. Ring, orb or bars for idle, listening, thinking and speaking, with colour, glow and reactivity controls, plus your own microphone."
   },
   {
     "date": "2026-12-05",

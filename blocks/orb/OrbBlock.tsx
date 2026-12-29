@@ -1,94 +1,82 @@
 "use client";
 
+import { Mic, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import Orb, { COLORS, type OrbProps } from "./Orb";
-import { STATES, type OrbState } from "./engine";
-import { useMicLevel } from "./useMicLevel";
+import Orb, { type OrbColors, type OrbProps, type OrbState } from "./Orb";
+import { COLORS } from "./settings";
+import { useAudioLevel } from "./useAudioLevel";
 
-export interface OrbBlockProps extends Pick<OrbProps, "form" | "size" | "halo" | "className"> {
-  /** Percent. */
-  thickness?: number;
-  /** Percent. */
-  reactivity?: number;
-  /** Percent. */
-  speed?: number;
-  /** Percent. */
-  glow?: number;
+interface Props extends Omit<OrbProps, "state" | "level" | "colors" | "dark"> {
+  /** auto walks through a whole turn. */
+  state?: OrbState | "auto";
   color1?: string;
   color2?: string;
   color3?: string;
   fill?: "light" | "dark";
-  /** Hide the controls. The orb keeps cycling through its states. */
+  /** The orb and its state, without the microphone. */
   compact?: boolean;
+  /** A voice call around the orb: what is being said, and the call buttons. */
+  call?: boolean;
 }
 
-const SAY: Record<OrbState, string> = { idle: "Ready", listening: "Listening", thinking: "Thinking", speaking: "Speaking" };
-const TOUR: OrbState[] = ["listening", "thinking", "speaking", "idle"];
+/** One turn of a conversation, with how long each part lasts in ms. */
+const TURN: { state: OrbState; ms: number; word: string; line: string }[] = [
+  { state: "listening", ms: 4200, word: "Listening", line: "Can you move my flight to Friday morning?" },
+  { state: "thinking", ms: 3200, word: "Thinking", line: "Checking Friday flights" },
+  { state: "speaking", ms: 4600, word: "Speaking", line: "Done. You're on the 9:40, same seat, no extra charge." },
+  { state: "idle", ms: 2200, word: "Ready", line: "Anything else?" },
+];
 
-export default function OrbBlock({
-  size = 260, fill = "dark", compact = false, className = "", form = "dots", thickness = 9, reactivity = 100, speed = 100, glow = 50, halo = true,
-  color1 = COLORS[0], color2 = COLORS[1], color3 = COLORS[2],
-}: OrbBlockProps) {
-  // "Auto" walks through the states; picking one holds it.
-  const [held, setHeld] = useState<OrbState | null>(null);
+/** Walks through the turn. Under reduced motion it stays on the first part. */
+function useTurn(playing: boolean) {
   const [step, setStep] = useState(0);
-  const mic = useMicLevel();
-
   useEffect(() => {
-    if (held) return;
-    const id = window.setInterval(() => setStep((n) => n + 1), 3200);
-    return () => window.clearInterval(id);
-  }, [held]);
+    if (!playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setTimeout(() => setStep((n) => (n + 1) % TURN.length), TURN[step]!.ms);
+    return () => window.clearTimeout(id);
+  }, [playing, step]);
+  return TURN[step]!;
+}
 
-  const state = held ?? TOUR[step % TOUR.length]!;
-  const listening = state === "listening";
+/** The demo: a pretend conversation, or your own microphone. */
+export default function OrbBlock({ state = "auto", fill = "dark", compact = false, call = false, color1 = COLORS[0], color2 = COLORS[1], color3 = COLORS[2], size, className = "", ...look }: Props) {
+  const mic = useAudioLevel();
+  const { stop } = mic;
+  const turn = useTurn(state === "auto" && !mic.active);
+  const now = mic.active ? TURN[0]! : (TURN.find((t) => t.state === state) ?? turn);
+  const colors: OrbColors = [color1, color2, color3];
 
-  const track = "flex w-fit max-w-full flex-wrap justify-center gap-0.5 rounded-[18px] bg-tactile-soft p-0.5";
-  const chip = (on: boolean) =>
-    `h-8 cursor-pointer rounded-full px-3.5 text-[13px] font-medium outline-offset-2 outline-tactile-ink transition-colors focus-visible:outline-2 ${on ? "bg-tactile-card text-tactile-ink" : "text-tactile-muted hover:text-tactile-ink"}`;
-
-  const toggleMic = () => {
-    if (mic.active) return mic.stop();
-    setHeld("listening");
-    void mic.start();
-  };
+  // Picking another state hands the orb back to the demo.
+  useEffect(() => stop(), [state, stop]);
 
   return (
-    <div data-theme={fill} className={`flex w-full flex-col items-center text-tactile-ink ${compact ? "" : "self-stretch"} ${className}`}>
-      <div className={compact ? "" : "flex flex-1 flex-col items-center justify-center gap-3"}>
-        <Orb
-          state={state}
-          form={form}
-          size={size}
-          colors={[color1, color2, color3]}
-          thickness={thickness / 100}
-          reactivity={reactivity / 100}
-          speed={speed / 100}
-          glow={glow / 100}
-          halo={halo}
-          dark={fill === "dark"}
-          level={mic.active && listening ? mic.level : undefined}
-        />
-        {!compact && (
-          <>
-            <p aria-hidden="true" className="h-5 text-sm font-medium text-tactile-muted">{SAY[state]}…</p>
-            <span role="status" className="sr-only">{`Assistant ${SAY[state].toLowerCase()}`}</span>
-            <button type="button" onClick={toggleMic} aria-pressed={mic.active} className={`${chip(mic.active)} border border-tactile-line`}>
-              {mic.active ? "Stop microphone" : "Use my microphone"}
-            </button>
-            <p role="alert" className="h-4 text-xs text-tactile-muted">{mic.error}</p>
-          </>
-        )}
-      </div>
-      {!compact && (
-        <div role="group" aria-label="State" className={`mt-auto pt-14 ${track}`}>
-          <button type="button" aria-pressed={!held} className={chip(!held)} onClick={() => setHeld(null)}>Auto</button>
-          {STATES.map((s) => (
-            <button key={s} type="button" aria-pressed={held === s} className={chip(held === s)} onClick={() => { setHeld(s); if (s !== "listening") mic.stop(); }}>
-              {s[0]!.toUpperCase() + s.slice(1)}
-            </button>
-          ))}
-        </div>
+    <div data-theme={fill} className={`flex w-full flex-col items-center justify-center text-tactile-ink ${call ? "h-full gap-2 px-6 pb-6" : "gap-1"} ${className}`}>
+      <Orb {...look} state={now.state} size={size ?? (compact ? 240 : 300)} colors={colors} dark={fill === "dark"} level={mic.active ? mic.level : undefined} className={call ? "-my-5 shrink-0" : ""} />
+      {call ? (
+        <>
+          <p className="text-[13px] font-medium text-tactile-muted">{now.word}</p>
+          <p className="min-h-14 max-w-[24ch] text-center text-lg leading-7 font-medium text-balance">{now.line}</p>
+          <div aria-hidden="true" className="mt-auto flex gap-3">
+            <span className="grid size-14 place-items-center rounded-full bg-tactile-soft"><Mic size={20} /></span>
+            <span className="grid size-14 place-items-center rounded-full bg-tactile-ink text-tactile-card"><X size={20} /></span>
+          </div>
+        </>
+      ) : (
+        <p aria-hidden="true" className="h-5 text-sm font-medium text-tactile-muted">{now.word}</p>
+      )}
+      {!compact && !call && (
+        <>
+          <button
+            type="button"
+            aria-pressed={mic.active}
+            onClick={() => (mic.active ? mic.stop() : void mic.start())}
+            className="mt-3 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-tactile-card px-4 text-sm font-medium outline-offset-2 outline-tactile-ink hover:bg-tactile-soft focus-visible:outline-2"
+          >
+            {mic.active ? <X size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
+            {mic.active ? "Stop microphone" : "Use my microphone"}
+          </button>
+          <p role="status" className="min-h-5 text-center text-xs text-tactile-muted">{mic.error || (mic.active ? "Say something. Nothing is recorded." : "")}</p>
+        </>
       )}
     </div>
   );

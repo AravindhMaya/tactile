@@ -13,7 +13,7 @@ export const onStage = (p: BlockProp) => p.control?.kind === "switch" && p.contr
 
 export type Control = Placement & (
   | { kind: "switch"; label: string; group?: "effects"; stage?: boolean; options: { value: PropValue; label: string }[] }
-  | { kind: "level"; label: string; group?: "effects"; min: number; max: number; unit: string; step?: number }
+  | { kind: "level"; label: string; group?: "effects"; min: number; max: number; unit: string; step?: number; /** The range Shuffle picks from. Left out: Shuffle leaves it alone. */ shuffle?: [number, number] }
   | { kind: "color"; label: string; group?: "effects" }
 );
 
@@ -128,6 +128,25 @@ export type Values = Record<string, PropValue>;
 /** Props that have a control, i.e. can be tuned on the block page. */
 export function tunableProps(block: Block): (BlockProp & { control: Control })[] {
   return block.props.filter((p): p is BlockProp & { control: Control } => Boolean(p.control));
+}
+
+/** Whether the current values show this control: some only apply to one look or form. */
+export const isShown = (p: { control: Control }, values: Values) =>
+  Object.entries(p.control.when ?? {}).every(([k, v]) => (Array.isArray(v) ? v.includes(values[k] as never) : values[k] === v));
+
+/** New values for the controls on show, within the range each one allows, plus the colours of one of the presets. Null if the block has none. */
+export function shuffleValues(block: Block, values: Values, random: () => number = Math.random): Values | null {
+  const next: Values = {};
+  for (const { name, control } of tunableProps(block).filter((p) => isShown(p, values))) {
+    if (control.kind !== "level" || !control.shuffle) continue;
+    const [low, high] = control.shuffle;
+    const step = control.step ?? 1;
+    next[name] = +(Math.round((low + random() * (high - low)) / step) * step).toFixed(2);
+  }
+  if (Object.keys(next).length === 0) return null;
+  const preset = block.presets[Math.floor(random() * block.presets.length)];
+  for (const p of tunableProps(block)) if (p.control.kind === "color" && preset?.values[p.name] !== undefined) next[p.name] = preset.values[p.name]!;
+  return next;
 }
 
 export function defaultValues(block: Block): Values {

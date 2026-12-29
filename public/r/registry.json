@@ -476,84 +476,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "orb",
-      "type": "registry:block",
-      "title": "Orb",
-      "description": "An assistant orb you tune live: dots, glass, pearl, wave or ring.",
-      "author": "Aravindh Nagarajan",
-      "dependencies": [],
-      "files": [
-        {
-          "path": "registry/orb/OrbBlock.tsx",
-          "type": "registry:component",
-          "target": "components/orb/OrbBlock.tsx"
-        },
-        {
-          "path": "registry/orb/Orb.tsx",
-          "type": "registry:component",
-          "target": "components/orb/Orb.tsx"
-        },
-        {
-          "path": "registry/orb/useMicLevel.ts",
-          "type": "registry:lib",
-          "target": "components/orb/useMicLevel.ts"
-        },
-        {
-          "path": "registry/orb/engine.ts",
-          "type": "registry:lib",
-          "target": "components/orb/engine.ts"
-        },
-        {
-          "path": "registry/orb/draw.ts",
-          "type": "registry:lib",
-          "target": "components/orb/draw.ts"
-        },
-        {
-          "path": "registry/orb/types.ts",
-          "type": "registry:lib",
-          "target": "components/orb/types.ts"
-        },
-        {
-          "path": "registry/orb/utils.ts",
-          "type": "registry:lib",
-          "target": "components/orb/utils.ts"
-        },
-        {
-          "path": "registry/orb/dots.ts",
-          "type": "registry:lib",
-          "target": "components/orb/dots.ts"
-        },
-        {
-          "path": "registry/orb/glass.ts",
-          "type": "registry:lib",
-          "target": "components/orb/glass.ts"
-        },
-        {
-          "path": "registry/orb/pearl.ts",
-          "type": "registry:lib",
-          "target": "components/orb/pearl.ts"
-        },
-        {
-          "path": "registry/orb/wave.ts",
-          "type": "registry:lib",
-          "target": "components/orb/wave.ts"
-        },
-        {
-          "path": "registry/orb/ring.ts",
-          "type": "registry:lib",
-          "target": "components/orb/ring.ts"
-        }
-      ],
-      "meta": {
-        "agentState": "Streaming",
-        "gesture": "Press",
-        "added": "2026-12-05",
-        "free": true,
-        "license": "MIT"
-      }
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "voice-edge",
       "type": "registry:block",
       "title": "Voice Edge",
@@ -1345,6 +1267,81 @@
         "agentState": "Review",
         "gesture": "Press",
         "added": "2026-12-28",
+        "free": true,
+        "license": "MIT"
+      }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "orb",
+      "type": "registry:block",
+      "title": "Orb",
+      "description": "The face of a voice assistant. Five looks, each showing when it listens, thinks and speaks.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/orb/Orb.tsx",
+          "type": "registry:component",
+          "target": "components/orb/Orb.tsx"
+        },
+        {
+          "path": "registry/orb/useAudioLevel.ts",
+          "type": "registry:hook",
+          "target": "components/orb/useAudioLevel.ts"
+        },
+        {
+          "path": "registry/orb/OrbBlock.tsx",
+          "type": "registry:component",
+          "target": "components/orb/OrbBlock.tsx"
+        },
+        {
+          "path": "registry/orb/settings.ts",
+          "type": "registry:lib",
+          "target": "components/orb/settings.ts"
+        },
+        {
+          "path": "registry/orb/motion.ts",
+          "type": "registry:lib",
+          "target": "components/orb/motion.ts"
+        },
+        {
+          "path": "registry/orb/runOrb.ts",
+          "type": "registry:lib",
+          "target": "components/orb/runOrb.ts"
+        },
+        {
+          "path": "registry/orb/renderer.ts",
+          "type": "registry:lib",
+          "target": "components/orb/renderer.ts"
+        },
+        {
+          "path": "registry/orb/shaders.ts",
+          "type": "registry:lib",
+          "target": "components/orb/shaders.ts"
+        },
+        {
+          "path": "registry/orb/shapes.ts",
+          "type": "registry:lib",
+          "target": "components/orb/shapes.ts"
+        },
+        {
+          "path": "registry/orb/bloom.ts",
+          "type": "registry:lib",
+          "target": "components/orb/bloom.ts"
+        },
+        {
+          "path": "registry/orb/gl.ts",
+          "type": "registry:lib",
+          "target": "components/orb/gl.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Streaming",
+        "gesture": "Press",
+        "added": "2026-12-29",
         "free": true,
         "license": "MIT"
       }
