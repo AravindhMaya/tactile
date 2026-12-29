@@ -21,14 +21,16 @@ interface Props {
 /** The demo: a coding agent's run and its review, with nothing real behind the buttons. */
 export default function RundownBlock({ fill, variant = "timeline", intro = true, play = "auto", compact = false, className = "" }: Props) {
   const reduced = Boolean(useReducedMotion());
-  const demo = useRundownDemo({ work: intro && !reduced, autoplay: compact && play === "auto" && !reduced });
+  // The wall tile starts at the review. Playing the run first made it look like AI running status.
+  const run = intro && !compact;
+  const demo = useRundownDemo({ work: run && !reduced, autoplay: compact && play === "auto" && !reduced });
   return (
     <Rundown
       key={demo.round}
       className={`mx-auto ${className}`}
       fill={fill}
       variant={variant}
-      intro={intro}
+      intro={run}
       title={demo.finished ? TITLE : WORKING}
       steps={demo.steps}
       changes={demo.changes}
