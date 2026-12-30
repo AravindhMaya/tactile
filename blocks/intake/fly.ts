@@ -18,10 +18,12 @@ export function fly({ root, from, to, refused = false, duration = 480 }: Flight)
   const home = root.getBoundingClientRect();
   const end = sheet.getBoundingClientRect();
   if (end.width === 0) return;
-  const at = (box: DOMRect, down = 0) => `translate(${box.left - home.left}px, ${box.top - home.top + down}px) scale(${box.width / end.width})`;
+  // The page may be drawing the block larger or smaller than it is, and the copy inside it is scaled too.
+  const zoom = home.width / root.offsetWidth || 1;
+  const at = (box: DOMRect, down = 0) => `translate(${(box.left - home.left) / zoom}px, ${(box.top - home.top + down) / zoom}px) scale(${box.width / end.width})`;
 
   const copy = sheet.cloneNode(true) as HTMLElement;
-  Object.assign(copy.style, { position: "absolute", left: "0", top: "0", zIndex: "2", transformOrigin: "0 0", pointerEvents: "none", width: `${end.width}px`, visibility: "visible" });
+  Object.assign(copy.style, { position: "absolute", left: "0", top: "0", zIndex: "2", transformOrigin: "0 0", pointerEvents: "none", width: `${end.width / zoom}px`, visibility: "visible" });
   root.append(copy);
   sheet.style.visibility = "hidden";
 

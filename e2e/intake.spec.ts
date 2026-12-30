@@ -163,3 +163,21 @@ test("intake: six problems are one row, handled one by one or all together", asy
   await expect(intake.getByRole("status")).toHaveText("Read all 24 pages", { timeout: 10_000 });
   await expect(intake.locator(":scope > [data-sheet]")).toHaveCount(0);
 });
+
+test("intake: the wall tile stays the same height, and its content stays in the middle", async ({ page }) => {
+  await page.goto("/");
+  const tile = page.locator("[data-tile=intake]");
+  await tile.scrollIntoViewIfNeeded();
+  const section = tile.locator("section[data-phase]");
+  const measure = async () => {
+    const [outer, inner] = [await section.locator("xpath=../..").boundingBox(), await section.boundingBox()];
+    return { height: (await tile.boundingBox())!.height, off: Math.abs(outer!.y + outer!.height / 2 - (inner!.y + inner!.height / 2)) };
+  };
+  const reading = await measure();
+  expect(reading.off).toBeLessThan(3);
+  await expect(section).toHaveAttribute("data-phase", "asking", { timeout: 15_000 });
+  await page.waitForTimeout(1200);
+  const asking = await measure();
+  expect(asking.off).toBeLessThan(3);
+  expect(asking.height).toBe(reading.height);
+});

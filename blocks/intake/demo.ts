@@ -25,6 +25,8 @@ export interface Script {
 }
 
 const ITEM = 210;
+/** The wall tile gets to the answer sooner. */
+const ITEM_ON_TILE = 130;
 const REFUSED = 1250;
 /** With several bad ones there is less time for each. */
 const REFUSED_OFTEN = 750;
@@ -32,7 +34,7 @@ const WORD = 45;
 
 export const START: Moment = { stage: "opening", n: 0 };
 /** The wall tile begins just before the bad one, the moment that makes this block different. */
-export const NEAR_FAULT: Moment = { stage: "reading", n: FAULT - 5 };
+export const NEAR_FAULT: Moment = { stage: "reading", n: FAULT - 3 };
 
 export const faultsOf = ({ kind, problem }: Pick<Script, "kind" | "problem">): Fault[] => MATERIALS[kind].faults.slice(0, problem === "many" ? undefined : problem === "none" ? 0 : 1);
 const missing = (m: Moment, s: Script) => faultsOf(s).filter((f) => !m.fixed?.includes(f.at)).map((f) => f.at);
@@ -60,7 +62,7 @@ export function next(m: Moment, s: Script, first: Moment = START): { after: numb
     case "reading": {
       if (m.n >= TOTAL) return { after: 350, to: { stage: "answering", n: 0 } };
       const pause = gone.includes(m.n - 1) ? (gone.length > 1 ? REFUSED_OFTEN : REFUSED) : 0;
-      return { after: (ITEM + pause) * pace, to: { stage: "reading", n: m.n + 1 } };
+      return { after: ((s.loop ? ITEM_ON_TILE : ITEM) + pause) * pace, to: { stage: "reading", n: m.n + 1 } };
     }
     case "answering":
     case "correcting":

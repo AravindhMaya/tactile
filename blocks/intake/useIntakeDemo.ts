@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { answerAt, fix, itemsAt, leaveOut, NEAR_FAULT, next, START, undo, type Moment, type Script } from "./demo";
+import { FAULT } from "./sample";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -51,5 +52,8 @@ export function useIntakeDemo(script: Script) {
   };
   // From the last sheet to the last word, the answer is still on its way.
   const ready = moment.stage !== "reading" && moment.stage !== "answering";
-  return { box, round, closed: moment.stage === "closed", items: itemsAt(moment, script), answer: answerAt(moment, script), ready, restart, ...actions };
+  // Roughly how wide the line is while it has nothing under it. The item set aside makes it longer.
+  const alone = moment.stage === "opening" || moment.stage === "reading";
+  const line = !alone ? 0 : moment.n > FAULT ? 246 : 192;
+  return { box, round, line, closed: moment.stage === "closed", items: itemsAt(moment, script), answer: answerAt(moment, script), ready, restart, ...actions };
 }
