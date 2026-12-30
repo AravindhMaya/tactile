@@ -17,6 +17,7 @@ import ForkBlock from "./fork/ForkBlock";
 import TalkAloudBlock from "./talk-aloud/TalkAloudBlock";
 import HandoffBlock from "./handoff/HandoffBlock";
 import RundownBlock from "./rundown/RundownBlock";
+import IntakeBlock from "./intake/IntakeBlock";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const blockComponents: Record<string, ComponentType<any>> = {
@@ -37,4 +38,5 @@ export const blockComponents: Record<string, ComponentType<any>> = {
   "talk-aloud": TalkAloudBlock,
   handoff: HandoffBlock,
   rundown: RundownBlock,
+  intake: IntakeBlock,
 };

@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-30",
+    "slug": "intake",
+    "title": "Intake",
+    "note": "See what the agent took in, and the one thing it couldn’t. Sheets go through a slot as they are read, a bad one is set aside, and it comes back under the answer it affects with one button to fix it. Works for PDFs, photos, emails, records and calls, with real pictures or plain icons."
+  },
+  {
     "date": "2026-12-29",
     "slug": "orb",
     "title": "Orb",

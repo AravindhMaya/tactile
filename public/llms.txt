@@ -320,3 +320,36 @@ export default function VoiceMode({ state, reply }: Props) {
 }
 
 ```
+
+## Intake (Tool use)
+What the agent took in, and the one thing it couldn’t.
+Install: https://tactile-beta.vercel.app/r/intake.json
+
+```tsx
+"use client";
+
+import { useRef, type ReactNode } from "react";
+import Intake, { type IntakeItem } from "@/components/intake/Intake";
+
+interface Props {
+  file: { name: string; pages: IntakeItem[] };
+  answer: ReactNode;
+  /** True while the answer is still arriving. */
+  streaming: boolean;
+  /** Asks for a new copy of one page and reads it. Rejects if it could not. */
+  replace: (id: string) => Promise<void>;
+}
+
+export default function Reply({ file, answer, streaming, replace }: Props) {
+  const chip = useRef<HTMLSpanElement>(null);
+  return (
+    <>
+      <span ref={chip}>{file.name}</span>
+      <Intake title={file.name} kind="page" items={file.pages} ready={!streaming} onFix={replace} from={chip}>
+        {answer}
+      </Intake>
+    </>
+  );
+}
+
+```
