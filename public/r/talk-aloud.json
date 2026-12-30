@@ -3,7 +3,7 @@
   "name": "talk-aloud",
   "type": "registry:block",
   "title": "Talk Aloud",
-  "description": "A reply you can hear: the words being said are marked as the voice reaches them.",
+  "description": "A reply you can hear, with each word marked as it is said.",
   "author": "Aravindh Nagarajan",
   "dependencies": [
     "lucide-react"

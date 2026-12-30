@@ -3,7 +3,7 @@
   "name": "approval-bar",
   "type": "registry:block",
   "title": "Approval Bar",
-  "description": "One bar that asks before an agent acts, in any domain.",
+  "description": "One bar that asks before an agent acts.",
   "author": "Aravindh Nagarajan",
   "dependencies": [
     "motion",

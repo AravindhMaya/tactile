@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "Tactile — Interactive components for AI products", template: "%s · Tactile" },
-  description: "Interactive components for AI products. Discover them on the wall, tune them live, copy them into your app.",
+  description: "Interactive components for AI products. Try them, tune them, then copy them into your app.",
 };
 
 export const viewport: Viewport = {

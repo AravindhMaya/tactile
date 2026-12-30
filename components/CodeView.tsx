@@ -45,19 +45,19 @@ export default function CodeView({ block, item, values }: { block: Block; item: 
       <Section id="code-install" title="Install" copy={install}>
         <Code label="Install with shadcn">{install}</Code>
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-tactile-muted">Or by hand: install the dependencies, then copy the files below.</p>
+          <p className="text-sm text-tactile-muted">Or install these packages and copy the files below.</p>
           <CopyButton text={manual} label="Copy command" />
         </div>
         <Code label="Install dependencies">{manual}</Code>
       </Section>
 
       <Section id="code-in-app" title="In your app" copy={block.inApp}>
-        <p className="text-sm text-tactile-muted">Start here: the block wired to your own data.</p>
+        <p className="text-sm text-tactile-muted">Start here. This version uses your own data.</p>
         <Code label="In your app">{block.inApp}</Code>
       </Section>
 
       <Section id="code-usage" title="Usage" copy={usage}>
-        <p className="text-sm text-tactile-muted">The demo on this site, with the controls you have set. It runs on sample data.</p>
+        <p className="text-sm text-tactile-muted">The demo you see here, with your settings and sample data.</p>
         <Code label="Usage">{usage || "Loading…"}</Code>
       </Section>
 

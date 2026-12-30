@@ -63,7 +63,7 @@ export default function Chat({ messages }: { messages: RewindMessage[] }) {
 ```
 
 ## Agent Glyph (Thinking)
-A status icon that reshapes itself with each thing the agent does.
+A status icon that changes shape with each thing the agent does.
 Install: https://tactile-beta.vercel.app/r/agent-glyph.json
 
 ```tsx
@@ -130,7 +130,7 @@ export default function Composer({ listening }: { listening: boolean }) {
 ```
 
 ## Approval Bar (Approval)
-One bar that asks before an agent acts, in any domain.
+One bar that asks before an agent acts.
 Install: https://tactile-beta.vercel.app/r/approval-bar.json
 
 ```tsx
@@ -173,7 +173,7 @@ export default function Status({ state, stop }: { state: StatusState; stop: () =
 ```
 
 ## Answer (Streaming)
-An agent's answer that shows where every claim came from, what it used, and what to do next.
+An agent's answer that shows where every claim came from.
 Install: https://tactile-beta.vercel.app/r/answer.json
 
 ```tsx
@@ -188,7 +188,7 @@ export default function Reply({ sentences, status, apps, next, stop, retry, conn
 ```
 
 ## Fork (Needs input)
-The clarifying questions an agent asks in a chat, one after another, each in the look that fits it.
+The questions an agent asks in a chat, each in the form that fits.
 Install: https://tactile-beta.vercel.app/r/fork.json
 
 ```tsx
@@ -203,7 +203,7 @@ export default function Ask({ question, save, skip }: { question: ForkQuestion; 
 ```
 
 ## Loader (Waiting)
-Dots in 3D with fading threads, chasing a loop or swinging from a still centre. Plus the rule for when to show them.
+3D dots with fading threads, and the rule for when to show them.
 Install: https://tactile-beta.vercel.app/r/loader.json
 
 ```tsx
@@ -220,7 +220,7 @@ export default function Waiting({ isWaiting }: { isWaiting: boolean }) {
 ```
 
 ## Talk Aloud (Streaming)
-A reply you can hear: the words being said are marked as the voice reaches them.
+A reply you can hear, with each word marked as it is said.
 Install: https://tactile-beta.vercel.app/r/talk-aloud.json
 
 ```tsx
@@ -250,7 +250,7 @@ export default function Team({ helpers }: { helpers: Helper[] }) {
 ```
 
 ## Rundown (Review)
-What the agent changed, the few that need your eyes, and a way back.
+What the agent changed, what needs your eyes, and a way back.
 Install: https://tactile-beta.vercel.app/r/rundown.json
 
 ```tsx
@@ -284,7 +284,7 @@ export default function Review({ run, revert }: Props) {
 ```
 
 ## Orb (Streaming)
-The face of a voice assistant. Four themes, each showing when it listens, thinks and speaks.
+The face of a voice assistant. It shows when it listens, thinks and speaks.
 Install: https://tactile-beta.vercel.app/r/orb.json
 
 ```tsx

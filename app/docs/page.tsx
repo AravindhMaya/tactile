@@ -35,7 +35,7 @@ export default function DocsPage() {
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-semibold tracking-tight text-tactile-ink">Install a block</h1>
       <p className="mt-2 text-tactile-muted">
-        Every block is plain React and TypeScript you own. Pick the quick way or the by-hand way.
+        Every block is React and TypeScript that you own. Install it with one command, or copy the files.
       </p>
 
       <section className="border-t border-tactile-line py-8">
@@ -57,30 +57,27 @@ export default function DocsPage() {
         </p>
       </Step>
 
-      <Step n={2} title="Quick: with shadcn">
-        <p>The CLI installs the dependencies, writes the files and adds the design tokens to your global CSS. In an app that has never used shadcn, it first asks to create <code className="tactile-code">components.json</code>: answer yes.</p>
+      <Step n={2} title="With one command">
+        <p>One command adds the files, packages and colours. If your app has never used shadcn, it first asks to create <code className="tactile-code">components.json</code>. Answer yes.</p>
         <Code>{`npx shadcn@latest add ${registry.homepage}/r/tick.json`}</Code>
         <p className="mt-3 text-sm text-tactile-muted">
-          Every block is listed at <a className="underline" href="/r/registry.json">/r/registry.json</a>; each has its own{" "}
-          <code className="tactile-code">/r/&lt;slug&gt;.json</code>.
+          See every block at <a className="underline" href="/r/registry.json">/r/registry.json</a>.
         </p>
       </Step>
 
       <Step n={3} title="By hand">
-        <p>Install the dependencies, then open the block, switch to Code and copy each file into one folder.</p>
+        <p>Install the packages, then open a block, choose Code and copy its files into one folder.</p>
         <Code>npm install motion lucide-react</Code>
         <p className="mt-3">
-          Or press <span className="font-medium">Copy prompt</span> on the block page: it copies the licence, the
-          file paths, the install command, every file and the CSS tokens in one go — ready to paste into an AI
-          coding assistant.
+          Or press <span className="font-medium">Copy prompt</span> on the block page and paste it into an AI coding assistant. It holds everything the block needs.
         </p>
       </Step>
 
-      <Step n={4} title="Map the tokens">
+      <Step n={4} title="Match your colours">
         <p>
           Blocks read a small set of CSS variables: <code className="tactile-code">--tactile-bg</code>,{" "}
           <code className="tactile-code">--tactile-ink</code>, <code className="tactile-code">--tactile-muted</code>,
-          plus card, line, soft, hover and focus. Point them at your own design system to make a block feel native:
+          plus card, line, soft, hover and focus. Point them at your own colours:
         </p>
         <Code>{`:root {
   --tactile-ink: var(--foreground);
@@ -88,8 +85,8 @@ export default function DocsPage() {
   --tactile-line: var(--border);
 }`}</Code>
         <p className="mt-3">
-          Dark mode follows <code className="tactile-code">data-theme=&quot;dark&quot;</code> on any ancestor, so a
-          block can be dark inside a light page.
+          Dark mode follows <code className="tactile-code">data-theme=&quot;dark&quot;</code> on any parent, so a
+          block can be dark on a light page.
         </p>
       </Step>
 
@@ -100,15 +97,15 @@ export default function Page() {
   return <Tick fill="light" bounce={45} stagger={45} />;
 }`}</Code>
         <p className="mt-3">
-          Tune it live on <Link href="/blocks/tick" className="underline">the Tick page</Link> — the Usage snippet
-          updates as you move the controls.
+          Tune it live on <Link href="/blocks/tick" className="underline">the Tick page</Link>. The code
+          updates as you change the controls.
         </p>
       </Step>
 
-      <Step n={6} title="Wire it to your app">
+      <Step n={6} title="Use your own data">
         <p>
-          Most blocks play a demo until you give them data. On a block page, open <span className="font-medium">Code</span>{" "}
-          and copy <span className="font-medium">In your app</span>. That is the version that uses your data.
+          Blocks play a demo until you give them data. On a block page, open <span className="font-medium">Code</span>{" "}
+          and copy <span className="font-medium">In your app</span>.
         </p>
       </Step>
 

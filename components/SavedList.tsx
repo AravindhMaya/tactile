@@ -31,7 +31,7 @@ export default function SavedList() {
       <div className="mt-6 grid min-h-64 place-items-center rounded-[28px] bg-tactile-bg px-6 text-center">
         <div>
           <p className="font-medium text-tactile-ink">Nothing saved yet.</p>
-          <p className="mt-1 text-sm text-tactile-muted">Open a block, tune it, then press Save. It will wait for you here.</p>
+          <p className="mt-1 text-sm text-tactile-muted">Open a block, tune it, then press Save.</p>
           <Link
             href="/"
             className="mt-4 inline-flex h-9 items-center rounded-full bg-tactile-ink px-4 text-sm font-medium text-tactile-page"

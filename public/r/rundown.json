@@ -3,7 +3,7 @@
   "name": "rundown",
   "type": "registry:block",
   "title": "Rundown",
-  "description": "What the agent changed, the few that need your eyes, and a way back.",
+  "description": "What the agent changed, what needs your eyes, and a way back.",
   "author": "Aravindh Nagarajan",
   "dependencies": [
     "motion"

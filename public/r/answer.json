@@ -3,7 +3,7 @@
   "name": "answer",
   "type": "registry:block",
   "title": "Answer",
-  "description": "An agent's answer that shows where every claim came from, what it used, and what to do next.",
+  "description": "An agent's answer that shows where every claim came from.",
   "author": "Aravindh Nagarajan",
   "dependencies": [
     "lucide-react"
