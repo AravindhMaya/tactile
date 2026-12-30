@@ -282,3 +282,41 @@ export default function Review({ run, revert }: Props) {
   );
 }
 ```
+
+## Orb (Streaming)
+The face of a voice assistant. Four themes, each showing when it listens, thinks and speaks.
+Install: https://tactile-beta.vercel.app/r/orb.json
+
+```tsx
+"use client";
+
+import Orb, { type OrbState } from "@/components/orb/Orb";
+import { useAudioLevel } from "@/components/orb/useAudioLevel";
+
+interface Props {
+  /** From your voice SDK: what the assistant is doing now. */
+  state: OrbState;
+  /** The assistant's voice, once the call is connected. */
+  reply: MediaStream;
+}
+
+export default function VoiceMode({ state, reply }: Props) {
+  const mic = useAudioLevel();
+  const voice = useAudioLevel();
+
+  // Browsers only allow sound after a click.
+  const begin = () => {
+    void mic.start();
+    void voice.start(reply);
+  };
+
+  return (
+    <div>
+      <Orb theme="glow" look="mesh" state={state} level={state === "speaking" ? voice.level : mic.level} />
+      {!mic.active && <button onClick={begin}>Start talking</button>}
+      <p role="status">{mic.error}</p>
+    </div>
+  );
+}
+
+```

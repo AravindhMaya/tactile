@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Bookmark, BookmarkCheck, RotateCcw } from "lucide-react";
+import { ArrowLeft, Bookmark, BookmarkCheck, RotateCcw, Shuffle, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -22,6 +22,7 @@ import {
   onStage,
   readJson,
   registry,
+  shuffleValues,
   valuesFromParams,
   valuesToQuery,
   writeJson,
@@ -100,6 +101,20 @@ export default function BlockView({ slug }: { slug: string }) {
     setValues(next);
     writeUrl(next);
     if (saved) setSaved(false);
+  };
+
+  // Shuffle can be taken back, one press at a time, so a good one is never lost.
+  const canShuffle = shuffleValues(block, values) !== null;
+  const [before, setBefore] = useState<Values[]>([]);
+  const shuffle = () => {
+    setBefore((all) => [...all.slice(-19), values]);
+    update(shuffleValues(block, values) ?? {});
+  };
+  const unshuffle = () => {
+    const previous = before.at(-1);
+    if (!previous) return;
+    setBefore((all) => all.slice(0, -1));
+    update(previous);
   };
 
   const resetAll = () => {
@@ -197,7 +212,7 @@ export default function BlockView({ slug }: { slug: string }) {
                             options={prop.control.options.map((o) => ({ value: String(o.value), label: o.label }))}
                             onChange={(raw) => {
                               const match = prop.control?.kind === "switch" && prop.control.options.find((o) => String(o.value) === raw);
-                              if (match) update({ [prop.name]: match.value });
+                              if (match) update({ ...match.set, [prop.name]: match.value });
                             }}
                           />
                         ) : null,
@@ -235,6 +250,18 @@ export default function BlockView({ slug }: { slug: string }) {
               </section>
             )}
             <div className="flex flex-col gap-2">
+              {canShuffle && (
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={shuffle} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-tactile-line text-sm font-medium text-tactile-ink hover:bg-tactile-soft">
+                    <Shuffle size={15} aria-hidden="true" />
+                    Shuffle
+                  </button>
+                  <button type="button" onClick={unshuffle} disabled={before.length === 0} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-tactile-line text-sm font-medium text-tactile-ink hover:bg-tactile-soft disabled:opacity-40">
+                    <Undo2 size={15} aria-hidden="true" />
+                    Undo shuffle
+                  </button>
+                </div>
+              )}
               <CopyButton
                 text={install}
                 label="Copy install"

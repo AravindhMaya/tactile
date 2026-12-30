@@ -2,7 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { Segmented } from "@/components/Controls";
-import { onStage, tunableProps, type Block, type Values } from "@/lib/blocks";
+import { isShown, onStage, shownPresets, tunableProps, type Block, type Values } from "@/lib/blocks";
 
 /**
  * Builds a block's controls from its registry entry: every "switch" prop under
@@ -21,11 +21,15 @@ export default function ControlsPanel({
   /** Show only the controls of this group; ungrouped ones when unset. */
   group?: "effects";
 }) {
-  const props = tunableProps(block).filter(
-    (p) => !onStage(p) && p.control.group === group && Object.entries(p.control.when ?? {}).every(([k, v]) => (Array.isArray(v) ? v.includes(values[k] as never) : values[k] === v)),
+  const all = tunableProps(block).filter(
+    (p) => !onStage(p) && p.control.group === group && isShown(p, values),
   );
+  const isLead = (p: (typeof all)[number]) => p.control.kind === "switch" && p.control.lead === true;
+  const lead = all.filter(isLead);
+  const props = all.filter((p) => !isLead(p));
+  const presets = shownPresets(block, values);
   const sections = [...new Set(props.flatMap((p) => p.control.section ?? []))];
-  const activePreset = block.presets.find((preset) =>
+  const activePreset = presets.find((preset) =>
     Object.entries(preset.values).every(([k, v]) => (Array.isArray(v) ? v.includes(values[k] as never) : values[k] === v)),
   );
   function fields(list: typeof props, headings: boolean) {
@@ -62,7 +66,7 @@ export default function ControlsPanel({
                   onChange={(raw) => {
                     if (prop.control.kind !== "switch") return;
                     const match = prop.control.options.find((o) => String(o.value) === raw);
-                    if (match) onChange({ [prop.name]: match.value });
+                    if (match) onChange({ ...match.set, [prop.name]: match.value });
                   }}
                 />
                 )}
@@ -136,11 +140,12 @@ export default function ControlsPanel({
 
   return (
     <div className="flex flex-col gap-6">
-      {!group && !block.stageFeel && block.presets.length > 0 && (
+      {lead.length > 0 && fields(lead, false)}
+      {!group && !block.stageFeel && presets.length > 0 && (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-semibold text-tactile-ink">Feel</legend>
           <div className="grid grid-cols-3 gap-1.5">
-            {block.presets.map((preset) => {
+            {presets.map((preset) => {
               const active = preset === activePreset;
               return (
                 <button

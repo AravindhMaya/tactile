@@ -60,6 +60,11 @@ const CASES = [
   "rundown-long-ticker",
   "rundown-many",
   "rundown-fail",
+  "orb-bad",
+  "orb-24",
+  "orb-max",
+  "orb-tiny",
+  "orb-call",
 ];
 
 for (const id of CASES) {

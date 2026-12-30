@@ -1270,6 +1270,91 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "orb",
+      "type": "registry:block",
+      "title": "Orb",
+      "description": "The face of a voice assistant. Four themes, each showing when it listens, thinks and speaks.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/orb/Orb.tsx",
+          "type": "registry:component",
+          "target": "components/orb/Orb.tsx"
+        },
+        {
+          "path": "registry/orb/useAudioLevel.ts",
+          "type": "registry:hook",
+          "target": "components/orb/useAudioLevel.ts"
+        },
+        {
+          "path": "registry/orb/OrbBlock.tsx",
+          "type": "registry:component",
+          "target": "components/orb/OrbBlock.tsx"
+        },
+        {
+          "path": "registry/orb/settings.ts",
+          "type": "registry:lib",
+          "target": "components/orb/settings.ts"
+        },
+        {
+          "path": "registry/orb/motion.ts",
+          "type": "registry:lib",
+          "target": "components/orb/motion.ts"
+        },
+        {
+          "path": "registry/orb/runOrb.ts",
+          "type": "registry:lib",
+          "target": "components/orb/runOrb.ts"
+        },
+        {
+          "path": "registry/orb/renderer.ts",
+          "type": "registry:lib",
+          "target": "components/orb/renderer.ts"
+        },
+        {
+          "path": "registry/orb/shaders.ts",
+          "type": "registry:lib",
+          "target": "components/orb/shaders.ts"
+        },
+        {
+          "path": "registry/orb/solids.ts",
+          "type": "registry:lib",
+          "target": "components/orb/solids.ts"
+        },
+        {
+          "path": "registry/orb/shapes.ts",
+          "type": "registry:lib",
+          "target": "components/orb/shapes.ts"
+        },
+        {
+          "path": "registry/orb/fit.ts",
+          "type": "registry:lib",
+          "target": "components/orb/fit.ts"
+        },
+        {
+          "path": "registry/orb/bloom.ts",
+          "type": "registry:lib",
+          "target": "components/orb/bloom.ts"
+        },
+        {
+          "path": "registry/orb/gl.ts",
+          "type": "registry:lib",
+          "target": "components/orb/gl.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Streaming",
+        "gesture": "Press",
+        "added": "2026-12-29",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }
