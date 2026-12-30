@@ -353,3 +353,40 @@ export default function Reply({ file, answer, streaming, replace }: Props) {
 }
 
 ```
+
+## Stop Line (Approval)
+A line across the agent’s plan. It works up to the line, then shows you what it made.
+Install: https://tactile-beta.vercel.app/r/stop-line.json
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import StopLine, { type CheckItem, type PlanStep } from "@/components/stop-line/StopLine";
+
+interface Props {
+  steps: PlanStep[];
+  made: CheckItem[];
+  /** Tells the agent where to hold. It must not go past this step until it changes. */
+  holdAfter: (step: string | null, leftOut: string[]) => void;
+}
+
+export default function Plan({ steps, made, holdAfter }: Props) {
+  const [stop, setStop] = useState<string | null>();
+  const [out, setOut] = useState<string[]>([]);
+
+  return (
+    <StopLine
+      steps={steps}
+      items={made.map((item) => ({ ...item, out: out.includes(item.id) }))}
+      stop={stop}
+      onStop={(next) => {
+        setStop(next);
+        holdAfter(next, out);
+      }}
+      onLeaveOut={(id, gone) => setOut((all) => (gone ? [...all, id] : all.filter((x) => x !== id)))}
+    />
+  );
+}
+
+```

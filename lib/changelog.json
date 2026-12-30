@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-30",
+    "slug": "stop-line",
+    "title": "Stop Line",
+    "note": "A line across the agent’s plan. It works alone up to the line, then shows the few things worth a look. It starts above the first step that can’t be undone, and you can drag it or tap it to move it."
+  },
+  {
+    "date": "2026-12-30",
     "slug": "intake",
     "title": "Intake",
     "note": "See what the agent took in, and the one thing it couldn’t. Sheets go through a slot as they are read, a bad one is set aside, and it comes back under the answer it affects with one button to fix it. Works for PDFs, photos, emails, records and calls, with real pictures or plain icons."

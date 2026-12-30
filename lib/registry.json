@@ -7482,6 +7482,247 @@
           "color-tick-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "Stop Line",
+      "slug": "stop-line",
+      "gesture": "Drag",
+      "agentState": "Approval",
+      "added": "2026-12-30",
+      "tile": {
+        "height": 580
+      },
+      "description": "A line across the agent’s plan. It works up to the line, then shows you what it made.",
+      "longDescription": "Agents either ask before every step or never ask. Stop Line lets the agent work alone up to a line you can see and move. It starts above the first step that can’t be undone, and what opens there is the few things worth a look, not all of them.",
+      "howItWorks": [
+        "Send the plan and where each step stands. Give a step a check, such as “You check the drafts”, and the line can stop after it.",
+        "Mark what can’t be undone, and the line starts above it. Your app must really hold the agent there.",
+        "Drag the line, or tap it and pick a place. onStop gives you the step to stop after, or null to run to the end.",
+        "At the line, items with a reason come first and the rest are folded. Leave some out, then press Send or drag the line down."
+      ],
+      "presets": [],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "Before the emails go out",
+          "description": "An accounts manager chases 14 invoices. Three look unusual, so there are three things to read, not 14.",
+          "props": {
+            "job": "invoices"
+          },
+          "app": {
+            "title": "Accounts receivable",
+            "subtitle": "Overdue"
+          },
+          "demo": {
+            "chat": true
+          },
+          "tall": true
+        },
+        {
+          "scene": "phone",
+          "title": "On a phone",
+          "description": "A site manager moves tomorrow’s visits because of a storm. Tap the line to see where else it can stop.",
+          "props": {
+            "job": "visits"
+          },
+          "app": {
+            "title": "Field team",
+            "subtitle": "Thursday"
+          },
+          "demo": {
+            "chat": true
+          },
+          "tall": true
+        }
+      ],
+      "keyboard": "Tab to the line, arrow keys move it, Enter lists the places it can stop; Tab to leave items out or send",
+      "reducedMotion": "Respected: the line and rows change place without sliding, and the wall tile holds still",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "inApp": "\"use client\";\n\nimport { useState } from \"react\";\nimport StopLine, { type CheckItem, type PlanStep } from \"@/components/stop-line/StopLine\";\n\ninterface Props {\n  steps: PlanStep[];\n  made: CheckItem[];\n  /** Tells the agent where to hold. It must not go past this step until it changes. */\n  holdAfter: (step: string | null, leftOut: string[]) => void;\n}\n\nexport default function Plan({ steps, made, holdAfter }: Props) {\n  const [stop, setStop] = useState<string | null>();\n  const [out, setOut] = useState<string[]>([]);\n\n  return (\n    <StopLine\n      steps={steps}\n      items={made.map((item) => ({ ...item, out: out.includes(item.id) }))}\n      stop={stop}\n      onStop={(next) => {\n        setStop(next);\n        holdAfter(next, out);\n      }}\n      onLeaveOut={(id, gone) => setOut((all) => (gone ? [...all, id] : all.filter((x) => x !== id)))}\n    />\n  );\n}\n",
+      "component": "StopLineBlock",
+      "files": [
+        {
+          "source": "blocks/stop-line/StopLine.tsx",
+          "target": "components/stop-line/StopLine.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/stop-line/Line.tsx",
+          "target": "components/stop-line/Line.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/stop-line/Check.tsx",
+          "target": "components/stop-line/Check.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/stop-line/useHeight.ts",
+          "target": "components/stop-line/useHeight.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/stop-line/logic.ts",
+          "target": "components/stop-line/logic.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/stop-line/styles.ts",
+          "target": "components/stop-line/styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/stop-line/types.ts",
+          "target": "components/stop-line/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/stop-line/StopLineBlock.tsx",
+          "target": "components/stop-line/StopLineBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/stop-line/useStopLineDemo.ts",
+          "target": "components/stop-line/useStopLineDemo.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/stop-line/sample.ts",
+          "target": "components/stop-line/sample.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "dark",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "list",
+          "type": "\"unusual\" | \"all\"",
+          "default": "unusual",
+          "description": "Show the unusual ones first, or everything.",
+          "control": {
+            "kind": "switch",
+            "label": "Check",
+            "stage": true,
+            "options": [
+              {
+                "value": "unusual",
+                "label": "Odd ones first"
+              },
+              {
+                "value": "all",
+                "label": "Full list"
+              }
+            ]
+          }
+        },
+        {
+          "name": "job",
+          "type": "\"invoices\" | \"visits\"",
+          "default": "invoices",
+          "description": "Demo: which job to play.",
+          "control": {
+            "kind": "switch",
+            "label": "Job",
+            "options": [
+              {
+                "value": "invoices",
+                "label": "Invoices"
+              },
+              {
+                "value": "visits",
+                "label": "Visits"
+              }
+            ]
+          }
+        },
+        {
+          "name": "grip",
+          "type": "\"always\" | \"hover\"",
+          "default": "always",
+          "description": "Show the six dots all the time, or only on hover.",
+          "control": {
+            "kind": "switch",
+            "label": "Grip",
+            "options": [
+              {
+                "value": "always",
+                "label": "Always"
+              },
+              {
+                "value": "hover",
+                "label": "On hover"
+              }
+            ]
+          }
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "default": 100,
+          "description": "Demo: how fast the agent works. 100 is normal.",
+          "control": {
+            "kind": "level",
+            "label": "Speed",
+            "min": 50,
+            "max": 250,
+            "unit": "%",
+            "step": 25
+          }
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

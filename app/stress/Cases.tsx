@@ -23,6 +23,7 @@ import Rundown from "@/blocks/rundown/Rundown";
 import Orb from "@/blocks/orb/Orb";
 import OrbBlock from "@/blocks/orb/OrbBlock";
 import Intake from "@/blocks/intake/Intake";
+import StopLine from "@/blocks/stop-line/StopLine";
 const long = "supercalifragilistic".repeat(15);
 const base = { icon: "code", title: long, meta: long, verb: "Run", risk: "low" } as const;
 /** Every form of the orb, to check one size at a time: a page can hold about 16. */
@@ -37,6 +38,10 @@ const CASES: Record<string, ReactNode> = {
   "orb-max": <Orb look="swarm" state="speaking" level={99} size={99999} particles={1e9} rings={99} ringWidth={99} glow={99} density={1e9} />,
   "orb-tiny": <Orb look="mesh" size={1} state="thinking" level={{ current: undefined as never }} label={long} />,
   "orb-call": <div style={{ height: 520 }}><OrbBlock call look="curtain" size={9999} state={"nope" as never} /></div>,
+  "stop-empty": <StopLine steps={[]} />,
+  "stop-bad": <StopLine stop={"nope"} list={"nope" as never} grip={7 as never} items={[null as never, { id: "a", label: 5 as never }]} steps={[null as never, { id: "a", label: "", status: "nope" as never }, { id: "a", label: "Twice" }, { id: "b", label: "B", status: "done", check: 4 as never }]} />,
+  "stop-long": <StopLine onLeaveOut={() => {}} steps={[{ id: "a", label: long, status: "done", detail: "1,200 of 1,200", check: long }, { id: "b", label: long, undoable: false, verb: "Send" }]} items={["a", "b"].map((id) => ({ id, label: long, meta: long, why: long }))} />,
+  "stop-many": <StopLine list="all" onLeaveOut={() => {}} steps={Array.from({ length: 30 }, (_, i) => ({ id: `${i}`, label: `Step ${i}`, status: i < 4 ? ("done" as const) : ("waiting" as const), check: i === 3 ? "You check it" : undefined }))} items={Array.from({ length: 400 }, (_, i) => ({ id: `${i}`, label: `Item ${i}` }))} />,
   "intake-empty": <Intake items={[]}>An answer.</Intake>,
   "intake-bad": <Intake kind={"nope" as never} size={NaN} sheets={"nope" as never} words={{ one: "" }} items={[null as never, { id: "a", status: "nope" as never }, { id: "a", status: "read" }, { id: "b", status: "failed", image: 5 as never }]} />,
   "intake-long": <Intake title={long} onFix={() => {}} items={[{ id: "a", status: "read" }, { id: "b", status: "failed", name: long, why: long, fix: long, image: "data:image/png;base64,xx" }]}>{long}</Intake>,

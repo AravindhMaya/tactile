@@ -1433,6 +1433,74 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "stop-line",
+      "type": "registry:block",
+      "title": "Stop Line",
+      "description": "A line across the agent’s plan. It works up to the line, then shows you what it made.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/stop-line/StopLine.tsx",
+          "type": "registry:component",
+          "target": "components/stop-line/StopLine.tsx"
+        },
+        {
+          "path": "registry/stop-line/Line.tsx",
+          "type": "registry:component",
+          "target": "components/stop-line/Line.tsx"
+        },
+        {
+          "path": "registry/stop-line/Check.tsx",
+          "type": "registry:component",
+          "target": "components/stop-line/Check.tsx"
+        },
+        {
+          "path": "registry/stop-line/useHeight.ts",
+          "type": "registry:hook",
+          "target": "components/stop-line/useHeight.ts"
+        },
+        {
+          "path": "registry/stop-line/logic.ts",
+          "type": "registry:lib",
+          "target": "components/stop-line/logic.ts"
+        },
+        {
+          "path": "registry/stop-line/styles.ts",
+          "type": "registry:lib",
+          "target": "components/stop-line/styles.ts"
+        },
+        {
+          "path": "registry/stop-line/types.ts",
+          "type": "registry:lib",
+          "target": "components/stop-line/types.ts"
+        },
+        {
+          "path": "registry/stop-line/StopLineBlock.tsx",
+          "type": "registry:component",
+          "target": "components/stop-line/StopLineBlock.tsx"
+        },
+        {
+          "path": "registry/stop-line/useStopLineDemo.ts",
+          "type": "registry:lib",
+          "target": "components/stop-line/useStopLineDemo.ts"
+        },
+        {
+          "path": "registry/stop-line/sample.ts",
+          "type": "registry:lib",
+          "target": "components/stop-line/sample.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Approval",
+        "gesture": "Drag",
+        "added": "2026-12-30",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }

@@ -18,6 +18,7 @@ import TalkAloudBlock from "./talk-aloud/TalkAloudBlock";
 import HandoffBlock from "./handoff/HandoffBlock";
 import RundownBlock from "./rundown/RundownBlock";
 import IntakeBlock from "./intake/IntakeBlock";
+import StopLineBlock from "./stop-line/StopLineBlock";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const blockComponents: Record<string, ComponentType<any>> = {
@@ -39,4 +40,5 @@ export const blockComponents: Record<string, ComponentType<any>> = {
   handoff: HandoffBlock,
   rundown: RundownBlock,
   intake: IntakeBlock,
+  "stop-line": StopLineBlock,
 };
