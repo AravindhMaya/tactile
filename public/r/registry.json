@@ -1381,9 +1381,9 @@
           "target": "components/intake/Sheet.tsx"
         },
         {
-          "path": "registry/intake/NeedRow.tsx",
+          "path": "registry/intake/Needs.tsx",
           "type": "registry:component",
-          "target": "components/intake/NeedRow.tsx"
+          "target": "components/intake/Needs.tsx"
         },
         {
           "path": "registry/intake/fly.ts",

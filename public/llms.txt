@@ -332,20 +332,37 @@ import { useRef, type ReactNode } from "react";
 import Intake, { type IntakeItem } from "@/components/intake/Intake";
 
 interface Props {
-  file: { name: string; pages: IntakeItem[] };
+  file: { name: string; pages: IntakeItem[]; closed: boolean };
   answer: ReactNode;
   /** True while the answer is still arriving. */
   streaming: boolean;
-  /** Asks for a new copy of one page and reads it. Rejects if it could not. */
-  replace: (id: string) => Promise<void>;
+  /** Asks for new copies of these pages and reads them. Rejects if it could not. */
+  replace: (ids: string[]) => Promise<void>;
+  mark: (ids: string[], status: IntakeItem["status"]) => void;
+  /** Stops the run and drops what was read. */
+  stop: () => void;
+  start: () => void;
 }
 
-export default function Reply({ file, answer, streaming, replace }: Props) {
+export default function Reply({ file, answer, streaming, replace, mark, stop, start }: Props) {
   const chip = useRef<HTMLSpanElement>(null);
   return (
     <>
       <span ref={chip}>{file.name}</span>
-      <Intake title={file.name} kind="page" items={file.pages} ready={!streaming} onFix={replace} from={chip}>
+      <Intake
+        title={file.name}
+        kind="page"
+        items={file.pages}
+        ready={!streaming}
+        from={chip}
+        onFix={(id) => replace([id])}
+        onFixAll={replace}
+        onLeaveOut={(ids) => mark(ids, "out")}
+        onUndo={(ids) => mark(ids, "failed")}
+        onClose={stop}
+        closed={file.closed}
+        onRestart={start}
+      >
         {answer}
       </Intake>
     </>

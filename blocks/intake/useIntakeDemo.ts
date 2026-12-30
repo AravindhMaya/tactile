@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { answerAt, itemsAt, NEAR_FAULT, next, START, type Moment, type Script } from "./demo";
+import { answerAt, fix, itemsAt, leaveOut, NEAR_FAULT, next, START, undo, type Moment, type Script } from "./demo";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -30,7 +30,7 @@ export function useIntakeDemo(script: Script) {
     if (!seen) return;
     const still = window.matchMedia(REDUCED).matches;
     // With reduced motion the tile goes to the moment that matters and stays there.
-    const step = still && loop ? (moment.stage === "asking" ? null : { after: 0, to: { stage: "asking", n: 0 } as const }) : next(moment, { kind, problem, speed, loop }, first);
+    const step = still && loop ? (moment.stage === "asking" ? null : { after: 0, to: { stage: "asking", n: 0 } as Moment }) : next(moment, { kind, problem, speed, loop }, first);
     if (!step) return;
     const timer = window.setTimeout(() => {
       setMoment(step.to);
@@ -39,8 +39,17 @@ export function useIntakeDemo(script: Script) {
     return () => window.clearTimeout(timer);
   }, [seen, moment, kind, problem, speed, loop, first]);
 
-  const fix = useCallback(() => setMoment({ stage: "fixing", n: 0 }), []);
+  // The id ends in the item's place: "page-14".
+  const places = (ids: string[]) => ids.map((id) => Number(id.split("-").at(-1)));
+  const actions = {
+    fix: (id: string) => setMoment((m) => fix(m, places([id]))),
+    fixAll: (ids: string[]) => setMoment((m) => fix(m, places(ids))),
+    leaveOut: (ids: string[]) => setMoment((m) => leaveOut(m, places(ids))),
+    undo: () => setMoment(undo),
+    close: () => setMoment((m) => ({ stage: "closed", n: m.n })),
+    startAgain: () => setMoment(START),
+  };
   // From the last sheet to the last word, the answer is still on its way.
   const ready = moment.stage !== "reading" && moment.stage !== "answering";
-  return { box, round, items: itemsAt(moment, script), answer: answerAt(moment, script), ready, restart, fix };
+  return { box, round, closed: moment.stage === "closed", items: itemsAt(moment, script), answer: answerAt(moment, script), ready, restart, ...actions };
 }

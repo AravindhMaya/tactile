@@ -4,8 +4,11 @@ const FOCUS = "outline-offset-2 outline-(--i-ink) focus-visible:outline-2";
 
 export const ui = {
   muted: "text-current/70",
-  primary: `h-11 max-w-[45%] shrink-0 cursor-pointer truncate rounded-full bg-(--i-ink) px-4 text-[13px] font-medium text-(--i-card) transition-transform active:scale-[0.97] disabled:cursor-default disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 ${FOCUS}`,
+  primary: `h-11 min-w-0 cursor-pointer truncate rounded-full bg-(--i-ink) px-4 text-[13px] font-medium text-(--i-card) transition-transform active:scale-[0.97] disabled:cursor-default disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 ${FOCUS}`,
   icon: `-mr-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-current/60 transition-colors hover:bg-(--i-soft) hover:text-(--i-ink) ${FOCUS}`,
+  close: `-mr-2.5 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-current/70 transition-colors hover:bg-(--i-soft) hover:text-(--i-ink) ${FOCUS}`,
+  quiet: `-mr-2 h-11 shrink-0 cursor-pointer rounded-full px-3 text-[13px] font-medium text-current/70 transition-colors hover:text-(--i-ink) ${FOCUS}`,
+  secondary: `h-11 min-w-0 cursor-pointer truncate rounded-full border border-(--i-line) bg-transparent px-4 text-[13px] font-medium transition-[background-color,transform] hover:bg-(--i-soft) active:scale-[0.97] disabled:cursor-default disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 ${FOCUS}`,
   look: `grid min-h-11 shrink-0 cursor-pointer place-items-center rounded-[10px] disabled:cursor-default ${FOCUS}`,
 };
 

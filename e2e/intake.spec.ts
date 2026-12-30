@@ -56,6 +56,8 @@ test("intake: works from the keyboard alone", async ({ page }) => {
   await expect(intake).toHaveAttribute("data-phase", "asking", { timeout: 20_000 });
   await intake.getByRole("button", { name: "Look at Kestrel delivery note" }).focus();
   await page.keyboard.press("Tab");
+  await expect(intake.getByRole("button", { name: /Leave out/ })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(intake.getByRole("button", { name: /Replace/ })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(intake.getByRole("status")).toHaveText("Read all 24 pages", { timeout: 10_000 });
@@ -73,7 +75,7 @@ test("intake: images or icons, and icons only where there are no pictures", asyn
 });
 
 test("intake: with no problem there is nothing to press", async ({ page }) => {
-  const main = await open(page, "intake", `${QUICK}&problem=off`);
+  const main = await open(page, "intake", `${QUICK}&problem=none`);
   await expect(block(main).getByRole("status")).toHaveText("Read all 24 pages", { timeout: 20_000 });
   await expect(block(main).locator("[data-need]")).toHaveCount(0);
 });
@@ -92,4 +94,72 @@ test("intake: with reduced motion nothing flies and the tile holds still", async
   await expect(tile).toHaveAttribute("data-phase", "asking");
   await page.waitForTimeout(3500);
   await expect(tile).toHaveAttribute("data-phase", "asking");
+});
+
+test("intake: × ends the reading, nothing is answered, and it can start again", async ({ page }) => {
+  const main = await open(page, "intake", "?speed=50");
+  const intake = block(main);
+  await intake.getByRole("button", { name: "Close and end this" }).click();
+  await expect(intake).toHaveAttribute("data-phase", "closed");
+  await expect(intake.getByRole("status")).toHaveText("Closed. Nothing was used.");
+  await expect(intake.getByRole("status")).toBeFocused();
+  await page.waitForTimeout(1500);
+  await expect(intake).toHaveAttribute("data-phase", "closed");
+  await expect(intake.getByText(/invoices/)).toHaveCount(0);
+  await intake.getByRole("button", { name: "Start again" }).click();
+  await expect(intake).toHaveAttribute("data-phase", "reading");
+  await expect(intake.getByRole("button", { name: "Close and end this" })).toBeVisible();
+});
+
+test("intake: × after something was set aside, and the second read is a first read", async ({ page }) => {
+  const main = await open(page, "intake", QUICK);
+  const intake = block(main);
+  await expect(intake.getByText(/1 set aside/).first()).toBeVisible({ timeout: 15_000 });
+  await intake.getByRole("button", { name: "Close and end this" }).click();
+  await intake.getByRole("button", { name: "Start again" }).click();
+  await expect(intake).toHaveAttribute("data-phase", "reading");
+  await expect(intake).toHaveAttribute("data-phase", "asking", { timeout: 20_000 });
+  await expect(intake.getByRole("button", { name: /Replace/ })).toBeVisible();
+});
+
+test("intake: the × can be turned off", async ({ page }) => {
+  const main = await open(page, "intake", "?closable=off");
+  await expect(block(main)).toHaveAttribute("data-phase", "reading");
+  await expect(block(main).getByRole("button", { name: "Close and end this" })).toHaveCount(0);
+});
+
+test("intake: leave one out, then undo", async ({ page }) => {
+  const main = await open(page, "intake", QUICK);
+  const intake = block(main);
+  await expect(intake).toHaveAttribute("data-phase", "asking", { timeout: 20_000 });
+  await intake.getByRole("button", { name: /Leave out/ }).click();
+  await expect(intake.getByText("Read 23 of 24 pages · 1 left out").first()).toBeVisible();
+  await expect(intake.getByText(/Kestrel is on hold/)).toBeVisible();
+  await expect(intake.getByRole("button", { name: /Replace/ })).toHaveCount(0);
+  await expect(intake.getByRole("status")).toBeFocused();
+  await intake.getByRole("button", { name: /Undo/ }).click();
+  await expect(intake.getByRole("button", { name: /Replace/ })).toBeVisible();
+});
+
+test("intake: six problems are one row, handled one by one or all together", async ({ page }) => {
+  const main = await open(page, "intake", `${QUICK}&problem=many`);
+  const intake = block(main);
+  await expect(intake).toHaveAttribute("data-phase", "asking", { timeout: 30_000 });
+  await expect(intake.getByText("6 pages need you")).toBeVisible();
+  await expect(intake.getByText("3 of the 8 invoices are ready to pay, $18,080.")).toBeVisible();
+  await expect(intake.getByRole("button", { name: /^Replace/ })).toHaveCount(1);
+  await intake.getByRole("button", { name: "See the 6 pages" }).click();
+  await intake.getByRole("button", { name: "Leave out Alder Print delivery note" }).click();
+  await expect(intake.getByText("5 pages need you")).toBeVisible();
+  // Focus goes to the next thing in the card, not back to the top of the page.
+  await expect(intake.locator("[data-need] :focus")).toHaveCount(1);
+  await intake.getByRole("button", { name: "Replace Orrin Clean invoice" }).click();
+  await expect(intake.getByText("4 of the 8 invoices are ready to pay, $22,680.")).toBeVisible({ timeout: 10_000 });
+  await intake.getByRole("button", { name: "Replace all" }).click();
+  await expect(intake.getByText("Read 23 of 24 pages · 1 left out").first()).toBeVisible({ timeout: 10_000 });
+  await expect(intake.getByText("7 of the 8 invoices are ready to pay, $34,770.")).toBeVisible({ timeout: 10_000 });
+  await intake.getByRole("button", { name: /Undo/ }).click();
+  await intake.getByRole("button", { name: /Replace Alder Print/ }).click();
+  await expect(intake.getByRole("status")).toHaveText("Read all 24 pages", { timeout: 10_000 });
+  await expect(intake.locator(":scope > [data-sheet]")).toHaveCount(0);
 });
