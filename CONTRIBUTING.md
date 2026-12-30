@@ -65,7 +65,7 @@ Orb, Time Killer and Rewind already do this. Use them as the model.
 - **Small on purpose.** A new package needs a reason in the pull request. Aim for under 10 files and 40 KB of source.
 - **Tested where it can break.** Maths and rules get unit tests. Clicks, keys and focus get a browser test. A bug fix starts with a test that fails.
 
-Blocks install on their own, so a small helper may be repeated in two blocks. Do not import from another block's folder.
+Blocks install on their own, so a small helper may be repeated in two blocks. Use another block inside a block only when it is truly part of it, as Handoff does with Fork, and list its files in the registry so the install still works alone.
 
 ## Words
 
