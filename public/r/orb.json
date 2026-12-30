@@ -3,7 +3,7 @@
   "name": "orb",
   "type": "registry:block",
   "title": "Orb",
-  "description": "The face of a voice assistant. Four themes, each showing when it listens, thinks and speaks.",
+  "description": "The face of a voice assistant. It shows when it listens, thinks and speaks.",
   "author": "Aravindh Nagarajan",
   "dependencies": [
     "lucide-react"

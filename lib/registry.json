@@ -14,9 +14,9 @@
       "description": "A split-flap timer, stopwatch and clock.",
       "longDescription": "Timer, stopwatch and clock on a split-flap board. In Timer, turn the arc dial to set the minutes: flick it and it glides, then settles.",
       "howItWorks": [
-        "Each digit is one flap with four halves. When a number changes, the old top half falls and the new bottom half lands, once, using the browser's own animation. Bounce sets how far it rebounds and Stagger the wait between columns, units first.",
-        "The dial is the top of a large hidden circle drawn in SVG. Dragging moves it one minute every 10px. A flick keeps gliding with friction, then eases onto a whole minute, from 0 to 99.",
-        "Turning the dial stops the countdown and sets a new time. Arrow keys turn it by 1 minute, Page Up and Page Down by 5, Space starts and pauses, R resets. With prefers-reduced-motion on, numbers change instantly with no glide or beep."
+        "Each digit is a flap. When the number changes, the top half falls and the bottom half lands. Bounce sets the rebound; Stagger sets the wait between columns.",
+        "Turn the dial to set a timer, one minute for every 10px. Flick it and it glides, then settles on a whole minute.",
+        "Arrow keys turn the dial by 1 minute, Page Up and Page Down by 5. Space starts and pauses. R resets."
       ],
       "presets": [
         {
@@ -334,9 +334,9 @@
       "description": "A tiny game inside the reply box while the agent thinks.",
       "longDescription": "While the agent works and the box is empty, the reply box grows into a one-key game: Runner or Glider. Type anything and it folds back, keeping what you typed.",
       "howItWorks": [
-        "After the delay, a spring grows the box and a fresh round waits for your first press.",
-        "Game rules are plain functions stepped by requestAnimationFrame time; SVG components draw each frame.",
-        "Space or tap plays. Any other character goes into the text field and closes the game. Best scores stay in your browser."
+        "The box grows after a short delay, and the round waits for your first press.",
+        "Space or tap plays. Any other key types into the reply and closes the game.",
+        "Best scores stay in your browser."
       ],
       "presets": [
         {
@@ -617,11 +617,11 @@
         "height": 300
       },
       "description": "A live list of the steps an AI is working through.",
-      "longDescription": "Steps appear one at a time with a spinner, then a checkmark and how long each took. Each step says what the agent is doing and exactly where, and in the open list a card expands on hover, focus or tap to show the text, snippet and facts behind it. Collapsed, only the newest few steps show and older ones tuck behind. Four styles: Stack, Ticker, Timeline and Deck.",
+      "longDescription": "See each step as it happens: what the agent is doing, where, and how long it took. Open the list for the detail behind a step. Four styles: Stack, Ticker, Timeline and Deck.",
       "howItWorks": [
-        "A small clock steps through your list. Each step runs for its own length (scaled by Speed), the running one counts up live, and finished ones keep the time they took. When the last step ends, a Done item is added, the spinner stops and the line above changes from Working… to Finished in.",
-        "Every style is one list of items placed by depth, where depth is how far back a step is from the newest. Collapsed, a card's depth sets its offset, scale and fade, and only its edge shows; open, every card moves to its own row. Stack tucks cards behind, Deck fans them and deals them into a list, Timeline shrinks finished steps to dots on a line, and Ticker rolls one label like a slot machine over a row of segments. A Motion spring moves everything; Bounce sets the overshoot, capped so it stays soft.",
-        "A transparent button covers the widget: hover opens it for a mouse, focus opens it for the keyboard, a tap toggles it on touch, and Esc closes it. Once it is open, a card with a `more` field is a button too: hover, focus or tap expands it, and the cards below slide down to make room. The full list stays in the page for screen readers, and a polite live region announces each step with its detail. With prefers-reduced-motion on, slides and spins become quick fades."
+        "Send your list of steps. The running one counts up, and finished ones keep their time.",
+        "Closed, only the newest steps show. Hover, focus or tap to open the list, and Esc to close it.",
+        "Give a step a `more` field and it opens too, with text, code or facts."
       ],
       "presets": [
         {
@@ -863,7 +863,7 @@
           "name": "steps",
           "type": "(string | { label, detail?, more?, ms? })[]",
           "default": "a sample run",
-          "description": "The steps to show. label is the headline, detail the exact place under it, more the text, code and chips shown when the card opens, ms the simulated length at 100% speed."
+          "description": "The steps to show. label is the headline, detail is where, more is what opens, and ms is the demo length."
         },
         {
           "name": "title",
@@ -962,11 +962,11 @@
         "height": 400
       },
       "description": "Drag back through a long chat and branch from any moment.",
-      "longDescription": "A quiet history ruler for long AI chats. Drag back to an earlier message, let go, and carry on from there. The later messages fold away, and Undo or Reset brings them back.",
+      "longDescription": "Drag back to an earlier message, let go, and carry on from there. Later messages fold away, and Undo or Reset brings them back.",
       "howItWorks": [
-        "Every message is a fine tick on a ruler. Drag the handle back and the later messages soften; let go and they fold away. A few words above the ruler tell you which message you are on.",
-        "Mark the turning points as checkpoints. Switch between All prompts, Key moments and Both under the card. In Key moments the ticks glide into even spacing, and the handle stops only on them.",
-        "Sending a new message from an earlier point replaces what came after it. Undo reverses one move and Reset restores the original chat. Send your model only the messages up to where you are."
+        "Every message is a tick on the ruler. A few words above it tell you which one you are on.",
+        "Mark turning points as checkpoints, then switch between All prompts, Key moments and Both.",
+        "A new message sent from an earlier point replaces what came after. Send your model only the messages up to that point."
       ],
       "presets": [
         {
@@ -1090,7 +1090,7 @@
         {
           "scene": "app-phone",
           "title": "On a phone",
-          "description": "The Trim ruler keeps only what you kept, so ticks stay easy to reach with a thumb.",
+          "description": "The ruler holds only the messages you kept, so it stays easy to use with a thumb.",
           "props": {
             "screen": true,
             "ruler": "trim",
@@ -1360,12 +1360,12 @@
       "tile": {
         "height": 300
       },
-      "description": "A status icon that reshapes itself with each thing the agent does.",
-      "longDescription": "One small icon for every agent state. Instead of swapping pictures, the same three strokes flow into the next shape, then keep moving while that step runs.",
+      "description": "A status icon that changes shape with each thing the agent does.",
+      "longDescription": "One small icon for every agent state. The same three strokes flow into the next shape, then keep moving while that step runs.",
       "howItWorks": [
-        "Every icon is data: three strokes (body, actor, detail) of 64 points each, drawn on one grid.",
-        "On a change, each stroke picks the point order with the least travel and fewest crossings.",
-        "Every point is a spring that keeps its velocity, soft just after a change and firm later, so a new state can arrive at any moment."
+        "Every icon is three strokes of 64 points, drawn on one grid.",
+        "When the state changes, each point takes the shortest path to its new place.",
+        "A new state can arrive at any moment, even halfway through a change."
       ],
       "presets": [
         {
@@ -1605,11 +1605,11 @@
         "height": 300
       },
       "description": "Line icons that flow into one another, from three strokes to six.",
-      "longDescription": "Pick a stroke count and watch each icon reshape into the next, then keep moving.",
+      "longDescription": "Pick a number of strokes and watch each icon turn into the next.",
       "howItWorks": [
-        "Every icon is a list of strokes drawn on a 24 by 24 grid.",
-        "On a change, strokes are paired one to one by distance and rank.",
-        "Every point is a spring, so a new icon can arrive at any moment."
+        "Every icon is a list of strokes on a 24 by 24 grid.",
+        "When the icon changes, each stroke pairs with the closest one in the next icon.",
+        "A new icon can arrive at any moment, even halfway through a change."
       ],
       "presets": [
         {
@@ -2166,12 +2166,12 @@
         "height": 540
       },
       "description": "Select any words in an answer and ask about them on the side.",
-      "longDescription": "Add side conversations to your own chat. Wrap it in LookupLayer, and readers can select any words in an answer, ask about them, and keep the thread as a note. Your chat never moves, and side questions stay out of its context.",
+      "longDescription": "Let people select words in an answer, ask about them, and keep the thread as a note. The main chat never moves, and side questions stay out of its context.",
       "howItWorks": [
-        "Wrap your chat's scroll area in LookupLayer and give each answer data-message-id. Your messages, Markdown and composer stay yours. Save notes with onThreadsChange and restore them with initialThreads. The preview is a small demo chat built on the same layer.",
-        "Select words in an answer and press Ask about this. The excerpt is saved with a little text on each side, so it can be found again if the answer is re-rendered. It is painted with the CSS Custom Highlight API, which adds no elements, so nothing re-wraps and copying stays clean.",
-        "The side window floats beside the excerpt, or opens as a bottom sheet on a phone. Your onAsk gets the question, the excerpt, the source message and this thread's history, and can return text or a stream. Stop and Retry are built in.",
-        "Minimize, press Escape or click outside and the thread becomes a marker above the excerpt, with a count and a pulse while a reply is still coming. Reopen it with a click, or delete it and Undo within six seconds."
+        "Wrap your chat's scroll area in LookupLayer and give each answer a data-message-id. Your messages and reply box stay yours.",
+        "Your onAsk gets the question, the selected words, the message they came from and the thread so far. Return text or a stream. Stop and Retry are built in.",
+        "The thread floats beside the words, or opens as a sheet on a phone. Close it and it becomes a small marker.",
+        "Save notes with onThreadsChange and restore them with initialThreads. A deleted note can be undone for six seconds."
       ],
       "presets": [
         {
@@ -2449,12 +2449,12 @@
         "height": 400
       },
       "description": "A light on your reply box that shows what voice is doing.",
-      "longDescription": "Press the voice button and the reply box keeps its shape while its edge lights up. The light spreads from the centre with your voice, softens while you type, pulls in once when your turn ends, flows slowly while the agent thinks, and changes colour when it speaks.",
+      "longDescription": "The edge of the reply box lights up with your voice. It softens while you type, pulls in when your turn ends, flows while the agent thinks, and changes colour when it speaks.",
       "howItWorks": [
-        "Voice Edge wraps your own composer. It draws a thin ring and a soft glow on the box's edge, and never changes the box or touches the microphone.",
-        "You pass a state (idle, listening, ending, thinking, speaking) and a voice level from 0 to 1. The light spreads from the middle by the level, rising fast and falling slowly so it never flickers.",
-        "Typing never ends voice: the light keeps following your voice, a little softer, while your text appears in the field. The ending state pulls the light in toward the centre for one second, so the end of your turn is visible before the reply.",
-        "More effects live in the Effects tab, one at a time: the edge light (the default), a breathing pill, voice bars, living words, or light behind the whole chat (horizon, room light, room edge). Choosing one turns the others completely off, and each has its own sliders."
+        "Wrap your own reply box. Voice Edge draws only the light. It never changes the box or touches the microphone.",
+        "Pass a state (idle, listening, ending, thinking or speaking) and a voice level from 0 to 1.",
+        "Typing never ends voice. The light keeps following your voice while your text appears.",
+        "Prefer another look? Choose a breathing pill, voice bars, living words or light behind the chat. One shows at a time."
       ],
       "presets": [
         {
@@ -3180,13 +3180,13 @@
       "tile": {
         "height": 300
       },
-      "description": "One bar that asks before an agent acts, in any domain.",
-      "longDescription": "A bar for approvals that shows exactly what will happen: code, amounts, a transfer, a message, a route or a list. Safe actions can be allowed once, for the task or always. Risky ones need a hold and are only ever allowed once.",
+      "description": "One bar that asks before an agent acts.",
+      "longDescription": "Shows exactly what will happen before the agent does it: code, a payment, a message, a route or a list. Safe actions can be allowed once, for the task or always. Risky ones need a press and hold, every time.",
       "howItWorks": [
-        "Describe the request: title, verb, risk and one content block. The bar knows nothing about your domain.",
-        "Details are open by default. Low-risk requests can be allowed once or for the task. A menu or a switch work too.",
+        "Describe the request: a title, a verb, how risky it is and one piece of content.",
+        "Low-risk requests can be allowed once or for the task. A menu or a switch can offer more choices.",
         "High-risk requests need a press and hold.",
-        "Move status along from your app: running, done, denied, failed or expired."
+        "Update the status from your app: running, done, denied, failed or expired."
       ],
       "presets": [],
       "contexts": [
@@ -3578,12 +3578,12 @@
         "height": 300
       },
       "description": "One label for every agent state, on a reel you can turn.",
-      "longDescription": "A status pill for ten agent states, each with its own shape and motion. Turn the upright dial to roll through them. In your app, use the single label: it stretches to fit, can shimmer, shows time on long steps and stops on a press and hold.",
+      "longDescription": "A status label for ten agent states, each with its own shape and motion. Turn the dial to see them all, or use one label in your app.",
       "howItWorks": [
-        "Pass a state. The pill picks the icon, colour and wording.",
-        "In-progress states move and can shimmer. The rest stay still.",
-        "Give it onStop and a press and hold ends the run.",
-        "On the reel, drag or flick the dial; it settles on one state."
+        "Pass a state. The label picks the icon, colour and words.",
+        "States in progress move. The rest stay still.",
+        "Add onStop, and a press and hold ends the run.",
+        "On the reel, drag or flick the dial and it settles on one state."
       ],
       "presets": [],
       "contexts": [
@@ -3605,7 +3605,7 @@
         {
           "scene": "phone",
           "title": "On a phone",
-          "description": "Same line, with a 44px area for a thumb.",
+          "description": "The same line, with room for a thumb.",
           "props": {
             "view": "label",
             "compact": true
@@ -3809,14 +3809,14 @@
       "tile": {
         "height": 340
       },
-      "description": "An agent's answer that shows where every claim came from, what it used, and what to do next.",
-      "longDescription": "A status line while the agent works, then text where only the last words of each new sentence settle in. A finished answer appears at once. Each sentence that has a source ends in a quiet pill: the site's icon for the web, a person icon for your own apps, a calculator for worked-out claims, and a dashed pill for a guess. Hover or tap for the page, the exact passage and a link. Under the answer, one line says how many sources and guesses there are, with next steps beside it. Open it to see which of your connected apps were read, the web pages used, what was worked out, and what has no source.",
+      "description": "An agent's answer that shows where every claim came from.",
+      "longDescription": "Every claim shows where it came from: the web, your own apps, a calculation or a guess. Open a pill to see the exact passage. The line underneath adds up the sources and offers next steps.",
       "howItWorks": [
-        "Give it the sentences so far and a status: waiting, working, writing, done, stopped or cutoff.",
-        "While the answer is being written, only the last three words of each new sentence fade and sharpen. An answer that is already complete never animates.",
-        "Sentences with sources end in a pill. Hover on a computer, or tap on a phone, to see the page title, the exact passage and a link. A sentence with no source ends in a dashed Guess pill.",
-        "When the answer is done, a line shows how many sources and guesses it has, and your next steps. Open it to see your connected apps, what was read, the web pages, and what was worked out.",
-        "An app the answer needed but you haven't connected shows a Connect button, so a gap becomes an action."
+        "Send the sentences so far and a status: waiting, working, writing, done, stopped or cutoff.",
+        "Only the last few words of a new sentence fade in. A finished answer appears at once.",
+        "Hover or tap a pill for the page title, the exact passage and a link. A sentence with no source is marked Guess.",
+        "Open the summary line to see the apps and pages that were read, and what was worked out.",
+        "If the answer needed an app you haven't connected, a Connect button appears."
       ],
       "presets": [],
       "contexts": [
@@ -3836,7 +3836,7 @@
         {
           "scene": "phone",
           "title": "On a phone",
-          "description": "Tap a pill and the details rise from the bottom, with a 44px area to tap.",
+          "description": "Tap a pill and the details rise from the bottom.",
           "props": {
             "compact": true
           },
@@ -3847,7 +3847,7 @@
           "lead": "Where is my refund?"
         }
       ],
-      "keyboard": "Pills and the summary line are buttons: Enter or Space opens the details, Escape closes them. Sources, links, next steps and Connect are all reachable with Tab",
+      "keyboard": "Full support: Tab reaches everything, Enter or Space opens, Escape closes",
       "reducedMotion": "Respected: words appear without fading, and the spinner and dots stand still",
       "free": true,
       "license": "MIT",
@@ -4065,14 +4065,13 @@
       "tile": {
         "height": 420
       },
-      "description": "The clarifying questions an agent asks in a chat, one after another, each in the look that fits it.",
-      "longDescription": "A person asks for something and the agent comes back with questions. Each question appears in the look its data calls for. One clear best answer is said as a sentence with a Yes button. Short options are pills. Options with a cost or an effect are a plain list. Several picks are a checklist, and an open question is a text field. The recommendation is always already highlighted, so one tap is the fast path, and every question has a way to type your own answer or skip. Once answered, the question disappears and your answer stays in the thread as your message. Nothing is on a timer.",
+      "description": "The questions an agent asks in a chat, each in the form that fits.",
+      "longDescription": "When an agent needs to ask, each question takes the form that fits: a sentence, pills, a list, a checklist or a text field. The recommendation is already highlighted, and you can always type your own answer or skip.",
       "howItWorks": [
-        "Send a question: its text, its options, and the one you recommend. Add suggest, a sentence with your reason, when the agent has a clear best answer.",
-        "The look follows the data. A suggestion is a sentence, short options are chips, options with an effect or detail are a list, several picks are a checklist, and no options is a text field. Set look to override. On a phone, every single-choice question becomes tap-to-send rows.",
-        "The recommendation starts highlighted. Yes, a chip or Continue sends it, and the button can name the action, like Save as draft.",
-        "Every question ends with a way out: Something else, a type-your-own row, or Skip.",
-        "An answered question collapses into your message in the thread. Change last answer takes it back."
+        "Send a question, its options and the one you recommend. Add suggest to say why.",
+        "The options decide the look. Set look to choose it yourself. On a phone, single-choice questions become rows you tap to send.",
+        "One tap sends the recommendation. You can name the button, such as Save as draft.",
+        "Once answered, the question becomes your message in the thread. Change last answer takes it back."
       ],
       "presets": [],
       "contexts": [
@@ -4090,7 +4089,7 @@
         {
           "scene": "app-phone",
           "title": "On a phone",
-          "description": "Every tap target is at least 44px, and the question and its choices stay within one thumb's reach.",
+          "description": "Every choice is easy to reach and tap with a thumb.",
           "props": {
             "full": true,
             "start": 1,
@@ -4100,7 +4099,7 @@
           "caption": "Birthday weekend"
         }
       ],
-      "keyboard": "Tab moves through the options, your own answer, the buttons and Skip. Arrow keys change the choice in a pick-one list, Space toggles in a checklist, and Enter sends from a text row. After an answer, focus moves to the next question",
+      "keyboard": "Full support: arrows choose, Space ticks a checklist, Enter sends. Focus moves to the next question",
       "reducedMotion": "Respected: messages appear without sliding and the demo loop does not play",
       "free": true,
       "license": "MIT",
@@ -4320,13 +4319,12 @@
       "tile": {
         "height": 280
       },
-      "description": "Dots in 3D with fading threads, chasing a loop or swinging from a still centre. Plus the rule for when to show them.",
-      "longDescription": "Three or four dots in 3D, each dragging or hanging on a fading thread, with depth making near dots larger and brighter. Two forms: Chase (dots circle one loop, with a bright swell running along each thread) and Tether (dots swing on threads from a still hollow centre). Size each dot and pick the lead colour. A useAwaiting hook decides when to show it: nothing for the first 200 ms, then at least 400 ms on screen, so it never flashes or flickers.",
+      "description": "3D dots with fading threads, and the rule for when to show them.",
+      "longDescription": "Three or four dots with fading threads, moving in 3D. A small hook decides when to show them: nothing for the first 200 ms, then at least 400 ms on screen, so quick replies never flash.",
       "howItWorks": [
-        "Chase: dots sit evenly round one closed loop and move at one steady speed, so the trails trace a clear shape. Pick Wavy ring, Crown or 2 bends. A bright swell runs along each thread.",
-        "Tether: dots hang on thin threads from a still hollow centre. Sweep and Tripod keep a pattern and repeat every lap; Free lets each dot wander.",
-        "Depth: far dots are smaller and fainter, near ones larger and brighter. The first dot carries the accent colour.",
-        "useAwaiting(waiting) turns \"the agent is working\" into \"show the loader\": nothing for the first 200 ms, then at least 400 ms on screen. Reduced motion shows one still frame."
+        "Chase: dots circle one loop at a steady speed. Pick Wavy ring, Crown or Two bends.",
+        "Tether: dots swing on threads from a still centre. Sweep and Tripod repeat a pattern; Free lets each dot wander.",
+        "Pass useAwaiting whether the agent is working. It tells you when to show the loader."
       ],
       "presets": [
         {
@@ -4403,7 +4401,7 @@
         {
           "scene": "chat",
           "title": "In a chat",
-          "description": "Waiting for the first word. Dots, a line of status text with a light shimmer, and a chevron, the way a chat shows it. It appears after 200 ms, so quick replies never flash it.",
+          "description": "Waiting for the first word. It appears after 200 ms, so quick replies never flash it.",
           "props": {
             "compact": true,
             "size": 18
@@ -4431,7 +4429,7 @@
           "reply": ""
         }
       ],
-      "keyboard": "Nothing to press: it announces itself as a status",
+      "keyboard": "Nothing to press. It is announced as a status",
       "reducedMotion": "Respected: one still frame",
       "free": true,
       "license": "MIT",
@@ -4739,7 +4737,7 @@
           "name": "latency",
           "type": "number",
           "default": -1,
-          "description": "Demo only: how long the pretend reply takes in ms. Under 200 the loader never shows. Endless (below 0) never replies, so the loader keeps playing.",
+          "description": "Demo only: how long the pretend reply takes, in ms. Under 200, the loader never shows. Below 0, it never stops.",
           "control": {
             "kind": "switch",
             "label": "Reply",
@@ -4824,7 +4822,7 @@
           "name": "stage",
           "type": "\"appear\" | \"working\" | \"long\" | \"leaving\"",
           "default": "working",
-          "description": "Where the wait has got to. useLoaderStage gives it: appear fades and grows in, working is the steady motion, long slows and lengthens the threads, leaving gathers and fades."
+          "description": "Which part of the wait to show: appear, working, long or leaving. useLoaderStage gives you this."
         },
         {
           "name": "longLabel",
@@ -4898,15 +4896,14 @@
       "tile": {
         "height": 380
       },
-      "description": "A reply you can hear: the words being said are marked as the voice reaches them.",
-      "longDescription": "Two moments, one component. In a text chat, a speaker button under the reply reads it aloud, and a soft highlight follows each word. In a voice chat, the reply appears as it is spoken: text never runs ahead of the voice. Talk over it and the voice stops, a caret marks where, and the words it never said fold away until you ask for them. The demo pairs it with Voice Edge's reply box, so the edge light speaks in the same colour as the highlight.",
+      "description": "A reply you can hear, with each word marked as it is said.",
+      "longDescription": "In a text chat, tap the speaker and a highlight follows each word. In a voice chat, words appear only as they are said. Talk over it and the voice stops, marking what was left unsaid.",
       "howItWorks": [
-        "Read aloud: tap the speaker under a reply. The speaker grows into a small player with the time, the speed and a close button, and folds back when you close it. The Ring player turns the speaker into a progress ring instead: tap to pause, hold to change speed.",
-        "Voice chat: the reply's words appear only as they are said, so you can go back but never ahead. Pause and speed sit under the reply.",
-        "Talk over it: the voice stops, a caret marks the spot, and the rest folds into \"12 words not said\" with Show and Continue. In the demo, tapping the reply box or pressing Esc stands in for your voice.",
-        "Tap a word that has been said to hear it again from there. Left and right arrows move by sentence.",
-        "Five highlights: Glide hops a pill word to word, Spotlight lights the sentence being said, Marker and Aurora sweep along the line, and Tracer draws a thin line under the word. Each comes in Mono, Blue, Mint or Amber.",
-        "Words follow the browser's own voice, which reports each word as it speaks it. Where a voice doesn't, or goes quiet mid-reply, the words are timed by estimate, and the same timing runs with sound off."
+        "Read aloud: the speaker opens into a small player with time, speed and close. The Ring player shows progress around the button instead.",
+        "Voice chat: you can go back to words already said, but never ahead.",
+        "Talk over it: the rest folds into \"12 words not said\", with Show and Continue. In the demo, tap the reply box or press Esc.",
+        "Tap a word to hear it again from there. Left and right arrows move by sentence.",
+        "Timing follows the browser's own voice. If that voice doesn't report its words, the timing is estimated."
       ],
       "presets": [],
       "contexts": [
@@ -4925,7 +4922,7 @@
         {
           "scene": "app-phone",
           "title": "Read aloud on a phone",
-          "description": "One tap on the speaker. The player opens beside it, and every control is at least 36px with room around it.",
+          "description": "One tap on the speaker, and the player opens beside it.",
           "props": {
             "full": true,
             "mode": "read"
@@ -4934,7 +4931,7 @@
           "caption": "Order 4821"
         }
       ],
-      "keyboard": "Tab reaches the speaker, player and status buttons; Space pauses and resumes, Left and Right arrows move by sentence, and Esc talks over a voice reply. R replays the demo turn",
+      "keyboard": "Full support: Space pauses, arrows move by sentence, Esc talks over the reply",
       "reducedMotion": "Respected: the highlight jumps instead of gliding or sweeping, and new words appear without fading",
       "free": true,
       "license": "MIT",
@@ -5179,13 +5176,13 @@
         "height": 300
       },
       "description": "One task, and the helpers working on it side by side.",
-      "longDescription": "When an agent hands parts of a job to other agents, one spinner hides what matters. Handoff splits the task into a card for each helper. See who is doing what and who is waiting on whom, answer the one that needs you, retry the one that failed, and open each result.",
+      "longDescription": "See who is doing what when an agent splits up a job. Answer the helper that needs you, retry one that failed, and open each result.",
       "howItWorks": [
-        "Send the helpers and their states. Handoff draws them; your app runs the agents.",
-        "The task card grows and draws back, leaving one block that parts into the helpers. They stand side by side, or stack as rows in a narrow space. One that depends on another shows a tag for what it is waiting on. From six helpers on, those that need you move to the top and the finished ones fold into one row.",
-        "When a helper needs a decision, its card says so. Press it and a Fork question opens underneath, while the others fade and carry on working.",
-        "If one fails, open its card for the reason, then retry it or carry on without it.",
-        "A finished helper with a report opens to show it. With a mouse it closes a few seconds after you move away."
+        "Send the helpers and their states. Your app runs the agents.",
+        "Helpers sit side by side, or stack in a narrow space. From six on, the ones that need you move to the top and finished ones share a row.",
+        "When a helper needs a decision, press its card to answer. The others carry on.",
+        "If one fails, open it for the reason, then retry or carry on without it.",
+        "Open a finished helper to read its report."
       ],
       "presets": [],
       "contexts": [
@@ -5219,7 +5216,7 @@
           "reply": "I’ve brought in three. The writer needs the PM’s scope first."
         }
       ],
-      "keyboard": "Tab to a card, Enter opens its question, failure or report; Escape closes a failure or report",
+      "keyboard": "Full support: Enter opens a card, Escape closes it",
       "reducedMotion": "Respected: no split, and the wall tile holds still",
       "free": true,
       "license": "MIT",
@@ -5478,15 +5475,15 @@
       "tile": {
         "height": 560
       },
-      "description": "What the agent changed, the few that need your eyes, and a way back.",
-      "longDescription": "Agents now make many changes without asking first, so the checking moves to the end. Rundown picks up where AI running status leaves off: the finished steps shrink away and the changes that deserve care take their place. Each shows what changed, whether the agent checked it or assumed it, and an honest undo: the button names everything that goes with it, and a change that can't be undone never shows one.",
+      "description": "What the agent changed, what needs your eyes, and a way back.",
+      "longDescription": "When the run ends, see what changed and what needs your eyes. Each change says whether the agent checked it or assumed it. Undo names everything that goes with it, and a change that can't be undone says so.",
       "howItWorks": [
-        "Send the changes and where each one stands. Rundown draws them; your app does the undoing.",
-        "Send the steps too and it shows the work first. Once every step is done it rests a moment, then moves on to the review in the same place.",
-        "Timeline keeps every change on one line, under the dots of the steps that made them. Ticker is one pill that rolls to the change you are deciding, with a segment for each; press it to list them all.",
-        "What can't be undone is listed first, then what the agent assumed. A dashed circle waits for you. Rows stay where they are as you decide.",
-        "Rest the pointer on Undo and the diff leans back toward its old value. If routine changes go with it, their row says how many.",
-        "Keep draws a check and opens the next change, until everything is reviewed."
+        "Send the changes and where each one stands. Your app does the undoing.",
+        "Send the steps too, and the review takes their place when the run ends.",
+        "Timeline keeps every change on one line. Ticker shows one decision at a time.",
+        "What can't be undone comes first, then what the agent assumed. Rows never move as you decide.",
+        "Rest on Undo to preview the old value.",
+        "Keep marks a change as done and opens the next one."
       ],
       "presets": [],
       "contexts": [
@@ -5531,7 +5528,7 @@
           ]
         }
       ],
-      "keyboard": "Tab to a change, Enter opens it; Tab to Keep or Undo. Focusing Undo shows its preview, and Keep moves focus to the next change",
+      "keyboard": "Full support: Enter opens a change. Focusing Undo shows its preview",
       "reducedMotion": "Respected: goes straight to the review, nothing rolls or slides, and the wall tile holds still",
       "free": true,
       "license": "MIT",
@@ -5727,14 +5724,13 @@
       "tile": {
         "height": 428
       },
-      "description": "The face of a voice assistant. Four themes, each showing when it listens, thinks and speaks.",
-      "longDescription": "A voice orb you can read without words. Your voice goes into it while it listens, it turns over while it thinks, and the reply comes back out while it speaks. Pick a theme: Glow is light on a dark surface, Plain is a solid ball in close tones, Gradient folds two to four colours together, and Clay is a lump you could hold. Tune it, or shuffle a new one, then try it with your own microphone. It works from a 24 px icon to a full screen.",
+      "description": "The face of a voice assistant. It shows when it listens, thinks and speaks.",
+      "longDescription": "A voice assistant you can read without words. Your voice goes in while it listens, it turns over while it thinks, and the reply comes out while it speaks. It works from a 24 px icon to a full screen.",
       "howItWorks": [
-        "Each state has its own motion, not only more of the same. Listening pulls ripples in, thinking twists or forms orbits, speaking sends ripples out, and idle breathes.",
-        "The voice level rises fast and falls slowly, so the shape follows speech without flicker at any frame rate. Pass a ref as level and nothing re-renders.",
-        "Glow has five looks and Plain has three patterns. Mesh, Threads and Swarm are points moved on the graphics card; everything else is painted pixel by pixel. One set of settings drives them all.",
-        "A small orb is redrawn for its size, not shrunk: fewer and larger dots, thicker lines, calmer folds, and it fills its square.",
-        "It rests off screen, lowers its sharpness on a slow device before dropping the glow, recovers if the browser takes the graphics card away, and shows a plain ball where WebGL is off."
+        "Pass a state and a voice level. Each state has its own motion.",
+        "Four themes: Glow for dark screens, Plain for everyday apps, Gradient for two to four colours, and Clay for something you could hold. Glow has five looks, Plain has three patterns.",
+        "Small orbs are redrawn, not shrunk: fewer, larger dots and thicker lines.",
+        "It rests off screen and lowers its quality on slow devices. Without WebGL it shows a plain ball."
       ],
       "presets": [
         {
@@ -5958,7 +5954,7 @@
           "title": "A voice call with an agent",
           "heading": "Travel assistant",
           "caption": "Voice",
-          "description": "The whole screen is the conversation. You can tell from across the room whether it is your turn, it is working, or it is answering.",
+          "description": "You can tell from across the room whether it is listening, thinking or answering.",
           "props": {
             "theme": "glow",
             "look": "mesh",
@@ -5983,7 +5979,7 @@
               "text": "Gate B12. Boarding starts at 8:50."
             }
           ],
-          "description": "At 44 px the orb takes the place of an avatar, and still shows whether it is listening, thinking or speaking.",
+          "description": "The orb takes the place of an avatar and still shows its state.",
           "props": {
             "theme": "gradient",
             "inline": true,

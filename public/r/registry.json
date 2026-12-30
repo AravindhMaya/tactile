@@ -222,7 +222,7 @@
       "name": "agent-glyph",
       "type": "registry:block",
       "title": "Agent Glyph",
-      "description": "A status icon that reshapes itself with each thing the agent does.",
+      "description": "A status icon that changes shape with each thing the agent does.",
       "author": "Aravindh Nagarajan",
       "dependencies": [],
       "files": [
@@ -569,7 +569,7 @@
       "name": "approval-bar",
       "type": "registry:block",
       "title": "Approval Bar",
-      "description": "One bar that asks before an agent acts, in any domain.",
+      "description": "One bar that asks before an agent acts.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "motion",
@@ -713,7 +713,7 @@
       "name": "answer",
       "type": "registry:block",
       "title": "Answer",
-      "description": "An agent's answer that shows where every claim came from, what it used, and what to do next.",
+      "description": "An agent's answer that shows where every claim came from.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "lucide-react"
@@ -793,7 +793,7 @@
       "name": "fork",
       "type": "registry:block",
       "title": "Fork",
-      "description": "The clarifying questions an agent asks in a chat, one after another, each in the look that fits it.",
+      "description": "The questions an agent asks in a chat, each in the form that fits.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "motion"
@@ -863,7 +863,7 @@
       "name": "loader",
       "type": "registry:block",
       "title": "Loader",
-      "description": "Dots in 3D with fading threads, chasing a loop or swinging from a still centre. Plus the rule for when to show them.",
+      "description": "3D dots with fading threads, and the rule for when to show them.",
       "author": "Aravindh Nagarajan",
       "dependencies": [],
       "files": [
@@ -951,7 +951,7 @@
       "name": "talk-aloud",
       "type": "registry:block",
       "title": "Talk Aloud",
-      "description": "A reply you can hear: the words being said are marked as the voice reaches them.",
+      "description": "A reply you can hear, with each word marked as it is said.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "lucide-react"
@@ -1176,7 +1176,7 @@
       "name": "rundown",
       "type": "registry:block",
       "title": "Rundown",
-      "description": "What the agent changed, the few that need your eyes, and a way back.",
+      "description": "What the agent changed, what needs your eyes, and a way back.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "motion"
@@ -1276,7 +1276,7 @@
       "name": "orb",
       "type": "registry:block",
       "title": "Orb",
-      "description": "The face of a voice assistant. Four themes, each showing when it listens, thinks and speaks.",
+      "description": "The face of a voice assistant. It shows when it listens, thinks and speaks.",
       "author": "Aravindh Nagarajan",
       "dependencies": [
         "lucide-react"

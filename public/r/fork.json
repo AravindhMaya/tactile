@@ -3,7 +3,7 @@
   "name": "fork",
   "type": "registry:block",
   "title": "Fork",
-  "description": "The clarifying questions an agent asks in a chat, one after another, each in the look that fits it.",
+  "description": "The questions an agent asks in a chat, each in the form that fits.",
   "author": "Aravindh Nagarajan",
   "dependencies": [
     "motion"

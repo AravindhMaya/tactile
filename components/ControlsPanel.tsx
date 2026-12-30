@@ -165,7 +165,7 @@ export default function ControlsPanel({
             })}
           </div>
           <p className="text-sm text-tactile-muted" aria-live="polite">
-            {activePreset ? activePreset.note : "Custom: tuned by hand."}
+            {activePreset ? activePreset.note : "Your own settings."}
           </p>
         </fieldset>
       )}

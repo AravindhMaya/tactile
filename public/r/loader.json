@@ -3,7 +3,7 @@
   "name": "loader",
   "type": "registry:block",
   "title": "Loader",
-  "description": "Dots in 3D with fading threads, chasing a loop or swinging from a still centre. Plus the rule for when to show them.",
+  "description": "3D dots with fading threads, and the rule for when to show them.",
   "author": "Aravindh Nagarajan",
   "dependencies": [],
   "files": [

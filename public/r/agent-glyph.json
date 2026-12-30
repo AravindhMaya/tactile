@@ -3,7 +3,7 @@
   "name": "agent-glyph",
   "type": "registry:block",
   "title": "Agent Glyph",
-  "description": "A status icon that reshapes itself with each thing the agent does.",
+  "description": "A status icon that changes shape with each thing the agent does.",
   "author": "Aravindh Nagarajan",
   "dependencies": [],
   "files": [
