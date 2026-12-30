@@ -1,0 +1,95 @@
+import { expect, open, test } from "./helpers";
+
+const QUICK = "?speed=250";
+const block = (main: Awaited<ReturnType<typeof open>>) => main.locator("section[data-phase]").first();
+
+test("intake: reads, sets one aside, answers, then asks for it", async ({ page }) => {
+  const main = await open(page, "intake", QUICK);
+  const intake = block(main);
+  await expect(intake).toHaveAttribute("data-phase", "reading");
+  await expect(intake.getByText(/1 set aside/).first()).toBeVisible({ timeout: 15_000 });
+  await expect(intake.getByRole("button", { name: /Replace/ })).toHaveCount(0);
+  await expect(intake).toHaveAttribute("data-phase", "asking", { timeout: 15_000 });
+  await expect(intake.getByRole("status")).toHaveText("Read 23 of 24 pages. 1 needs you: Kestrel delivery note, Page 15 is blurred");
+  // The row only arrives once the sentence it belongs to is complete.
+  await expect(intake.getByText("Kestrel is on hold, because I can’t read its delivery note.")).toBeVisible();
+});
+
+test("intake: the row never shows before the answer has been written", async ({ page }) => {
+  const main = await open(page, "intake", QUICK);
+  const early = await block(main).evaluate(
+    (el) =>
+      new Promise<boolean>((resolve) => {
+        const check = () => {
+          const asking = el.getAttribute("data-phase") === "asking";
+          if (asking) return resolve(!el.textContent?.includes("delivery note."));
+          requestAnimationFrame(check);
+        };
+        check();
+      }),
+  );
+  expect(early).toBe(false);
+});
+
+test("intake: look at the bad page, replace it, and the answer is completed", async ({ page }) => {
+  const main = await open(page, "intake", QUICK);
+  const intake = block(main);
+  await expect(intake).toHaveAttribute("data-phase", "asking", { timeout: 20_000 });
+  const look = intake.getByRole("button", { name: "Look at Kestrel delivery note" });
+  await look.click();
+  await expect(look).toHaveAttribute("aria-expanded", "true");
+  await expect(intake.getByRole("img", { name: /Kestrel delivery note: Page 15/ })).toBeVisible();
+  await intake.getByRole("button", { name: /Replace/ }).click();
+  await expect(intake.getByText("Reading page 15 again").first()).toBeVisible();
+  // The pressed button folds away, so focus moves to the status and is not lost.
+  await expect(intake.getByRole("status")).toBeFocused();
+  await expect(intake.getByRole("status")).toHaveText("Read all 24 pages");
+  await expect(intake.getByText(/Only 36 of the 40 chairs arrived/)).toBeVisible();
+  await expect(intake.getByRole("button", { name: /Replace/ })).toHaveCount(0);
+  // Every copy that flew across has been cleared away.
+  await expect(intake.locator(":scope > [data-sheet]")).toHaveCount(0);
+});
+
+test("intake: works from the keyboard alone", async ({ page }) => {
+  const main = await open(page, "intake", QUICK);
+  const intake = block(main);
+  await expect(intake).toHaveAttribute("data-phase", "asking", { timeout: 20_000 });
+  await intake.getByRole("button", { name: "Look at Kestrel delivery note" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(intake.getByRole("button", { name: /Replace/ })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(intake.getByRole("status")).toHaveText("Read all 24 pages", { timeout: 10_000 });
+});
+
+test("intake: images or icons, and icons only where there are no pictures", async ({ page }) => {
+  const main = await open(page, "intake", QUICK);
+  await expect(block(main).locator("[data-slot] img").first()).toBeAttached();
+  await page.getByRole("group", { name: "Sheets" }).getByRole("button", { name: "Icons" }).click();
+  await expect(block(main).locator("[data-slot] img")).toHaveCount(0);
+  await expect(block(main).locator("[data-slot] svg").first()).toBeAttached();
+  await page.getByRole("group", { name: "Reading" }).getByRole("button", { name: "Calls" }).click();
+  await expect(page.getByRole("group", { name: "Sheets" })).toHaveCount(0);
+  await expect(block(main).getByRole("status")).toHaveText(/^Listening to 24 calls/);
+});
+
+test("intake: with no problem there is nothing to press", async ({ page }) => {
+  const main = await open(page, "intake", `${QUICK}&problem=off`);
+  await expect(block(main).getByRole("status")).toHaveText("Read all 24 pages", { timeout: 20_000 });
+  await expect(block(main).locator("[data-need]")).toHaveCount(0);
+});
+
+test("intake: a fix that fails says so and can be tried again", async ({ page }) => {
+  await page.goto("/stress#intake-fail");
+  await page.getByRole("button", { name: /Replace/ }).click();
+  await expect(page.getByText("That didn’t work. Try again.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Replace/ })).toBeEnabled();
+});
+
+test("intake: with reduced motion nothing flies and the tile holds still", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const tile = page.locator("[data-tile=intake] section[data-phase]");
+  await expect(tile).toHaveAttribute("data-phase", "asking");
+  await page.waitForTimeout(3500);
+  await expect(tile).toHaveAttribute("data-phase", "asking");
+});

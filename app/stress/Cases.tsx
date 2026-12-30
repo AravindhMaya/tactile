@@ -22,6 +22,7 @@ import Handoff from "@/blocks/handoff/Handoff";
 import Rundown from "@/blocks/rundown/Rundown";
 import Orb from "@/blocks/orb/Orb";
 import OrbBlock from "@/blocks/orb/OrbBlock";
+import Intake from "@/blocks/intake/Intake";
 const long = "supercalifragilistic".repeat(15);
 const base = { icon: "code", title: long, meta: long, verb: "Run", risk: "low" } as const;
 /** Every form of the orb, to check one size at a time: a page can hold about 16. */
@@ -36,6 +37,11 @@ const CASES: Record<string, ReactNode> = {
   "orb-max": <Orb look="swarm" state="speaking" level={99} size={99999} particles={1e9} rings={99} ringWidth={99} glow={99} density={1e9} />,
   "orb-tiny": <Orb look="mesh" size={1} state="thinking" level={{ current: undefined as never }} label={long} />,
   "orb-call": <div style={{ height: 520 }}><OrbBlock call look="curtain" size={9999} state={"nope" as never} /></div>,
+  "intake-empty": <Intake items={[]}>An answer.</Intake>,
+  "intake-bad": <Intake kind={"nope" as never} size={NaN} sheets={"nope" as never} words={{ one: "" }} items={[null as never, { id: "a", status: "nope" as never }, { id: "a", status: "read" }, { id: "b", status: "failed", image: 5 as never }]} />,
+  "intake-long": <Intake title={long} onFix={() => {}} items={[{ id: "a", status: "read" }, { id: "b", status: "failed", name: long, why: long, fix: long, image: "data:image/png;base64,xx" }]}>{long}</Intake>,
+  "intake-many": <Intake size={999} onFix={() => {}} items={Array.from({ length: 900 }, (_, i) => ({ id: `${i}`, status: i % 150 === 3 ? ("failed" as const) : i < 880 ? ("read" as const) : ("waiting" as const) }))} />,
+  "intake-fail": <Intake onFix={() => Promise.reject(new Error("no"))} items={[{ id: "a", status: "read" }, { id: "b", status: "failed", name: "Page two", fix: "Replace" }]} />,
   "rundown-empty": <Rundown title="" changes={[]} />,
   "rundown-bad": <Rundown title="x" steps={[null as never, { label: "s", status: "nope" as never }]} changes={[null as never, { id: "a", title: "", status: "nope" as never, before: "x" as never, linked: { count: NaN, what: "tests" } }, { id: "a", title: "Twice", status: "review" }]} routine={{ count: NaN }} />,
   "rundown-long": <Rundown title={long} intro={false} onKeep={() => {}} onUndo={() => {}} changes={["a", "b"].map((id) => ({ id, title: long, where: long, status: "review" as const, undoable: true, before: Array(9).fill(long), after: [long], checked: false, note: long, linked: { count: 1200, what: long } }))} steps={[{ label: long, time: long }]} routine={{ count: 1200, items: [long] }} />,

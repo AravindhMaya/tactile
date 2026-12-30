@@ -7197,6 +7197,291 @@
           "color-tactile-soft": "var(--tactile-soft)"
         }
       }
+    },
+    {
+      "name": "Intake",
+      "slug": "intake",
+      "gesture": "Press",
+      "agentState": "Tool use",
+      "added": "2026-12-30",
+      "tile": {
+        "height": 340
+      },
+      "description": "What the agent took in, and the one thing it couldn’t.",
+      "longDescription": "An agent often answers as if it read everything, even when a page was blurred or a file was locked. Intake shows each item going in, sets aside the one it couldn’t use, and brings it back under the answer it affects, with one button to put it right.",
+      "howItWorks": [
+        "Send the items and where each one stands: waiting, reading, read or failed. Your app does the reading.",
+        "It starts as one quiet line of the reply. Pass the file in the person’s message as from, and the first sheet leaves from there.",
+        "A failed item is set aside and the rest carry on. Put the answer inside Intake, and the item appears under it once the answer is written.",
+        "The button calls onFix. Set the item to reading, then to read, and it goes back in and the row folds away.",
+        "Give an item a picture and the sheet shows it. Without one, or if it won’t load, the sheet is a plain icon."
+      ],
+      "presets": [],
+      "contexts": [
+        {
+          "scene": "chat",
+          "title": "Before paying the bills",
+          "description": "An accounts clerk asks what can be paid. One blurred delivery note holds up one invoice, not the whole answer.",
+          "props": {
+            "kind": "page",
+            "sheets": "image"
+          },
+          "app": {
+            "title": "Accounts payable",
+            "subtitle": "Harbour House"
+          },
+          "demo": {
+            "chat": true
+          }
+        },
+        {
+          "scene": "phone",
+          "title": "On a phone",
+          "description": "A landscaper checks a job from the van. One photo is too dark, so there is one thing to do: retake it.",
+          "props": {
+            "kind": "photo",
+            "sheets": "image"
+          },
+          "app": {
+            "title": "Job check",
+            "subtitle": "14 Mill Lane"
+          },
+          "demo": {
+            "chat": true
+          }
+        }
+      ],
+      "keyboard": "Tab to the item that was set aside, Enter opens its picture; Tab to the button beside it. Focus then moves to the status line",
+      "reducedMotion": "Respected: sheets change in place and nothing flies, and the wall tile holds still",
+      "free": true,
+      "license": "MIT",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "inApp": "\"use client\";\n\nimport { useRef, type ReactNode } from \"react\";\nimport Intake, { type IntakeItem } from \"@/components/intake/Intake\";\n\ninterface Props {\n  file: { name: string; pages: IntakeItem[] };\n  answer: ReactNode;\n  /** True while the answer is still arriving. */\n  streaming: boolean;\n  /** Asks for a new copy of one page and reads it. Rejects if it could not. */\n  replace: (id: string) => Promise<void>;\n}\n\nexport default function Reply({ file, answer, streaming, replace }: Props) {\n  const chip = useRef<HTMLSpanElement>(null);\n  return (\n    <>\n      <span ref={chip}>{file.name}</span>\n      <Intake title={file.name} kind=\"page\" items={file.pages} ready={!streaming} onFix={replace} from={chip}>\n        {answer}\n      </Intake>\n    </>\n  );\n}\n",
+      "component": "IntakeBlock",
+      "files": [
+        {
+          "source": "blocks/intake/Intake.tsx",
+          "target": "components/intake/Intake.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/intake/Slot.tsx",
+          "target": "components/intake/Slot.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/intake/Sheet.tsx",
+          "target": "components/intake/Sheet.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/intake/NeedRow.tsx",
+          "target": "components/intake/NeedRow.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/intake/fly.ts",
+          "target": "components/intake/fly.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/intake/logic.ts",
+          "target": "components/intake/logic.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/intake/styles.ts",
+          "target": "components/intake/styles.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/intake/types.ts",
+          "target": "components/intake/types.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/intake/IntakeBlock.tsx",
+          "target": "components/intake/IntakeBlock.tsx",
+          "type": "registry:component"
+        },
+        {
+          "source": "blocks/intake/useIntakeDemo.ts",
+          "target": "components/intake/useIntakeDemo.ts",
+          "type": "registry:hook"
+        },
+        {
+          "source": "blocks/intake/demo.ts",
+          "target": "components/intake/demo.ts",
+          "type": "registry:lib"
+        },
+        {
+          "source": "blocks/intake/sample.ts",
+          "target": "components/intake/sample.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "props": [
+        {
+          "name": "kind",
+          "type": "\"page\" | \"photo\" | \"email\" | \"row\" | \"call\"",
+          "default": "page",
+          "description": "What the agent is going through. It picks the icon and the words.",
+          "control": {
+            "kind": "switch",
+            "label": "Reading",
+            "stage": true,
+            "options": [
+              {
+                "value": "page",
+                "label": "PDF"
+              },
+              {
+                "value": "photo",
+                "label": "Photos"
+              },
+              {
+                "value": "email",
+                "label": "Emails"
+              },
+              {
+                "value": "row",
+                "label": "Records"
+              },
+              {
+                "value": "call",
+                "label": "Calls"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sheets",
+          "type": "\"image\" | \"icon\"",
+          "default": "image",
+          "description": "Real pictures of each item, or a plain icon for all of them.",
+          "control": {
+            "kind": "switch",
+            "label": "Sheets",
+            "when": {
+              "kind": [
+                "page",
+                "photo",
+                "email"
+              ]
+            },
+            "options": [
+              {
+                "value": "image",
+                "label": "Images"
+              },
+              {
+                "value": "icon",
+                "label": "Icons"
+              }
+            ]
+          }
+        },
+        {
+          "name": "fill",
+          "type": "\"light\" | \"dark\"",
+          "default": "dark",
+          "description": "Colour scheme.",
+          "control": {
+            "kind": "switch",
+            "label": "Fill",
+            "options": [
+              {
+                "value": "light",
+                "label": "Light"
+              },
+              {
+                "value": "dark",
+                "label": "Dark"
+              }
+            ]
+          }
+        },
+        {
+          "name": "problem",
+          "type": "boolean",
+          "default": true,
+          "description": "Demo: one item can’t be used.",
+          "control": {
+            "kind": "switch",
+            "label": "Problem",
+            "options": [
+              {
+                "value": false,
+                "label": "Off"
+              },
+              {
+                "value": true,
+                "label": "On"
+              }
+            ]
+          }
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "default": 22,
+          "description": "Width of a sheet in the slot, 16 to 40.",
+          "control": {
+            "kind": "level",
+            "label": "Sheet size",
+            "min": 16,
+            "max": 36,
+            "unit": "px",
+            "step": 2
+          }
+        },
+        {
+          "name": "speed",
+          "type": "number",
+          "default": 100,
+          "description": "Demo: how fast items go in. 100 is normal.",
+          "control": {
+            "kind": "level",
+            "label": "Speed",
+            "min": 50,
+            "max": 250,
+            "unit": "%",
+            "step": 25
+          }
+        }
+      ],
+      "tokens": {
+        "light": {
+          "tactile-bg": "#f4f4f4",
+          "tactile-ink": "#111111",
+          "tactile-muted": "#8a8b8f",
+          "tactile-card": "#ffffff",
+          "tactile-line": "#e3e3e5",
+          "tactile-soft": "#f0f0f1",
+          "tactile-hover": "rgba(17, 17, 17, 0.04)",
+          "tactile-focus": "#111111",
+          "tactile-font-digits": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+        },
+        "dark": {
+          "tactile-bg": "#17181a",
+          "tactile-ink": "#ffffff",
+          "tactile-muted": "#808287",
+          "tactile-card": "#202124",
+          "tactile-line": "#34363a",
+          "tactile-soft": "#2a2b2f",
+          "tactile-hover": "rgba(255, 255, 255, 0.05)",
+          "tactile-focus": "#ffffff"
+        },
+        "theme": {
+          "color-tick-bg": "var(--tactile-bg)",
+          "color-tick-ink": "var(--tactile-ink)",
+          "color-tick-muted": "var(--tactile-muted)",
+          "color-tick-card": "var(--tactile-card)",
+          "color-tick-line": "var(--tactile-line)",
+          "color-tick-soft": "var(--tactile-soft)"
+        }
+      }
     }
   ]
 }

@@ -1355,6 +1355,84 @@
         "free": true,
         "license": "MIT"
       }
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "intake",
+      "type": "registry:block",
+      "title": "Intake",
+      "description": "What the agent took in, and the one thing it couldn’t.",
+      "author": "Aravindh Nagarajan",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "registry/intake/Intake.tsx",
+          "type": "registry:component",
+          "target": "components/intake/Intake.tsx"
+        },
+        {
+          "path": "registry/intake/Slot.tsx",
+          "type": "registry:component",
+          "target": "components/intake/Slot.tsx"
+        },
+        {
+          "path": "registry/intake/Sheet.tsx",
+          "type": "registry:component",
+          "target": "components/intake/Sheet.tsx"
+        },
+        {
+          "path": "registry/intake/NeedRow.tsx",
+          "type": "registry:component",
+          "target": "components/intake/NeedRow.tsx"
+        },
+        {
+          "path": "registry/intake/fly.ts",
+          "type": "registry:lib",
+          "target": "components/intake/fly.ts"
+        },
+        {
+          "path": "registry/intake/logic.ts",
+          "type": "registry:lib",
+          "target": "components/intake/logic.ts"
+        },
+        {
+          "path": "registry/intake/styles.ts",
+          "type": "registry:lib",
+          "target": "components/intake/styles.ts"
+        },
+        {
+          "path": "registry/intake/types.ts",
+          "type": "registry:lib",
+          "target": "components/intake/types.ts"
+        },
+        {
+          "path": "registry/intake/IntakeBlock.tsx",
+          "type": "registry:component",
+          "target": "components/intake/IntakeBlock.tsx"
+        },
+        {
+          "path": "registry/intake/useIntakeDemo.ts",
+          "type": "registry:hook",
+          "target": "components/intake/useIntakeDemo.ts"
+        },
+        {
+          "path": "registry/intake/demo.ts",
+          "type": "registry:lib",
+          "target": "components/intake/demo.ts"
+        },
+        {
+          "path": "registry/intake/sample.ts",
+          "type": "registry:lib",
+          "target": "components/intake/sample.ts"
+        }
+      ],
+      "meta": {
+        "agentState": "Tool use",
+        "gesture": "Press",
+        "added": "2026-12-30",
+        "free": true,
+        "license": "MIT"
+      }
     }
   ]
 }
