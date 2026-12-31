@@ -1,13 +1,13 @@
 import type { IntakeItem, ItemKind, ItemStatus, Words } from "./types";
 
-const STATUSES: ItemStatus[] = ["waiting", "reading", "read", "failed"];
+const STATUSES: ItemStatus[] = ["waiting", "reading", "read", "failed", "out"];
 
 export const WORDS: Record<ItemKind, Words> = {
-  page: { one: "page", many: "pages", doing: "Reading", done: "Read" },
-  photo: { one: "photo", many: "photos", doing: "Checking", done: "Checked" },
-  email: { one: "email", many: "emails", doing: "Reading", done: "Read" },
-  row: { one: "row", many: "rows", doing: "Checking", done: "Checked" },
-  call: { one: "call", many: "calls", doing: "Listening to", done: "Heard" },
+  page: { one: "page", many: "pages", doing: "Reading", done: "Read", all: "Replace all" },
+  photo: { one: "photo", many: "photos", doing: "Checking", done: "Checked", all: "Retake all" },
+  email: { one: "email", many: "emails", doing: "Reading", done: "Read", all: "Unlock all" },
+  row: { one: "row", many: "rows", doing: "Checking", done: "Checked", all: "Fill in all" },
+  call: { one: "call", many: "calls", doing: "Listening to", done: "Heard", all: "Upload all" },
 };
 
 /** Anything unknown is treated as a page. */
@@ -29,13 +29,15 @@ export function clean(items: IntakeItem[] | undefined): IntakeItem[] {
 /** The words for this kind, with any of your own that are usable. */
 export function toWords(kind: ItemKind, own: Partial<Words> = {}): Words {
   const base = WORDS[kind];
-  return { one: text(own.one) ?? base.one, many: text(own.many) ?? base.many, doing: text(own.doing) ?? base.doing, done: text(own.done) ?? base.done };
+  return { one: text(own.one) ?? base.one, many: text(own.many) ?? base.many, doing: text(own.doing) ?? base.doing, done: text(own.done) ?? base.done, all: text(own.all) ?? base.all };
 }
 
 export interface Progress {
   total: number;
   read: number;
   failed: number;
+  /** Left out by a person. */
+  out: number;
   /** The item in the slot now. -1 if there is nothing to show. */
   at: number;
   /** The one after it. -1 at the end. */
@@ -54,6 +56,7 @@ export function progress(items: IntakeItem[], tried: ReadonlySet<string> = new S
     total: items.length,
     read: count("read"),
     failed: count("failed"),
+    out: count("out"),
     at: at >= 0 ? at : items.reduce((last, i, n) => (i.status === "read" ? n : last), -1),
     next: at < 0 ? -1 : items.findIndex((i, n) => n > at && i.status === "waiting"),
     finished: items.length > 0 && items.every((i) => !pending(i) || tried.has(i.id)),
@@ -69,7 +72,8 @@ export function line(items: IntakeItem[], p: Progress, w: Words, title?: string)
   if (p.finished) {
     const again = items.findIndex((i) => i.status === "reading" || i.status === "waiting");
     if (again >= 0) return `${w.doing} ${w.one} ${again + 1} again`;
-    return p.failed === 0 ? (p.total === 1 ? `${w.done} the ${w.one}` : `${w.done} all ${plural(p.total, w)}`) : `${w.done} ${p.read} of ${plural(p.total, w)}`;
+    if (p.failed + p.out === 0) return p.total === 1 ? `${w.done} the ${w.one}` : `${w.done} all ${plural(p.total, w)}`;
+    return `${w.done} ${p.read} of ${plural(p.total, w)}${p.out > 0 ? ` · ${p.out} left out` : ""}`;
   }
   if (p.read + p.failed === 0 && items.every((i) => i.status === "waiting")) return `${w.doing} ${title || plural(p.total, w)}`;
   // The verb makes way for the count, so the line stays on one line on a phone.

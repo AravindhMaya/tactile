@@ -11,6 +11,11 @@ function drop(el: HTMLElement | null) {
   el?.animate([{ transform: "none" }, { transform: "translateY(110%)" }], { duration: DROP, easing: "cubic-bezier(.5,0,.8,.6)", fill: "forwards" });
 }
 
+/** Runs once, when the reading is closed. */
+function leave(el: HTMLElement | null) {
+  el?.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-110%)", opacity: 0 }], { duration: DROP * 1.5, easing: "cubic-bezier(.5,0,.8,.6)", fill: "forwards" });
+}
+
 interface Props {
   items: IntakeItem[];
   at: number;
@@ -21,12 +26,14 @@ interface Props {
   images: boolean;
   size: number;
   reduced: boolean;
+  /** The person closed it: the sheet leaves the way it came. */
+  closed: boolean;
   /** Where sheets fly from and to. */
   mouth: Ref<HTMLSpanElement>;
 }
 
 /** Sheets feed into a slot, one at a time. */
-export function Slot({ items, at, next, finished, kind, images, size, reduced, mouth }: Props) {
+export function Slot({ items, at, next, finished, kind, images, size, reduced, closed, mouth }: Props) {
   const now = items[at];
   // The sheet before this one is kept for as long as it takes to drop through.
   const [pair, setPair] = useState({ now: now?.id, before: undefined as string | undefined });
@@ -36,15 +43,15 @@ export function Slot({ items, at, next, finished, kind, images, size, reduced, m
   const picture = (item: IntakeItem) => (images ? item.image : undefined);
 
   return (
-    <span aria-hidden="true" data-slot={finished ? "full" : "feeding"} className="relative block shrink-0" style={{ width: size + 8, height: size * 1.3 + 7 }}>
+    <span aria-hidden="true" data-slot={closed ? "empty" : finished ? "full" : "feeding"} className="relative block shrink-0" style={{ width: size + 8, height: size * 1.3 + 7 }}>
       <span ref={mouth} className="absolute inset-x-1 top-0 bottom-[7px] overflow-hidden">
-        {queued && <Sheet key={`queued-${queued.id}`} image={picture(queued)} kind={kind} width={size} className="absolute! top-0 left-0 opacity-50" />}
-        {now && (
-          <span key={now.id} data-now className={`absolute top-0 left-0 ${finished ? "translate-y-[42%]" : ""}`}>
+        {queued && !closed && <Sheet key={`queued-${queued.id}`} image={picture(queued)} kind={kind} width={size} className="absolute! top-0 left-0 opacity-50" />}
+        {now && !(closed && reduced) && (
+          <span key={closed ? "closed" : now.id} ref={closed ? leave : undefined} data-now className={`absolute top-0 left-0 ${finished ? "translate-y-[42%]" : ""}`}>
             <Sheet image={picture(now)} kind={kind} width={size} />
           </span>
         )}
-        {before && !reduced && !finished && (
+        {before && !reduced && !finished && !closed && (
           <span key={`gone-${before.id}`} ref={drop} className="absolute top-0 left-0">
             <Sheet image={picture(before)} kind={kind} width={size} />
           </span>

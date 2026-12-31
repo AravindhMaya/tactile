@@ -37,6 +37,8 @@ const CASES: Record<string, ReactNode> = {
   "orb-max": <Orb look="swarm" state="speaking" level={99} size={99999} particles={1e9} rings={99} ringWidth={99} glow={99} density={1e9} />,
   "orb-tiny": <Orb look="mesh" size={1} state="thinking" level={{ current: undefined as never }} label={long} />,
   "orb-call": <div style={{ height: 520 }}><OrbBlock call look="curtain" size={9999} state={"nope" as never} /></div>,
+  "intake-closed": <Intake closed onRestart={() => {}} items={[{ id: "a", status: "read" }, { id: "b", status: "failed" }]}>Hidden.</Intake>,
+  "intake-long-many": <Intake title={long} onFix={() => {}} onFixAll={() => {}} onLeaveOut={() => {}} onUndo={() => {}} words={{ all: long }} items={["a", "b", "c d"].map((id) => ({ id, status: "failed" as const, name: long, why: long, fix: long })).concat({ id: "o", status: "out" as never, name: long, why: long, fix: long })}>{long}</Intake>,
   "intake-empty": <Intake items={[]}>An answer.</Intake>,
   "intake-bad": <Intake kind={"nope" as never} size={NaN} sheets={"nope" as never} words={{ one: "" }} items={[null as never, { id: "a", status: "nope" as never }, { id: "a", status: "read" }, { id: "b", status: "failed", image: 5 as never }]} />,
   "intake-long": <Intake title={long} onFix={() => {}} items={[{ id: "a", status: "read" }, { id: "b", status: "failed", name: long, why: long, fix: long, image: "data:image/png;base64,xx" }]}>{long}</Intake>,

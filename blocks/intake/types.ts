@@ -1,5 +1,5 @@
-/** Where one item stands. Your app owns this. */
-export type ItemStatus = "waiting" | "reading" | "read" | "failed";
+/** Where one item stands. Your app owns this. "out" means a person chose to go on without it. */
+export type ItemStatus = "waiting" | "reading" | "read" | "failed" | "out";
 
 /** What the agent is taking in. It picks the icon and the words. */
 export type ItemKind = "page" | "photo" | "email" | "row" | "call";
@@ -24,4 +24,6 @@ export interface Words {
   doing: string;
   /** Once it has finished: "Read". */
   done: string;
+  /** The button for several at once: "Replace all". */
+  all: string;
 }

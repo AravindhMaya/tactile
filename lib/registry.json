@@ -7208,12 +7208,14 @@
         "height": 340
       },
       "description": "What the agent took in, and the one thing it couldn’t.",
-      "longDescription": "An agent often answers as if it read everything, even when a page was blurred or a file was locked. Intake shows each item going in, sets aside the one it couldn’t use, and brings it back under the answer it affects, with one button to put it right.",
+      "longDescription": "An agent often answers as if it read everything, even when a page was blurred or a file was locked. Intake shows each item going in, sets aside what it couldn’t use, and brings it back under the answer it affects. Put it right, go on without it, or close the whole thing while it reads.",
       "howItWorks": [
-        "Send the items and where each one stands: waiting, reading, read or failed. Your app does the reading.",
+        "Send the items and where each one stands: waiting, reading, read, failed or out. Your app does the reading.",
         "It starts as one quiet line of the reply. Pass the file in the person’s message as from, and the first sheet leaves from there.",
         "A failed item is set aside and the rest carry on. Put the answer inside Intake, and the item appears under it once the answer is written.",
-        "The button calls onFix. Set the item to reading, then to read, and it goes back in and the row folds away.",
+        "The button calls onFix. Set the item to reading, then to read, and it goes back in and the row folds away. Leave out calls onLeaveOut, and Undo brings it back.",
+        "Several problems share one row that opens, with buttons for all of them or for each.",
+        "The × ends the reading. One line stays: closed, nothing was used, start again. Without onClose there is no ×.",
         "Give an item a picture and the sheet shows it. Without one, or if it won’t load, the sheet is a plain icon."
       ],
       "presets": [],
@@ -7251,13 +7253,13 @@
           }
         }
       ],
-      "keyboard": "Tab to the item that was set aside, Enter opens its picture; Tab to the button beside it. Focus then moves to the status line",
+      "keyboard": "Tab to an item that was set aside, Enter opens its picture; Tab to Leave out and the button that fixes it. When a row goes, focus moves to the next one, or to the status line",
       "reducedMotion": "Respected: sheets change in place and nothing flies, and the wall tile holds still",
       "free": true,
       "license": "MIT",
       "author": "Aravindh Nagarajan",
       "dependencies": [],
-      "inApp": "\"use client\";\n\nimport { useRef, type ReactNode } from \"react\";\nimport Intake, { type IntakeItem } from \"@/components/intake/Intake\";\n\ninterface Props {\n  file: { name: string; pages: IntakeItem[] };\n  answer: ReactNode;\n  /** True while the answer is still arriving. */\n  streaming: boolean;\n  /** Asks for a new copy of one page and reads it. Rejects if it could not. */\n  replace: (id: string) => Promise<void>;\n}\n\nexport default function Reply({ file, answer, streaming, replace }: Props) {\n  const chip = useRef<HTMLSpanElement>(null);\n  return (\n    <>\n      <span ref={chip}>{file.name}</span>\n      <Intake title={file.name} kind=\"page\" items={file.pages} ready={!streaming} onFix={replace} from={chip}>\n        {answer}\n      </Intake>\n    </>\n  );\n}\n",
+      "inApp": "\"use client\";\n\nimport { useRef, type ReactNode } from \"react\";\nimport Intake, { type IntakeItem } from \"@/components/intake/Intake\";\n\ninterface Props {\n  file: { name: string; pages: IntakeItem[]; closed: boolean };\n  answer: ReactNode;\n  /** True while the answer is still arriving. */\n  streaming: boolean;\n  /** Asks for new copies of these pages and reads them. Rejects if it could not. */\n  replace: (ids: string[]) => Promise<void>;\n  mark: (ids: string[], status: IntakeItem[\"status\"]) => void;\n  /** Stops the run and drops what was read. */\n  stop: () => void;\n  start: () => void;\n}\n\nexport default function Reply({ file, answer, streaming, replace, mark, stop, start }: Props) {\n  const chip = useRef<HTMLSpanElement>(null);\n  return (\n    <>\n      <span ref={chip}>{file.name}</span>\n      <Intake\n        title={file.name}\n        kind=\"page\"\n        items={file.pages}\n        ready={!streaming}\n        from={chip}\n        onFix={(id) => replace([id])}\n        onFixAll={replace}\n        onLeaveOut={(ids) => mark(ids, \"out\")}\n        onUndo={(ids) => mark(ids, \"failed\")}\n        onClose={stop}\n        closed={file.closed}\n        onRestart={start}\n      >\n        {answer}\n      </Intake>\n    </>\n  );\n}\n",
       "component": "IntakeBlock",
       "files": [
         {
@@ -7276,8 +7278,8 @@
           "type": "registry:component"
         },
         {
-          "source": "blocks/intake/NeedRow.tsx",
-          "target": "components/intake/NeedRow.tsx",
+          "source": "blocks/intake/Needs.tsx",
+          "target": "components/intake/Needs.tsx",
           "type": "registry:component"
         },
         {
@@ -7404,12 +7406,36 @@
         },
         {
           "name": "problem",
-          "type": "boolean",
-          "default": true,
-          "description": "Demo: one item can’t be used.",
+          "type": "\"none\" | \"one\" | \"many\"",
+          "default": "one",
+          "description": "Demo: how many items can’t be used.",
           "control": {
             "kind": "switch",
-            "label": "Problem",
+            "label": "Problems",
+            "options": [
+              {
+                "value": "none",
+                "label": "None"
+              },
+              {
+                "value": "one",
+                "label": "One"
+              },
+              {
+                "value": "many",
+                "label": "Six"
+              }
+            ]
+          }
+        },
+        {
+          "name": "closable",
+          "type": "boolean",
+          "default": true,
+          "description": "Demo: the × that ends the reading. In your app, leave out onClose.",
+          "control": {
+            "kind": "switch",
+            "label": "Close button",
             "options": [
               {
                 "value": false,

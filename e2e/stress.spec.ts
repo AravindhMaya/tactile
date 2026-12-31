@@ -54,6 +54,8 @@ const CASES = [
   "handoff-long",
   "handoff-many",
   "handoff-crowd",
+  "intake-closed",
+  "intake-long-many",
   "intake-empty",
   "intake-bad",
   "intake-long",

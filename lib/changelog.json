@@ -2,6 +2,12 @@
   {
     "date": "2026-12-30",
     "slug": "intake",
+    "title": "Intake: close it, leave it out, or fix six at once",
+    "note": "A × ends the reading and nothing is used. Leave out goes on without a bad item, with Undo. Several bad items now share one row, with buttons for all of them or for each."
+  },
+  {
+    "date": "2026-12-30",
+    "slug": "intake",
     "title": "Intake",
     "note": "See what the agent took in, and the one thing it couldn’t. Sheets go through a slot as they are read, a bad one is set aside, and it comes back under the answer it affects with one button to fix it. Works for PDFs, photos, emails, records and calls, with real pictures or plain icons."
   },
