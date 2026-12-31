@@ -164,8 +164,9 @@ test("intake: six problems are one row, handled one by one or all together", asy
   await expect(intake.locator(":scope > [data-sheet]")).toHaveCount(0);
 });
 
-test("intake: the wall tile stays the same height, and its content stays in the middle", async ({ page }) => {
+for (const font of ["", "Verdana, 'DejaVu Sans'"]) test(`intake: the wall tile stays the same height, and its content stays in the middle ${font && "with a wide font"}`, async ({ page }) => {
   await page.goto("/");
+  if (font) await page.addStyleTag({ content: `* { font-family: ${font}, sans-serif !important; letter-spacing: 0.4px }` });
   const tile = page.locator("[data-tile=intake]");
   await tile.scrollIntoViewIfNeeded();
   const section = tile.locator("section[data-phase]");
@@ -180,4 +181,7 @@ test("intake: the wall tile stays the same height, and its content stays in the 
   const asking = await measure();
   expect(asking.off).toBeLessThan(3);
   expect(asking.height).toBe(reading.height);
+  const [card, inner] = [await tile.boundingBox(), await section.boundingBox()];
+  expect(inner!.y).toBeGreaterThanOrEqual(card!.y);
+  expect(inner!.y + inner!.height).toBeLessThanOrEqual(card!.y + card!.height);
 });

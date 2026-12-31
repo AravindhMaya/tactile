@@ -37,8 +37,9 @@ function Middle({ line, children }: { /** Width of the line while it is on its o
     if (!outside || !content) return;
     const place = () => {
       const width = outside.clientWidth;
-      const scale = line ? Math.min(1.25, width / line) : 1;
-      const x = line ? (width - line * scale) / 2 : 0;
+      // A wider font or a narrow column can need another line of text. The content shrinks a little, and the tile stays put.
+      const scale = line ? Math.min(1.25, width / line) : Math.min(1, outside.clientHeight / content.offsetHeight);
+      const x = (width - (line || width) * scale) / 2;
       content.style.transform = `translate(${x}px, ${(outside.clientHeight - content.offsetHeight * scale) / 2}px) scale(${scale})`;
     };
     place();
@@ -48,7 +49,7 @@ function Middle({ line, children }: { /** Width of the line while it is on its o
     return () => watcher.disconnect();
   }, [line]);
   return (
-    <div ref={box} className="min-h-[264px] overflow-x-clip">
+    <div ref={box} className="h-[264px] overflow-x-clip">
       <div ref={inner} className="origin-top-left transition-transform duration-500 ease-[cubic-bezier(.3,.7,.2,1)] motion-reduce:transition-none">
         {children}
       </div>
